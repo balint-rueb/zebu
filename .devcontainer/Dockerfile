@@ -5,7 +5,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get -y install --no-install-recommends make docker-compose \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-#WORKDIR /workspace
+WORKDIR /workspace
 #COPY requirements.txt /workspace/
 
 RUN adduser --disabled-password --gecos '' dev && chown -R dev /workspace
