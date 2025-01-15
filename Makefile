@@ -3,8 +3,8 @@ start:
 stop: 
 	docker-compose down
 build:
-	docker-compose build
+	docker-compose build 
 logs:
 	docker-compose logs -f
-test:
-	@echo "test"
+start-docker:
+	sudo dockerd &

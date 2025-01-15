@@ -1,32 +1,28 @@
-version: '3'
-
 services:
   tgi:
     image: ghcr.io/huggingface/text-generation-inference:latest
     container_name: tgi
     ports:
       - 8080:80
-    volumes:
-      - ${LOCAL_MODEL_CACHE_DIR}:/model_cache
     environment:
       - HUGGING_FACE_HUB_TOKEN=${LLAMA_TOKEN}
     # need this to access GPU
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+    #deploy:
+      #resources:
+        #reservations:
+          #devices:
+            #- driver: nvidia
+            #  count: 1
+              #capabilities: [gpu] removed for now
     command: 
       - '--huggingface-hub-cache' 
-      - '/model_cache' 
+      - '/root/.cache/huggingface' 
       - '--model-id'
       - '${MODEL_ID}' 
       - '--max-batch-prefill-tokens'
       - '${MAX_PREFILL_TOKENS}' 
-      - '--quantize' 
-      - '${QUANT}'
+      #- '--quantize' 
+      #- '${QUANT}'
       - '--max-total-tokens'
       - '${MAX_TOTAL_TOKENS}'
       - '--max-input-length'
@@ -36,7 +32,7 @@ services:
     image: localllm-ui:latest
     container_name: ui
     build:
-      context: ./chat_ui/
+      context: ./chat_ui/ #where compose can find the context to build the ui-container
     ports:
       - 7000:7000
   # index:
@@ -45,4 +41,4 @@ services:
   #     - 8088:80
 
   # api:
-  #   image:
+  #   image
