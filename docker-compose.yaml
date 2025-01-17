@@ -4,6 +4,7 @@ services:
     container_name: tgi
     ports:
       - 8080:80
+
     environment:
       - HUGGING_FACE_HUB_TOKEN=${LLAMA_TOKEN}
     # need this to access GPU
@@ -12,11 +13,11 @@ services:
         #reservations:
           #devices:
             #- driver: nvidia
-            #  count: 1
-              #capabilities: [gpu] removed for now
+              #count: 1
+              #capabilities: [gpu]
     command: 
       - '--huggingface-hub-cache' 
-      - '/root/.cache/huggingface' 
+      - '/root/.cache/huggingface'
       - '--model-id'
       - '${MODEL_ID}' 
       - '--max-batch-prefill-tokens'
@@ -32,7 +33,7 @@ services:
     image: localllm-ui:latest
     container_name: ui
     build:
-      context: ./chat_ui/ #where compose can find the context to build the ui-container
+      context: ./chat_ui/
     ports:
       - 7000:7000
   # index:
@@ -41,4 +42,4 @@ services:
   #     - 8088:80
 
   # api:
-  #   image
+  #   image:
