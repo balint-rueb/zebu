@@ -1,13 +1,19 @@
 import gradio as gr
 from operator import itemgetter
 
-from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
+#from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain.memory import ConversationBufferMemory
 from langchain.schema.runnable import RunnableLambda, RunnablePassthrough
-import huggingface_hub
-from langchain_community.utilities import SQLDatabase
-
+from langchain_community.utilities import SQLDatabase #used to ineract with database
+from langchain import hub
 from langchain_community.llms.huggingface_endpoint import HuggingFaceEndpoint
+
+
+
+
+db = SQLDatabase.from_uri("sqlite:///../Chinook.db")
+
+
 
 def call_llm():
 
@@ -27,16 +33,18 @@ def call_llm():
 llm = call_llm()
 
 # Define a prompt template
-template = """[INST] You are a helpful AI assistant. You will answer user requests to the best of your abilities. Only answer the specific request and stop generating.[/INST]
-"""
+#template = """[INST] You are a helpful AI assistant. You will answer user requests to the best of your abilities. Only answer the specific request and stop generating.[/INST]
+#"""
 
-chat_prompt = ChatPromptTemplate.from_messages(
-    [
-        ("system", template),
-        MessagesPlaceholder(variable_name="history"),
-        ("human", "{input}"),
-    ]
-)
+query_prompt_template = hub.pull("langchain-ai/sql-query-system-prompt") #pulls a default SQL prompt
+chat_prompt = query_prompt_template.invoke(
+        {
+            "dialect": db.dialect,
+            "top_k": 2,
+            "table_info": db.get_table_info(),
+            "input" : input
+        }
+    )
 
 # Create conversation history store
 memory = ConversationBufferMemory(memory_key="history", return_messages=True)
