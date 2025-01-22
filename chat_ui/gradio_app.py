@@ -1,22 +1,23 @@
 import gradio as gr
 from operator import itemgetter
+
 from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain.memory import ConversationBufferMemory
 from langchain.schema.runnable import RunnableLambda, RunnablePassthrough
+import huggingface_hub
+from langchain_community.utilities import SQLDatabase
 
-
-# langchain imports
-from langchain.llms import HuggingFaceTextGenInference
+from langchain_community.llms.huggingface_endpoint import HuggingFaceEndpoint
 
 def call_llm():
 
-    llm = HuggingFaceTextGenInference(
+    llm = HuggingFaceEndpoint(
         inference_server_url="http://tgi",
-        max_new_tokens=500,
+        max_new_tokens=50, #small number to keep responses short and more chat-like
         top_k=15,
         top_p=0.95,
         typical_p=0.95,
-        temperature=.7,
+        temperature=0.1,
         repetition_penalty=1.03,
         streaming=True
     )

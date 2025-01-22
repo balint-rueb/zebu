@@ -1,6 +1,10 @@
 streamlit
 langchain
 langchain-community
+langchainhub
+langgraph
 numba
 text_generation
 gradio
+huggingface-hub
+sqlite3

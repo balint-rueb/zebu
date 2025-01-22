@@ -8,3 +8,5 @@ logs:
 	docker-compose logs -f
 start-docker:
 	sudo dockerd &
+
+	
