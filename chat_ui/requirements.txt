@@ -7,4 +7,4 @@ numba
 text_generation
 gradio
 huggingface-hub
-sqlite3
+langchain-huggingface

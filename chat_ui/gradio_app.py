@@ -6,54 +6,47 @@ from langchain.memory import ConversationBufferMemory
 from langchain.schema.runnable import RunnableLambda, RunnablePassthrough
 from langchain_community.utilities import SQLDatabase #used to ineract with database
 from langchain import hub
-from langchain_community.llms.huggingface_endpoint import HuggingFaceEndpoint
+from langchain_huggingface import HuggingFaceEndpoint
+import os
+import getpass
+print("Effective user is [%s]" % (getpass.getuser()))
 
 
 
-
-db = SQLDatabase.from_uri("sqlite:///../Chinook.db")
+db = SQLDatabase.from_uri("sqlite:///./Chinook.db")
 
 
 
 def call_llm():
 
     llm = HuggingFaceEndpoint(
-        inference_server_url="http://tgi",
-        max_new_tokens=50, #small number to keep responses short and more chat-like
+        #inference_server_url="http://tgi",
+        endpoint_url = "http://tgi",
+        max_new_tokens=500, #small number to keep responses short and more chat-like
         top_k=15,
         top_p=0.95,
         typical_p=0.95,
         temperature=0.1,
-        repetition_penalty=1.03,
-        streaming=True
+        repetition_penalty=2.0,
+        streaming=True,
     )
     return llm   
 
 # Initialize chat model
 llm = call_llm()
 
-# Define a prompt template
-#template = """[INST] You are a helpful AI assistant. You will answer user requests to the best of your abilities. Only answer the specific request and stop generating.[/INST]
-#"""
+query_prompt_template = hub.pull("langchain-ai/sql-query-system-prompt")
 
-query_prompt_template = hub.pull("langchain-ai/sql-query-system-prompt") #pulls a default SQL prompt
-chat_prompt = query_prompt_template.invoke(
-        {
-            "dialect": db.dialect,
-            "top_k": 2,
-            "table_info": db.get_table_info(),
-            "input" : input
-        }
-    )
+#simple_prompt = RunnableLambda(lambda _: "You are a helpful assistant.")
 
 # Create conversation history store
-memory = ConversationBufferMemory(memory_key="history", return_messages=True)
+#memory = ConversationBufferMemory(memory_key="history", return_messages=True)
 
 chain = (
-    RunnablePassthrough.assign(
-        history=RunnableLambda(memory.load_memory_variables) | itemgetter("history")
-    )
-    | chat_prompt
+    #RunnablePassthrough.assign(
+    #    history=RunnableLambda(memory.load_memory_variables) | itemgetter("history")
+    #)
+    query_prompt_template
     | llm
 )
 
@@ -65,7 +58,12 @@ def stream_response(input, history):
         partial_message = ""
         # ChatInterface struggles with rendering stream
         # make the call to the bot
-        for response in chain.stream({"input": input}):
+        for response in chain.stream(        {
+            "dialect": db.dialect,
+            "top_k": 2,
+            "table_info": db.get_table_info(),
+            "input" : "List all genres"
+        }):
             partial_message += response
             yield partial_message 
 
