@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 
-
+ENV MODEL_ID=${MODEL_ID}
 RUN pip3 install --no-cache-dir -r /app/requirements.txt
 
 COPY gradio_app.py /app/gradio_app.py

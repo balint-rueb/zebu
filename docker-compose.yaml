@@ -1,15 +1,15 @@
 services:
   ollama:
-      image:
-        ollama/ollama:latest
-      ports:
-        - 8080:11434
-      container_name:
-        llm
-      volumes:
+    image:
+      ollama/ollama:latest
+    ports:
+      - 8080:11434
+    container_name:
+      llm
+    volumes:
         - ollama:/root/.ollama
-
-
+    environment:
+      MODEL_ID : ${MODEL_ID}
   ui:
     image: localllm-ui:latest
     container_name: ui
@@ -17,6 +17,8 @@ services:
       context: ./chat_ui/
     ports:
       - 7000:7000
+    environment:
+      MODEL_ID : ${MODEL_ID}
 
 volumes:
   ollama: {}

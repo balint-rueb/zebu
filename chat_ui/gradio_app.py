@@ -11,7 +11,7 @@ db = SQLDatabase.from_uri("sqlite:///./Chinook.db")
 def send_message(message, history):
     """Send a message to the server and stream back the response."""
     payload = {
-        "model": "phi3:mini",
+        "model": "phi3:mini", #TODO: pass through env variable
         "prompt": message
     }
     
