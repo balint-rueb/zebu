@@ -6,29 +6,35 @@ services:
       - 8080:80
 
     environment:
-      - HUGGING_FACE_HUB_TOKEN=${LLAMA_TOKEN}
+      - HUGGING_FACE_HUB_TOKEN=${HUGGINGFACEHUB_API_TOKEN}
+      - RUST_LOG=trace
+      - NUM_SHARD=1
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
     # need this to access GPU
-    #deploy:
-      #resources:
-        #reservations:
-          #devices:
-            #- driver: nvidia
-              #count: 1
-              #capabilities: [gpu]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     command: 
       - '--huggingface-hub-cache' 
       - '/root/.cache/huggingface'
       - '--model-id'
       - '${MODEL_ID}' 
       - '--max-batch-prefill-tokens'
-      - '${MAX_PREFILL_TOKENS}' 
-      #- '--quantize' 
-      #- '${QUANT}'
+      - '${MAX_BATCH_PREFILL_TOKENS}' 
+      - '--quantize'
+      - 'bitsandbytes-nf4'
       - '--max-total-tokens'
       - '${MAX_TOTAL_TOKENS}'
       - '--max-input-length'
       - '${MAX_INPUT_LENGTH}'
     shm_size: 1gb
+    volumes:
+      - huggingface_cache:/root/.cache/huggingface #create locl file to store huggingface cache
   ui:
     image: localllm-ui:latest
     container_name: ui
@@ -43,3 +49,5 @@ services:
 
   # api:
   #   image:
+volumes:
+  huggingface_cache: {}
