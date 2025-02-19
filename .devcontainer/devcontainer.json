@@ -9,8 +9,10 @@
 
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	"features": {
-		"ghcr.io/devcontainers/features/docker-in-docker:2": {},
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
 	},
+	"runArgs": ["--gpus=all"],
+
 
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
 	// "forwardPorts": [],
@@ -27,14 +29,20 @@
 				"ms-python.vscode-pylance"
 			],
 			"settings": {
+				"python.pythonPath" :"/usr/local/bin/python",
 				"python.defaultInterpreterPath": "/usr/local/bin/python"  // Adjust to your container's Python path
 			}
 		}
 	},
+	//The docker-outside-of-docker feature automatically mounts the docker socket, installs Docker CLI 
+	//"mounts": [
+  	//			"source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
+	//],
 	"workspaceFolder": "/workspace", //same as default but better to specify directly
 	"workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
-	"postCreateCommand": "pip install -r requirements.txt && curl -s https://raw.githubusercontent.com/lerocha/chinook-database/master/ChinookDatabase/DataSources/Chinook_Sqlite.sql | sqlite3 Chinook.db"
+	//"postCreateCommand": "pip install -r requirements.txt && curl -s https://raw.githubusercontent.com/lerocha/chinook-database/master/ChinookDatabase/DataSources/Chinook_Sqlite.sql | sqlite3 Chinook.db",
+	//moved the above command to the Dockerfile for caching
 
 	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	// "remoteUser": "root"
+	//"remoteUser": "dev" //needs to match with user created in Dockerfile so that when VSCode sets up elements in the Dockerfile, it does it as 'dev' instead of the default 'vscode'. Neccesary to access Chinook.db.
 }
