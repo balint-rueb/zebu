@@ -1,40 +1,15 @@
 services:
-  tgi:
-    image: ghcr.io/huggingface/text-generation-inference:latest
-    container_name: tgi
-    ports:
-      - 8080:80
+  ollama:
+      image:
+        ollama/ollama:latest
+      ports:
+        - 8080:11434
+      container_name:
+        llm
+      volumes:
+        - ollama:/root/.ollama
 
-    environment:
-      - HUGGING_FACE_HUB_TOKEN=${HUGGINGFACEHUB_API_TOKEN}
-      - RUST_LOG=trace
-      - NUM_SHARD=1
-      - NVIDIA_VISIBLE_DEVICES=all
-      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
-    # need this to access GPU
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    command: 
-      - '--huggingface-hub-cache' 
-      - '/root/.cache/huggingface'
-      - '--model-id'
-      - '${MODEL_ID}' 
-      - '--max-batch-prefill-tokens'
-      - '${MAX_BATCH_PREFILL_TOKENS}' 
-      - '--quantize'
-      - 'bitsandbytes-nf4'
-      - '--max-total-tokens'
-      - '${MAX_TOTAL_TOKENS}'
-      - '--max-input-length'
-      - '${MAX_INPUT_LENGTH}'
-    shm_size: 1gb
-    volumes:
-      - huggingface_cache:/root/.cache/huggingface #create locl file to store huggingface cache
+
   ui:
     image: localllm-ui:latest
     container_name: ui
@@ -42,12 +17,6 @@ services:
       context: ./chat_ui/
     ports:
       - 7000:7000
-  # index:
-  #   image:
-  #   ports:
-  #     - 8088:80
 
-  # api:
-  #   image:
 volumes:
-  huggingface_cache: {}
+  ollama: {}
