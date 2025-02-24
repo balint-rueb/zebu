@@ -40,7 +40,7 @@
 	//],
 	"workspaceFolder": "/workspace", //same as default but better to specify directly
 	"workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
-	//"postCreateCommand": "pip install -r requirements.txt && curl -s https://raw.githubusercontent.com/lerocha/chinook-database/master/ChinookDatabase/DataSources/Chinook_Sqlite.sql | sqlite3 Chinook.db",
+	"postCreateCommand": "curl -s https://raw.githubusercontent.com/lerocha/chinook-database/master/ChinookDatabase/DataSources/Chinook_Sqlite.sql | sqlite3 /workspace/chat_ui/Chinook.db"
 	//moved the above command to the Dockerfile for caching
 
 	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.

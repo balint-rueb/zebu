@@ -15,4 +15,3 @@ RUN groupadd -g 984 docker && usermod -aG docker vscode
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
 && pip install -r requirements.txt
-RUN curl -s https://raw.githubusercontent.com/lerocha/chinook-database/master/ChinookDatabase/DataSources/Chinook_Sqlite.sql

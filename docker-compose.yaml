@@ -18,7 +18,7 @@ services:
     ports:
       - 7000:7000
     environment:
-      MODEL_ID : ${MODEL_ID}
+     MODEL_ID : ${MODEL_ID}
 
 volumes:
   ollama: {}
