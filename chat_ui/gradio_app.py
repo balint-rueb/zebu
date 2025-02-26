@@ -2,10 +2,11 @@ import gradio as gr
 from operator import itemgetter
 from langchain_community.utilities import SQLDatabase #used to ineract with database
 import getpass
-print("Effective user is [%s]" % (getpass.getuser()))
 import requests
 import json
 import os
+from dotenv import load_dotenv
+load_dotenv()
 
 # Get the directory of the current file
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -15,10 +16,9 @@ parent_dir = os.path.abspath(os.path.join(current_dir, ".."))
 db_path = os.path.join(current_dir, "Chinook.db")
 # Create the URI
 db_uri = f"sqlite:///{db_path}"
-print(os.getenv("MODEL_ID"))
 
 db = SQLDatabase.from_uri(db_uri)
-
+model_id = os.getenv("MODEL_ID")
 db_info = db.get_context()
 
 def send_message(user_request, history):
@@ -32,7 +32,7 @@ def send_message(user_request, history):
     """
 
     payload = {
-        "model": "phi3.5", 
+        "model": model_id, 
         "prompt": prompt,
         "options": {"num_ctx": 4096} 
     }
