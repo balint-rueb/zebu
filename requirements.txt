@@ -4,3 +4,7 @@ langchain-community
 numba
 text_generation
 gradio
+langgraph
+langchainhub
+huggingface-hub
+langchain-huggingface

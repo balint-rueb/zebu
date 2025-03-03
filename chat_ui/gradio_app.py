@@ -1,63 +1,63 @@
 import gradio as gr
 from operator import itemgetter
-from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain.memory import ConversationBufferMemory
-from langchain.schema.runnable import RunnableLambda, RunnablePassthrough
+from langchain_community.utilities import SQLDatabase #used to ineract with database
+import getpass
+import requests
+import json
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
+# Get the directory of the current file
+current_dir = os.path.dirname(os.path.abspath(__file__))
+# Compute the parent directory
+parent_dir = os.path.abspath(os.path.join(current_dir, ".."))
+# Construct the full path to Chinook.db in the parent directory
+db_path = os.path.join(current_dir, "Chinook.db")
+# Create the URI
+db_uri = f"sqlite:///{db_path}"
 
-# langchain imports
-from langchain.llms import HuggingFaceTextGenInference
+db = SQLDatabase.from_uri(db_uri)
+model_id = os.getenv("MODEL_ID")
+db_info = db.get_context()
 
-def call_llm():
+def send_message(user_request, history):
+    """Send a message to the server and stream back the response."""
+    prompt = f"""You are a SQL generation assistant. Given the database schema below and a user request, output a valid SQL query that answers the request and NOTHING ELSE! Do not include any extra text, only valid SQL!
 
-    llm = HuggingFaceTextGenInference(
-        inference_server_url="http://tgi",
-        max_new_tokens=500,
-        top_k=15,
-        top_p=0.95,
-        typical_p=0.95,
-        temperature=.7,
-        repetition_penalty=1.03,
-        streaming=True
-    )
-    return llm   
+    Database schema:
+    {db_info}
 
-# Initialize chat model
-llm = call_llm()
+    User request: "{user_request}"
+    """
 
-# Define a prompt template
-template = """[INST] You are a helpful AI assistant. You will answer user requests to the best of your abilities. Only answer the specific request and stop generating.[/INST]
-"""
+    payload = {
+        "model": model_id, 
+        "prompt": prompt,
+        "options": {"num_ctx": 4096} 
+    }
 
-chat_prompt = ChatPromptTemplate.from_messages(
-    [
-        ("system", template),
-        MessagesPlaceholder(variable_name="history"),
-        ("human", "{input}"),
-    ]
-)
+    response = requests.post("http://ollama:11434/api/generate", json=payload, stream=True)
+    
+    partial_message = ""
+    # Iterate over each line in the streamed response (assuming NDJSON format)
+    for line in response.iter_lines(decode_unicode=True):
+        if line:  # ignore empty lines
+            try:
+                data = json.loads(line)
+                # Extract only the text portion from the response field
+                text = data.get("response", "")
+                partial_message += text
+                yield history + [(user_request, partial_message)]
+            except json.JSONDecodeError as e:
+                print("JSON decode error:", e)
+                continue
 
-# Create conversation history store
-memory = ConversationBufferMemory(memory_key="history", return_messages=True)
+with gr.Blocks() as app:
+    chatbot = gr.Chatbot()
+    msg = gr.Textbox(label="Type a message")
+    table_info = db.get_table_info()
+    print(table_info)
+    msg.submit(send_message, inputs=[msg, chatbot], outputs=chatbot) 
 
-chain = (
-    RunnablePassthrough.assign(
-        history=RunnableLambda(memory.load_memory_variables) | itemgetter("history")
-    )
-    | chat_prompt
-    | llm
-)
-
-# chain = LLMChain(llm=llm, memory=memory, verbose=True, prompt=chat_prompt)
-
-
-def stream_response(input, history):
-    if input is not None:
-        partial_message = ""
-        # ChatInterface struggles with rendering stream
-        # make the call to the bot
-        for response in chain.stream({"input": input}):
-            partial_message += response
-            yield partial_message 
-
-gr.ChatInterface(stream_response, analytics_enabled=False).queue(default_concurrency_limit=None).launch(debug=True, server_name='0.0.0.0', server_port=7000, share=False)
+app.launch(debug=True, server_name='0.0.0.0', server_port=7000)
