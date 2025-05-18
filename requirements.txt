@@ -1,10 +1,6 @@
 streamlit
-langchain
-langchain-community
-numba
-text_generation
-gradio
-langgraph
-langchainhub
-huggingface-hub
-langchain-huggingface
+psycopg2-binary
+pytest
+pandas
+sentence-transformers
+chromadb

@@ -1,0 +1,4 @@
+.devcontainer/
+Makefile
+*.log
+__pycache__

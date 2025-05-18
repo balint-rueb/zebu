@@ -1,21 +1,13 @@
 // For format details, see https://aka.ms/devcontainer.json. For config options, see the
 // README at: https://github.com/devcontainers/templates/tree/main/src/anaconda
 {
-	"name": "dev",
+	"name": "Text-to-SQL",
 	"build": { 
 		"dockerfile": "Dockerfile",
 		"context" : ".."
 	},
-
-	// Features to add to the dev container. More info: https://containers.dev/features.
-	"features": {
-		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
-	},
-	"runArgs": ["--gpus=all"],
-
-
-	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	// "forwardPorts": [],
+	"runArgs": [
+    "--privileged","--env-file",".env"], // Required for Ollama to bind ports or access resources
 
 	// Use 'postCreateCommand' to run commands after the container is created.
 	// "postCreateCommand": "python --version",
@@ -26,23 +18,19 @@
 			"extensions": [
 				"ms-vscode.makefile-tools",
 				"ms-python.python",
-				"ms-python.vscode-pylance"
-			],
-			"settings": {
-				"python.pythonPath" :"/usr/local/bin/python",
-				"python.defaultInterpreterPath": "/usr/local/bin/python"  // Adjust to your container's Python path
-			}
+				"ms-python.vscode-pylance",
+				"ms-azuretools.vscode-docker"
+			]
 		}
 	},
+	"mounts": [
+				"source=ollama-cache,target=/home/vscode/.ollama,type=volume"
+  			],
 	//The docker-outside-of-docker feature automatically mounts the docker socket, installs Docker CLI 
 	//"mounts": [
   	//			"source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
 	//],
-	"workspaceFolder": "/workspace", //same as default but better to specify directly
-	"workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
-	"postCreateCommand": "curl -s https://raw.githubusercontent.com/lerocha/chinook-database/master/ChinookDatabase/DataSources/Chinook_Sqlite.sql | sqlite3 /workspace/chat_ui/Chinook.db"
-	//moved the above command to the Dockerfile for caching
-
-	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	//"remoteUser": "dev" //needs to match with user created in Dockerfile so that when VSCode sets up elements in the Dockerfile, it does it as 'dev' instead of the default 'vscode'. Neccesary to access Chinook.db.
+	"workspaceFolder": "/app", //synced with WORKDIR of Dockerfile
+	"workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind,consistency=cached",
+	"remoteUser": "vscode"
 }

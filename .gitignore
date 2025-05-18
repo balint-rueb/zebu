@@ -1,4 +1,6 @@
 /tmp/*
 !/tmp/.gitkeep
-.env
 *.db
+.env
+__pycache__/
+chroma_data/
