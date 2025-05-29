@@ -35,30 +35,29 @@ def process_json_schema(schema):
     metadatas = []
     ids = []
     for table_name, table_data in schema.items():
-        for col in table_data["columns"]:
-            col_name = col["name"]
-            col_type = col["type"]
-            nullable = col["nullable"]
-            fk = col.get("foreign_key", {})
-            fk_str = f"{fk['table']}.{fk['column']}" if fk else ""  # String for document
+        for col_name, col_data in table_data["columns"].items():
+            col_type = col_data["type"]
+            nullable = col_data["nullable"]
+            constraints = col_data["constraints"]
+            fk = col_data.get("foreign_key", {})
+            description = col_data.get("description", "")
+            fk_info = col_data.get("foreign_key_info", "")
+            fk_str = f"{fk['table']}.{fk['column']}" if fk else ""
             # String for embedding
-            doc = f"table: {table_name}, column: {col_name}, type: {col_type}, nullable: {nullable}, foreign_key: {fk_str}" if fk_str else f"table: {table_name}, column: {col_name}, type: {col_type}, nullable: {nullable}"
+            doc = f"table: {table_name}, column: {col_name}, type: {col_type}, nullable: {nullable}, constraints: {constraints}, description: {description}, foreign_key: {fk_str}, foreign_key_info: {fk_info}" if fk else f"table: {table_name}, column: {col_name}, type: {col_type}, nullable: {nullable}, constraints: {constraints}, description: {description}, foreign_key_info: {fk_info}"
             documents.append(doc)
-            # Metadata with serialized foreign_key as ChromaDB does not support dicts
+            # Metadata with serialized foreign_key
             metadatas.append({
                 "table": table_name,
                 "column": col_name,
                 "type": col_type,
                 "nullable": nullable,
-                "foreign_key": json.dumps(fk) if fk else ""  
+                "constraints": json.dumps(constraints),
+                "foreign_key": json.dumps(fk) if fk else "",
+                "description": description,
+                "foreign_key_info": fk_info if fk_info is not None else ""
             })
             ids.append(f"{table_name}_{col_name}")
-
-    # Save to file for inspection
-    logger.info("Storing processed json schema...")
-    output_data = {"documents": documents, "metadatas": metadatas, "ids": ids}
-    with open("processed_json_schema.json", "w") as f:
-        json.dump(output_data, f, indent=2)
     return documents, metadatas, ids
 
 # Preprocess JSON to combine columns into one string per table
@@ -92,10 +91,9 @@ def format_schema_to_json(df):
     json_schema = {}
     for table in df['table_name'].unique():
         table_data = df[df['table_name'] == table]
-        columns = []
+        columns = {}
         for _, row in table_data.iterrows():
             col_info = {
-                "name": row['column_name'],
                 "type": row['data_type'],
                 "nullable": row['is_nullable'] == 'YES',
                 "constraints": [row['constraint_type']] if pd.notnull(row['constraint_type']) else []
@@ -105,7 +103,7 @@ def format_schema_to_json(df):
                     "table": row['foreign_table_name'],
                     "column": row['foreign_column_name']
                 }
-            columns.append(col_info)
+            columns[row['column_name']] = col_info
         json_schema[table] = {"columns": columns}
 
     # Save to file for inspection

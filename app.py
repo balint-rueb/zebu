@@ -9,6 +9,8 @@ import json
 from sentence_transformers import SentenceTransformer
 import chromadb
 import helper_functions as hf
+from string import Template
+from queries import DESCRIPTION_PROMPT
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -74,6 +76,31 @@ def store_embeddings_in_db(documents, metadatas, ids, embeddings, _client):
 
     return collection
 
+def generate_descriptions(json_schema):
+    #logger.info("Generating descriptions for each table and column...")
+    for key, value in json_schema.items():
+        value["table_name"] = key
+        prompt = Template(DESCRIPTION_PROMPT).substitute(table_schema=json.dumps(value, indent=4))   
+        # Send request to LLM API
+        response = requests.post(
+            "http://localhost:11434/api/generate",
+            json={"model": LLM, "prompt": prompt, "stream": False, "options" : {"temperature": 0} },
+        )
+        if response.status_code != 200:
+            #logger.error(f"Failed to generate description for {table}: {response.text}")
+            return "Description generation failed"
+        else:
+            description = response.json().get("response", "")
+            print(description)
+            description = json.loads(response.json().get("response", ""))
+            print(description)
+            json_schema[key]["description"] = description["table_description"]
+            for col in description["columns"]:
+                col_name = col["column_name"]
+                col_desc = col["column_description"]
+                col_fk_info = col["foreign_key_description"]
+                json_schema[key]["columns"][col_name]["description"] = col_desc
+                json_schema[key]["columns"][col_name]["foreign_key_info"] = col_fk_info
 
 #initialize elements that should be cached across sessions
 conn = get_db_connection(DB)
@@ -88,6 +115,9 @@ schema = hf.build_db_schema(conn,db_info)
 
 #3. format schema to JSON
 json_schema = hf.format_schema_to_json(schema)
+
+#4. Ask LLM to generate descriptions for each entry
+generate_descriptions(json_schema)
 
 #4. process json schema so that it can be embedded
 documents, metadatas, ids = hf.process_json_schema(json_schema)
@@ -124,6 +154,17 @@ def generate_sql(query, schema=schema):
         if line:
             data = json.loads(line.decode("utf-8"))
             yield data.get("response", "")
+
+
+    # Update document with generated descriptions
+
+
+
+    # # Save to file for inspection
+    # logger.info("Storing processed json schema...")
+    # output_data = {"documents": documents, "metadatas": metadatas, "ids": ids}
+    # with open("processed_json_schema.json", "w") as f:
+    #     json.dump(output_data, f, indent=2)
 
 st.title("Medical Query Tool")
 query = st.text_input("Ask a question")

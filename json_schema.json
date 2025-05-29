@@ -1,8 +1,7 @@
 {
   "aggregated_data_villages": {
-    "columns": [
-      {
-        "name": "area_id",
+    "columns": {
+      "area_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -11,98 +10,82 @@
           "column": "id"
         }
       },
-      {
-        "name": "b_age_group_0_5",
+      "b_age_group_0_5": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "b_age_group_13_19",
+      "b_age_group_13_19": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "b_age_group_20_29",
+      "b_age_group_20_29": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "b_age_group_30_49",
+      "b_age_group_30_49": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "b_age_group_50_59",
+      "b_age_group_50_59": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "b_age_group_60_on",
+      "b_age_group_60_on": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "b_age_group_6_12",
+      "b_age_group_6_12": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "b_female",
+      "b_female": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "b_male",
+      "b_male": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "b_treated",
+      "b_treated": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "beneficiaries",
+      "beneficiaries": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "claims_settled",
+      "claims_settled": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "demanded_amount_settled",
+      "demanded_amount_settled": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "entry_date",
+      "entry_date": {
         "type": "date",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "households",
+      "households": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "payer_id",
+      "payer_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -111,48 +94,41 @@
           "column": "id"
         }
       },
-      {
-        "name": "payer_name",
+      "payer_name": {
         "type": "text",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "total_claims",
+      "total_claims": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "village",
+      "village": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "applied_treatments": {
-    "columns": [
-      {
-        "name": "accepted_amount_cents",
+    "columns": {
+      "accepted_amount_cents": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "accepted_amount_currency",
+      "accepted_amount_currency": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "authorization_state",
+      "authorization_state": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "claim_id",
+      "claim_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -161,14 +137,12 @@
           "column": "id"
         }
       },
-      {
-        "name": "coverage_scheme_config_id",
+      "coverage_scheme_config_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "coverage_scheme_id",
+      "coverage_scheme_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -177,14 +151,12 @@
           "column": "id"
         }
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "health_care_provider_id",
+      "health_care_provider_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -193,20 +165,17 @@
           "column": "id"
         }
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "paid",
+      "paid": {
         "type": "boolean",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "payer_id",
+      "payer_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -215,26 +184,22 @@
           "column": "id"
         }
       },
-      {
-        "name": "quantity",
+      "quantity": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "total_amount_cents",
+      "total_amount_cents": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "total_amount_currency",
+      "total_amount_currency": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "treatment_id",
+      "treatment_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -243,122 +208,104 @@
           "column": "id"
         }
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "ar_internal_metadata": {
-    "columns": [
-      {
-        "name": "created_at",
+    "columns": {
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "key",
+      "key": {
         "type": "character varying",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "value",
+      "value": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "areas": {
-    "columns": [
-      {
-        "name": "country_code",
+    "columns": {
+      "country_code": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "latitude",
+      "latitude": {
         "type": "numeric",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "level1",
+      "level1": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "level2",
+      "level2": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "level3",
+      "level3": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "level4",
+      "level4": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "level5",
+      "level5": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "longitude",
+      "longitude": {
         "type": "numeric",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "beneficiaries": {
-    "columns": [
-      {
-        "name": "age_group",
+    "columns": {
+      "age_group": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "area_id",
+      "area_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -367,8 +314,7 @@
           "column": "id"
         }
       },
-      {
-        "name": "coverage_scheme_id",
+      "coverage_scheme_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -377,96 +323,81 @@
           "column": "id"
         }
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "has_received_treatment",
+      "has_received_treatment": {
         "type": "boolean",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "is_active",
+      "is_active": {
         "type": "boolean",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "policy_role",
+      "policy_role": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "policy_status",
+      "policy_status": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "sex",
+      "sex": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "verified_at",
+      "verified_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "beneficiaries_amounts_per_years": {
-    "columns": [
-      {
-        "name": "accepted_amount_cents",
+    "columns": {
+      "accepted_amount_cents": {
         "type": "integer",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "accepted_amount_cents_eur",
+      "accepted_amount_cents_eur": {
         "type": "integer",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "accepted_amount_currency",
+      "accepted_amount_currency": {
         "type": "character varying",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "beneficiary_area_id",
+      "beneficiary_area_id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "beneficiary_hashed_id",
+      "beneficiary_hashed_id": {
         "type": "character varying",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "coverage_scheme_id",
+      "coverage_scheme_id": {
         "type": "uuid",
         "nullable": false,
         "constraints": [],
@@ -475,38 +406,32 @@
           "column": "id"
         }
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "payer_contribution_cents",
+      "payer_contribution_cents": {
         "type": "integer",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "payer_contribution_cents_eur",
+      "payer_contribution_cents_eur": {
         "type": "integer",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "payer_contribution_currency",
+      "payer_contribution_currency": {
         "type": "character varying",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "payer_id",
+      "payer_id": {
         "type": "uuid",
         "nullable": false,
         "constraints": [],
@@ -515,84 +440,71 @@
           "column": "id"
         }
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "year",
+      "year": {
         "type": "character varying",
         "nullable": false,
         "constraints": []
       }
-    ]
+    }
   },
   "claims": {
-    "columns": [
-      {
-        "name": "accepted_amount_cents",
+    "columns": {
+      "accepted_amount_cents": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "accepted_amount_cents_eur",
+      "accepted_amount_cents_eur": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "accepted_amount_currency",
+      "accepted_amount_currency": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "authorization_state",
+      "authorization_state": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "beneficiary_age_group",
+      "beneficiary_age_group": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "beneficiary_area_id",
+      "beneficiary_area_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "beneficiary_sex",
+      "beneficiary_sex": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "care_type",
+      "care_type": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "coverage_scheme_config_id",
+      "coverage_scheme_config_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "coverage_scheme_config_name",
+      "coverage_scheme_config_name": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "coverage_scheme_id",
+      "coverage_scheme_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -601,14 +513,12 @@
           "column": "id"
         }
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "currencies_exchange_rate_id",
+      "currencies_exchange_rate_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -617,8 +527,7 @@
           "column": "id"
         }
       },
-      {
-        "name": "health_care_provider_id",
+      "health_care_provider_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -627,44 +536,37 @@
           "column": "id"
         }
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "paid",
+      "paid": {
         "type": "boolean",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "paid_at",
+      "paid_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "payer_contribution_cents",
+      "payer_contribution_cents": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "payer_contribution_cents_eur",
+      "payer_contribution_cents_eur": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "payer_contribution_currency",
+      "payer_contribution_currency": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "payer_id",
+      "payer_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -673,42 +575,36 @@
           "column": "id"
         }
       },
-      {
-        "name": "payer_name",
+      "payer_name": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "settled_at",
+      "settled_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "submitted_at",
+      "submitted_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "transcribed_at",
+      "transcribed_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "claims_medical_conditions": {
-    "columns": [
-      {
-        "name": "claim_id",
+    "columns": {
+      "claim_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -717,20 +613,17 @@
           "column": "id"
         }
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "medical_condition_id",
+      "medical_condition_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -739,48 +632,41 @@
           "column": "id"
         }
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       }
-    ]
+    }
   },
   "coverage_schemes": {
-    "columns": [
-      {
-        "name": "country_code",
+    "columns": {
+      "country_code": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "external_payer_id",
+      "external_payer_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "name",
+      "name": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "payer_id",
+      "payer_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -789,82 +675,70 @@
           "column": "id"
         }
       },
-      {
-        "name": "short_code",
+      "short_code": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "short_id",
+      "short_id": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "currencies_exchange_rates": {
-    "columns": [
-      {
-        "name": "created_at",
+    "columns": {
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "date",
+      "date": {
         "type": "date",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "destination_currency",
+      "destination_currency": {
         "type": "character varying",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "rate",
+      "rate": {
         "type": "numeric",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "source_currency",
+      "source_currency": {
         "type": "character varying",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       }
-    ]
+    }
   },
   "data_collection_form_answers": {
-    "columns": [
-      {
-        "name": "answer",
+    "columns": {
+      "answer": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "answer_id",
+      "answer_id": {
         "type": "uuid",
         "nullable": false,
         "constraints": [],
@@ -873,14 +747,12 @@
           "column": "id"
         }
       },
-      {
-        "name": "beneficiary_id",
+      "beneficiary_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "coverage_scheme_id",
+      "coverage_scheme_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -889,8 +761,7 @@
           "column": "id"
         }
       },
-      {
-        "name": "data_collection_form_id",
+      "data_collection_form_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -899,48 +770,41 @@
           "column": "id"
         }
       },
-      {
-        "name": "human_readable_identifier",
+      "human_readable_identifier": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "question",
+      "question": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "type",
+      "type": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "data_sources_data_points": {
-    "columns": [
-      {
-        "name": "chart_type",
+    "columns": {
+      "chart_type": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "data_source_id",
+      "data_source_id": {
         "type": "uuid",
         "nullable": false,
         "constraints": [],
@@ -949,100 +813,85 @@
           "column": "id"
         }
       },
-      {
-        "name": "document",
+      "document": {
         "type": "jsonb",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "indicator_identifier",
+      "indicator_identifier": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       }
-    ]
+    }
   },
   "health_care_providers": {
-    "columns": [
-      {
-        "name": "category",
+    "columns": {
+      "category": {
         "type": "integer",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "deleted_at",
+      "deleted_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "latitude",
+      "latitude": {
         "type": "numeric",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "longitude",
+      "longitude": {
         "type": "numeric",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "name",
+      "name": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "reference_hospital_id",
+      "reference_hospital_id": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "health_care_providers_payers": {
-    "columns": [
-      {
-        "name": "created_at",
+    "columns": {
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "health_care_provider_id",
+      "health_care_provider_id": {
         "type": "uuid",
         "nullable": false,
         "constraints": [],
@@ -1051,14 +900,12 @@
           "column": "id"
         }
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "payer_id",
+      "payer_id": {
         "type": "uuid",
         "nullable": false,
         "constraints": [],
@@ -1067,166 +914,142 @@
           "column": "id"
         }
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       }
-    ]
+    }
   },
   "medical_conditions": {
-    "columns": [
-      {
-        "name": "created_at",
+    "columns": {
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "icd_code",
+      "icd_code": {
         "type": "text",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "icd_id",
+      "icd_id": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "is_deprecated_by_icd",
+      "is_deprecated_by_icd": {
         "type": "boolean",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "name_en",
+      "name_en": {
         "type": "text",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       }
-    ]
+    }
   },
   "payers": {
-    "columns": [
-      {
-        "name": "country",
+    "columns": {
+      "country": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "created_at",
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "name",
+      "name": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "schema_migrations": {
-    "columns": [
-      {
-        "name": "version",
+    "columns": {
+      "version": {
         "type": "character varying",
         "nullable": false,
         "constraints": []
       }
-    ]
+    }
   },
   "snomed_terms": {
-    "columns": [
-      {
-        "name": "concept_id",
+    "columns": {
+      "concept_id": {
         "type": "bigint",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "concept_name",
+      "concept_name": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "bigint",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "sub_id_1",
+      "sub_id_1": {
         "type": "bigint",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "sub_id_2",
+      "sub_id_2": {
         "type": "bigint",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "sub_id_3",
+      "sub_id_3": {
         "type": "bigint",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "sub_id_4",
+      "sub_id_4": {
         "type": "bigint",
         "nullable": true,
         "constraints": []
       }
-    ]
+    }
   },
   "treatment_categories": {
-    "columns": [
-      {
-        "name": "snomed_id_1",
+    "columns": {
+      "snomed_id_1": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "treatment_category",
+      "treatment_category": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "treatment_id",
+      "treatment_id": {
         "type": "uuid",
         "nullable": true,
         "constraints": [],
@@ -1235,88 +1058,75 @@
           "column": "id"
         }
       }
-    ]
+    }
   },
   "treatment_definitions": {
-    "columns": [
-      {
-        "name": "created_at",
+    "columns": {
+      "created_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "dist_q_en",
+      "dist_q_en": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "dose_specific_info",
+      "dose_specific_info": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "form_en",
+      "form_en": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "id",
+      "id": {
         "type": "uuid",
         "nullable": false,
         "constraints": []
       },
-      {
-        "name": "name_en",
+      "name_en": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "sd_en",
+      "sd_en": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "snomed_id_1",
+      "snomed_id_1": {
         "type": "bigint",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "snomed_id_2",
+      "snomed_id_2": {
         "type": "bigint",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "snomed_id_3",
+      "snomed_id_3": {
         "type": "bigint",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "sub_type",
+      "sub_type": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "type",
+      "type": {
         "type": "character varying",
         "nullable": true,
         "constraints": []
       },
-      {
-        "name": "updated_at",
+      "updated_at": {
         "type": "timestamp without time zone",
         "nullable": false,
         "constraints": []
       }
-    ]
+    }
   }
 }
