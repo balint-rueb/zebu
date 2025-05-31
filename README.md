@@ -1,5 +1,11 @@
-# Project Zebu: Database schema compression for Text-to-SL using small, open-source models
+# Project Zebu: Exploring ways to improve semantic similarity of column and table embeddings and natural language queries
 
+Text-to-SQL helps people less familiar with SQL interact with databases to extract useful information. Instead of querying a database directly, a user asks a natural language question which is then passed to an LLM that is instructed
+to produce SQL based on the input. That SQL statement is then sent to the database. One of the big challenges in this domain is 'teaching' LLMs about the database so the LLM can intuit columns, tables, and foreign key relations.
+
+The largest LLMs can fit an entire database schemas into their context window. However, these large models are often expensive to use and pose data security risks as data is passed to a server one doesnt control. Smaller models have a more limited context window, making it imperative to only include the elements of a database schema in the prompt that are relevant to a given natural language query.
+
+A common approach to select only relevant database schema elements is to search for the elements that are the most semantically similar to a given natural language query. Typically, raw column and table names are too short or abstract to extract enough semantic meaning from to properly use semantic similarity search. This project explores ways to generate descriptions for tables and columns using LLMs in order to make semantic simialr search more effective.
 
 ## How to use:
 
@@ -12,6 +18,10 @@
 # Glossary
 
 This contains a list of terms one can encounter when reviewing PRs or generally exploring the code base. Feel free to let me know if anything else should be added!
+
+### Context Window
+
+The context window of an LLM refers to the amout of tokens a LLM can effectively pay attention to. If the input exceeds the context window size, some of the input will be cut off, potentially excluding important information.
 
 ### Embedding-Model / Embedding
 
