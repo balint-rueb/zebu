@@ -77,7 +77,7 @@ def store_embeddings_in_db(documents, metadatas, ids, embeddings, _client):
     return collection
 
 def generate_descriptions(json_schema):
-    #logger.info("Generating descriptions for each table and column...")
+    logger.info("Generating descriptions for each table and column...")
     for key, value in json_schema.items():
         value["table_name"] = key
         prompt = Template(DESCRIPTION_PROMPT).substitute(table_schema=json.dumps(value, indent=4))   
@@ -90,10 +90,7 @@ def generate_descriptions(json_schema):
             #logger.error(f"Failed to generate description for {table}: {response.text}")
             return "Description generation failed"
         else:
-            description = response.json().get("response", "")
-            print(description)
             description = json.loads(response.json().get("response", ""))
-            print(description)
             json_schema[key]["description"] = description["table_description"]
             for col in description["columns"]:
                 col_name = col["column_name"]

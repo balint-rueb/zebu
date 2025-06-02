@@ -7,6 +7,11 @@ The largest LLMs can fit an entire database schemas into their context window. H
 
 A common approach to select only relevant database schema elements is to search for the elements that are the most semantically similar to a given natural language query. Typically, raw column and table names are too short or abstract to extract enough semantic meaning from to properly use semantic similarity search. This project explores ways to generate descriptions for tables and columns using LLMs in order to make semantic simialr search more effective.
 
+## Overview
+The goal is to figure out how description generation affects semantic similarity and if it improves Text-to-SQL generation. To this end, an extensive evaluation of most of the variables involved in this pipeline is neccesary.
+This figure illustrates the process flow within the code as well as what variables will be in scope.
+![Overview](images/Thesis-Overview.png)
+
 ## How to use:
 
 - clone project locally

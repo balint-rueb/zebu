@@ -36,80 +36,55 @@ LEFT JOIN (
 WHERE c.table_schema = 'public'
 ORDER BY c.table_name, c.column_name;"""   
 
-DESCRIPTION_PROMPT = """You are a tool that extracts information from a database schema. ONLY output column and table descriptions in JSON format as specified below.Do not include any other text or explanations beyond the column and table descriptions.
-Make sure to generate a description for each column.
-The tools purpose is to analyze the provided table schema and generate descritpions for the table and its columns, including any foreign key relationships. Only return the JSON output as specified below.
-Descriptions should be concise and informative, providing a clear understanding of the table's purpose, the column's role, and the foreign key relationship if applicable.
-
-You will receive a TABLE_SCHEMA in JSON with the following format:
-
-{
-    "columns": {
-        "<column_name_1>": {
-            "type": "<data_type>",
-            "nullable": <true_or_false>,
-            "constraints": ["<constraint_type>", ...],
-            "foreign_key": {
-                "table": "<referenced_table>",
-                "column": "<referenced_column>"
-            }
-        },
-        "<column_name_2>": {
-            "type": "<data_type>",
-            "nullable": <true_or_false>,
-            "constraints": ["<constraint_type>", ...]
-        },
-        ...
-    },
-    "table_name": "<table_name>",
-}
-
-
-Here is an example of a TABLE_SCHEMA:
-{
-    "columns": {
-        "area_id": {
-            "type": "uuid",
-            "nullable": true,
-            "constraints": [],
-            "foreign_key": {
-                "table": "areas",
-                "column": "id"
-            }
-        },
-        "b_age_group_0_5": {
-            "type": "integer",
-            "nullable": true,
-            "constraints": []
-        },
-        "b_age_group_13_19": {
-            "type": "integer",
-            "nullable": true,
-            "constraints": []
-        },
-        ...
-    },
-    "table_name": "aggregated_data_villages"
-}
-
+DESCRIPTION_PROMPT = """You are a tool that extracts and describes information from a database schema. 
+Your task is to analyze the provided table schema and generate a raw JSON object containing descriptions for the table, its columns, and any foreign key relationships.
+ The output must be a valid JSON object with no surrounding code fences (e.g., ```json), markup, comments, or additional text of any kind.
 
 Given the following TABLE_SCHEMA: 
 $table_schema
 
-generate a description for the table and each column. The output should be a JSON with the following format:
+Generate a JSON object with the following format:
 
 {
-    "table_description": "A brief description of the table's purpose.",
+    "table_description": "<description_of_the_table>",
     "columns": [
         {
-            "column_name": "name",
-            "column_description": "A brief description of the column's role.",
-            "foreign_key_description": "A description of the foreign key relationship if applicable."
+            "column_name": "<column_name>",
+            "column_description": "<description_of_the_column>",
+            "foreign_key_description": "<description_of_foreign_key_relationship_if_applicable>"
         },
         ...
     ]
 }
 
-ONLY output column and table descriptions in JSON format as specified above.Do not include any other text or explanations beyond the column and table descriptions.
-Make sure to generate a description for each column.
+
+Requirements:
+
+1. Table Description: 
+Create a concise, informative description of the table's purpose based on the table name and the context provided by its column names. Do not simply restate the table name; infer the table's role (e.g., storing user accounts, tracking orders, managing inventory) using the column names and their implied relationships.
+
+2. Column Descriptions: 
+Provide a clear, concise description for every column in the schema. The description must explain the column's role in the table (e.g., "Stores the unique identifier for each user" or "Records the timestamp of order creation"). Do not leave any column description empty.
+
+3. Column Accuracy: 
+Generate descriptions only for columns explicitly listed in the provided TABLE_SCHEMA. 
+Do not invent, assume, or include additional columns not present in the TABLE_SCHEMA. 
+
+4. Foreign Key Descriptions: 
+For each column, include a foreign_key_description. If the column is a foreign key, describe its relationship (e.g., "References the 'id' column in the 'users' table"). If no foreign key relationship exists, set foreign_key_description to an empty string ("").
+
+5. Output Constraints: 
+The response must be a raw JSON object with the specified structure, containing only the table_description and columns array. 
+Do not include code fences (e.g., json or ), comments, explanations, or any text outside the JSON object. Ensure the output is valid JSON with proper syntax.
+
+
+Additional Instructions:
+
+Ensure the columns array includes exactly the columns listed in the TABLE_SCHEMA, with no omissions or additions.
+
+Use the TABLE_SCHEMA as the definitive source for column names and their properties.
+
+If the schema specifies only one column, the output must include only that column in the columns array.
+
+Ensure all descriptions are concise, accurate, and derived strictly from the schema context.
 """
