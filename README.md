@@ -10,7 +10,7 @@ A common approach to select only relevant database schema elements is to search 
 ## Overview
 The goal is to figure out how description generation affects semantic similarity and if it improves Text-to-SQL generation. To this end, an extensive evaluation of most of the variables involved in this pipeline is neccesary.
 This figure illustrates the process flow within the code as well as what variables will be in scope.
-![Overview](images/Experiments Set-Up.png)
+![Overview](images/Experiments-Set-Up.png)
 
 ## Process Flow
 This figure roughly illustrates the execution flow within this project. There are some similarities with the above figure.
