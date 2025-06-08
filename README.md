@@ -12,6 +12,10 @@ The goal is to figure out how description generation affects semantic similarity
 This figure illustrates the process flow within the code as well as what variables will be in scope.
 ![Overview](images/Experiments Set-Up.png)
 
+## Process Flow
+This figure roughly illustrates the execution flow within this project. There are some similarities with the above figure.
+![Overview](images/Thesis-Overview.png)
+
 ## How to use:
 
 - clone project locally
