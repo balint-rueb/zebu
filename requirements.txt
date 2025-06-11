@@ -4,3 +4,5 @@ pytest
 pandas
 sentence-transformers
 chromadb
+pydantic
+psutils
