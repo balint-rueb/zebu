@@ -1,0 +1,35 @@
+version: '3.8'
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://myuser:mypassword@db:5432/mydb
+      # Preserve existing .env file variables
+      - file: .env
+    volumes:
+      - .:/app
+    ports:
+      - "8080:8080" # Matches your Streamlit port
+    user: vscode # Matches your Dockerfile's user
+    privileged: true # Matches your devcontainer.json runArgs
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_USER=myuser
+      - POSTGRES_PASSWORD=mypassword
+      - POSTGRES_DB=mydb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myuser"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+volumes:
+  pgdata:
+  ollama-cache: # Matches your devcontainer.json mount
