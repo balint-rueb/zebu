@@ -1,36 +1,30 @@
 // For format details, see https://aka.ms/devcontainer.json. For config options, see the
 // README at: https://github.com/devcontainers/templates/tree/main/src/anaconda
 {
-	"name": "Text-to-SQL",
-	"build": { 
-		"dockerfile": "Dockerfile",
-		"context" : ".."
-	},
+	"name": "Text-to-SQL with Postgres DB",
+	"dockerComposeFile" : "docker-compose.yml",
+	"service" : "app", // Name of the service in docker-compose.yml to use as the dev container
+	"workspaceFolder": "/app", //synced with WORKDIR of Dockerfile
+	"shutDownAction": "stopCompose", // Stop the docker-compose service when the dev container is closed
 	"runArgs": [
     "--privileged","--env-file",".env"], // Required for Ollama to bind ports or access resources
 
 	// Use 'postCreateCommand' to run commands after the container is created.
-	// "postCreateCommand": "python --version",
-
 	// Configure tool-specific properties.
 	"customizations": {
 		"vscode": {
 			"extensions": [
-				"ms-vscode.makefile-tools",
-				"ms-python.python",
-				"ms-python.vscode-pylance",
-				"ms-azuretools.vscode-docker"
-			]
+        "ms-vscode.makefile-tools",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-azuretools.vscode-docker",
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-pg"
+      ]
 		}
 	},
-	"mounts": [
-				"source=ollama-cache,target=/home/vscode/.ollama,type=volume"
-  			],
-	//The docker-outside-of-docker feature automatically mounts the docker socket, installs Docker CLI 
-	//"mounts": [
-  	//			"source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
-	//],
-	"workspaceFolder": "/app", //synced with WORKDIR of Dockerfile
-	"workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind,consistency=cached",
+	
+	//"workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind,consistency=cached", 
+	//can be removed since docker-compose takes care of mounting local file system into container with columes: ..:/app
 	"remoteUser": "vscode"
 }

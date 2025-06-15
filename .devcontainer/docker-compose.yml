@@ -1,28 +1,26 @@
-version: '3.8'
+
 services:
   app:
     build:
-      context: .
+      context: ..
       dockerfile: Dockerfile
     depends_on:
       db:
         condition: service_healthy
-    environment:
-      - DATABASE_URL=postgresql://myuser:mypassword@db:5432/mydb
-      # Preserve existing .env file variables
-      - file: .env
+    env_file: ../.env
     volumes:
-      - .:/app
+      - ..:/app #mounts project root dir to /app directory inside app container
+      - ollama-cache:/home/vscode/.ollama 
     ports:
       - "8080:8080" # Matches your Streamlit port
     user: vscode # Matches your Dockerfile's user
     privileged: true # Matches your devcontainer.json runArgs
   db:
-    image: postgres:16
+    image: postgres:latest
     environment:
-      - POSTGRES_USER=myuser
-      - POSTGRES_PASSWORD=mypassword
-      - POSTGRES_DB=mydb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postres
+      - POSTGRES_DB=metrics
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
