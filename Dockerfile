@@ -4,8 +4,6 @@ FROM mcr.microsoft.com/devcontainers/python:3.12
 RUN apt-get update && apt-get install -y \
     gcc \
     && rm -rf /var/lib/apt/lists/*
-#install Ollama
-RUN curl https://ollama.ai/install.sh | sh
 
 # Ensure vscode user exists (common in devcontainer base images)
 ARG USERNAME=vscode
@@ -25,19 +23,14 @@ RUN groupadd --gid 1000 vscode 2>/dev/null || true && \
 # Switch to vscode user
 USER $USERNAME
 
-# Create and set permissions for .ollama directory
-RUN mkdir -p /home/$USERNAME/.ollama \
-    && chown -R $USERNAME:$USERNAME /home/$USERNAME/.ollama
-
 # Set working directory
 WORKDIR /app
 
-# Install Python dependencies
-COPY requirements.txt .
+# Copies all code including requirements.txt
+# to the /app directory in the container
+COPY . .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
-COPY . .
-
 # Run the app
+CMD ["tail", "-f", "/dev/null"]
 #CMD ["sh", "-c", "ollama serve & sleep 10 && ollama run llama3.2 && streamlit run app.py --server.port 8080"]

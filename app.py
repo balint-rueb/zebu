@@ -83,7 +83,7 @@ def generate_descriptions(json_schema):
         prompt = Template(DESCRIPTION_PROMPT).substitute(table_schema=json.dumps(value, indent=4))   
         # Send request to LLM API
         response = requests.post(
-            "http://localhost:11434/api/generate",
+            "http://ollama:11434/api/generate",
             json={"model": LLM, "prompt": prompt, "stream": False, "options" : {"temperature": 0} },
         )
         if response.status_code != 200:
@@ -143,7 +143,7 @@ def generate_sql(query, schema=schema):
     top_match = results["metadatas"][0][0]
     prompt = f"You are a SQL generator. Generate SQL and nothing else. Generate a SQL query for the following question:\n{query}\n using the following database schema information : \n{top_match}\n SQL:"
     response = requests.post(
-        "http://localhost:11434/api/generate",
+        "http://ollama:11434/api/generate",
         json={"model": LLM, "prompt": prompt},
         stream=True
     )

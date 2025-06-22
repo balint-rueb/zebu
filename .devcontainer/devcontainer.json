@@ -5,9 +5,7 @@
 	"dockerComposeFile" : "docker-compose.yml",
 	"service" : "app", // Name of the service in docker-compose.yml to use as the dev container
 	"workspaceFolder": "/app", //synced with WORKDIR of Dockerfile
-	"shutDownAction": "stopCompose", // Stop the docker-compose service when the dev container is closed
-	"runArgs": [
-    "--privileged","--env-file",".env"], // Required for Ollama to bind ports or access resources
+	"shutdownAction": "stopCompose", // Stop the docker-compose service when the dev container is closed
 
 	// Use 'postCreateCommand' to run commands after the container is created.
 	// Configure tool-specific properties.
@@ -23,8 +21,7 @@
       ]
 		}
 	},
-	
-	//"workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind,consistency=cached", 
+	"forwardPorts": [8080, 11434, 5050, 5432],
 	//can be removed since docker-compose takes care of mounting local file system into container with columes: ..:/app
 	"remoteUser": "vscode"
 }

@@ -484,6 +484,11 @@
         "nullable": true,
         "constraints": []
       },
+      "beneficiary_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
       "beneficiary_sex": {
         "type": "character varying",
         "nullable": true,
@@ -577,6 +582,11 @@
       },
       "payer_name": {
         "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "policy_id": {
+        "type": "uuid",
         "nullable": true,
         "constraints": []
       },
@@ -984,6 +994,55 @@
       },
       "updated_at": {
         "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      }
+    }
+  },
+  "personal_data_beneficiaries": {
+    "columns": {
+      "beneficiary_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "date_of_birth": {
+        "type": "date",
+        "nullable": true,
+        "constraints": []
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "membership_number": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "policy_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "uploaded_by_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "uploaded_by_type": {
+        "type": "character varying",
         "nullable": true,
         "constraints": []
       }
