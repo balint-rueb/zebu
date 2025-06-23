@@ -5,5 +5,5 @@
 __pycache__/
 chroma_data/
 test.py
-set_up.py
+set_up_test.py
 env/
