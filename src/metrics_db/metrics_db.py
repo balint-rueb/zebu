@@ -2,42 +2,60 @@ from sqlalchemy import create_engine, Column, Integer, String, Text, JSON, Forei
 from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy.dialects.postgresql import JSONB
 
+"""
+This code defines the database schema for a metrics database using SQLAlchemy ORM.
+It includes tables for target tables, target columns, hardware specifications, large language models (LLMs),
+embedding models, similarity metrics, natural language queries (NLQs), description generation prompts,
+SQL generation prompts, and various configurations and metrics related to description and SQL generation processes.
+Each table is represented as a class, with relationships defined between them to model the interactions and dependencies
+between different entities in the database.
+'relationship' attributes found in classes reflect foreign key relationships between tables and allow for a pythonic object-oriented way to navigate the database.
+Example:
+target
+"""
+
 # Base class for SQLAlchemy models
 Base = declarative_base()
 
 # Table: target_tables
 class TargetTable(Base):
     """
-    TODO: Describe the purpose of the target_tables table (e.g., stores table names of the target database being described).
+    Stores table names of the target database being described. I have this as a separate table (instead of storing table names as columns) to be more flexible in case the target database schema changes.
+    This in combination with TableDescription and ColumnDescription storing descrptions as rows makes tables deep instead of wide, which is more in line with how databases are typically structured.
     """
     __tablename__ = 'target_tables'
-    # TODO: Unique identifier for target table
+    # unique id
     id = Column(Integer, primary_key=True)
-    # TODO: Describe the table name (e.g., users, orders)
+    # Table name
     name = Column(String(100), unique=True, nullable=False)
 
     # Relationship
+    # defines attribute of TargetTable class that holds a list of TargetColumn objects that are related to this TargetTable instance
+    # 'back_populates' shows a bidirectional relationship between TargetTable and TargetColumn
+    # where TargetTable has a list of TargetColumns and TargetColumn has a reference to its TargetTable. 'back_populates' also synchronizes the two sides of the relationship
+    # so that changes in one side are reflected in the other side.
     target_columns = relationship("TargetColumn", back_populates="table")
     table_descriptions = relationship("TableDescription", back_populates="target_table")
 
 # Table: target_columns
 class TargetColumn(Base):
     """
-    TODO: Describe the purpose of the target_columns table (e.g., stores column names of the target database being described).
+    stores column names of the target database being described.
     """
     __tablename__ = 'target_columns'
-    # TODO: Unique identifier for target column
+    # Unique identifier for target column
     id = Column(Integer, primary_key=True)
-    # TODO: Reference to target table
+    # Reference to target table
     table_id = Column(Integer, ForeignKey('target_tables.id'), nullable=False)
-    # TODO: Describe the column name (e.g., id, name)
+    # column name as found in database to describe
     name = Column(String(100), nullable=False)
 
     # Relationship
     table = relationship("TargetTable", back_populates="target_columns")
     column_descriptions = relationship("ColumnDescription", back_populates="target_column")
 
-    # Unique constraint on table_id and name
+    # Sets up index on table_id and name for faster lookups
+    # ensurs that TargetColumn cant have duplicate names in the same table
     __table_args__ = (
         {'schema': None, 'extend_existing': True, 'indexes': [{'name': 'idx_target_columns_table_id_name', 'columns': ['table_id', 'name'], 'unique': True}]},
     )
@@ -45,16 +63,18 @@ class TargetColumn(Base):
 # Table: hardware
 class Hardware(Base):
     """
-    TODO: Describe the purpose of the hardware table (e.g., stores hardware specifications for running models).
+    Sores hardware specifications for the system running the experiments.
+    This includes CPU type, number of CPU cores, and virtual memory size.
+    This information is used to understand the effects of hardware on description generation and SQL generation performance.
     """
     __tablename__ = 'hardware'
-    # TODO: Unique identifier for hardware configuration
+    # Unique identifier for hardware configuration
     id = Column(Integer, primary_key=True)
-    # TODO: Describe CPU type (e.g., Intel i7, AMD Ryzen)
+    # CPU type (e.g., Intel i7, AMD Ryzen)
     cpu_type = Column(String(50), nullable=False)
-    # TODO: Describe number of CPU cores (e.g., 4, 8)
+    # umber of CPU cores (e.g., 4, 8)
     cpu_cores = Column(Integer, nullable=False)
-    # TODO: Describe virtual memory in MB (e.g., 8192)
+    # virtual memory in MB (e.g., 8192)
     virt_mem = Column(Integer, nullable=False)
 
     # Relationships
@@ -64,12 +84,13 @@ class Hardware(Base):
 # Table: llm
 class LLM(Base):
     """
-    TODO: Describe the purpose of the llm table (e.g., stores large language model metadata).
+    Stores names of LLMs used in the experiments.
+    LLMs are used for generating descriptions and SQL queries based on natural language inputs.
     """
     __tablename__ = 'llm'
-    # TODO: Unique identifier for LLM
+    # Unique identifier for LLM
     id = Column(Integer, primary_key=True)
-    # TODO: Describe model name (e.g., llama3.2, gpt-4)
+    # model name (e.g., llama3.2, gpt-4)
     model_name = Column(String(100), unique=True, nullable=False)
 
     # Relationships
@@ -79,12 +100,13 @@ class LLM(Base):
 # Table: embedding_model
 class EmbeddingModel(Base):
     """
-    TODO: Describe the purpose of the embedding_model table (e.g., stores embedding model metadata).
+    Stores names of embedding models used in the experiments.
+    Embedding models are used to convert text into vector representations for similarity scoring.
     """
     __tablename__ = 'embedding_model'
-    # TODO: Unique identifier for embedding model
+    # Unique identifier for embedding model
     id = Column(Integer, primary_key=True)
-    # TODO: Describe model name (e.g., bert, sentence-transformer)
+    # model name (e.g., bert, sentence-transformer)
     model_name = Column(String(100), unique=True, nullable=False)
 
     # Relationship
@@ -93,12 +115,13 @@ class EmbeddingModel(Base):
 # Table: sim_metric
 class SimMetric(Base):
     """
-    TODO: Describe the purpose of the sim_metric table (e.g., stores similarity metric types).
+    Stores similarity metrics used in the experiments.
+    Different metrics can be used to measure the similarity between natural language queries and tables and columns.
     """
     __tablename__ = 'sim_metric'
-    # TODO: Unique identifier for similarity metric
+    # Unique identifier 
     id = Column(Integer, primary_key=True)
-    # TODO: Describe metric name (e.g., cosine, euclidean)
+    # metric name (e.g., cosine, euclidean)
     name = Column(String(100), unique=True, nullable=False)
 
     # Relationships
@@ -108,14 +131,14 @@ class SimMetric(Base):
 # Table: nlq
 class NLQ(Base):
     """
-    TODO: Describe the purpose of the nlq table (e.g., stores natural language queries and their SQL equivalents).
+    Holds natural language queries 
     """
     __tablename__ = 'nlq'
-    # TODO: Unique identifier for natural language query
+    # Unique identifier 
     id = Column(Integer, primary_key=True)
-    # TODO: Describe the natural language query (e.g., "List all users")
+    # natural language query (e.g., "List all users")
     query = Column(String(500), nullable=False)
-    # TODO: Describe the corresponding SQL query (e.g., "SELECT * FROM users")
+    # corresponding SQL query (e.g., "SELECT * FROM users")
     gold_standard_sql = Column(String(1000), nullable=False)
 
     # Relationships
@@ -126,12 +149,12 @@ class NLQ(Base):
 # Table: descr_gen_prompt
 class DescrGenPrompt(Base):
     """
-    TODO: Describe the purpose of the descr_gen_prompt table (e.g., stores prompts for description generation).
+    stores prompts for description generation.
     """
     __tablename__ = 'descr_gen_prompt'
-    # TODO: Unique identifier for description generation prompt
+    
     id = Column(Integer, primary_key=True)
-    # TODO: Describe the prompt text (e.g., "Generate a description for...")
+    # the prompt text
     prompt = Column(Text, nullable=False)
 
     # Relationship
@@ -140,12 +163,12 @@ class DescrGenPrompt(Base):
 # Table: sql_gen_prompt
 class SQLGenPrompt(Base):
     """
-    TODO: Describe the purpose of the sql_gen_prompt table (e.g., stores prompts for SQL generation).
+    stores prompts for SQL generation).
     """
     __tablename__ = 'sql_gen_prompt'
-    # TODO: Unique identifier for SQL generation prompt
+    
     id = Column(Integer, primary_key=True)
-    # TODO: Describe the prompt text (e.g., "Convert this query to SQL...")
+    # prompt text (e.g., "Convert this query to SQL...")
     prompt = Column(Text, nullable=False)
 
     # Relationship
@@ -154,20 +177,20 @@ class SQLGenPrompt(Base):
 # Table: descr_gen_config
 class DescrGenConfig(Base):
     """
-    TODO: Describe the purpose of the descr_gen_config table (e.g., stores configurations for description generation).
+    stores configurations for description generation including the prompt used, hw used, llm used, as well as ollama configs and llm model params like temparature.
     """
     __tablename__ = 'descr_gen_config'
-    # TODO: Unique identifier for description generation configuration
+   
     id = Column(Integer, primary_key=True)
-    # TODO: Reference to hardware configuration
+    # Reference to hardware configuration
     hw_id = Column(Integer, ForeignKey('hardware.id'), nullable=False)
-    # TODO: Reference to description generation prompt
+    # Reference to description generation prompt
     prompt_id = Column(Integer, ForeignKey('descr_gen_prompt.id'), nullable=False)
-    # TODO: Reference to large language model
+    # Reference LLM used for description generation
     llm_id = Column(Integer, ForeignKey('llm.id'), nullable=False)
-    # TODO: Describe model parameters (e.g., temperature, max_tokens)
+    # model parameters (e.g., temperature, max_tokens)
     model_params = Column(JSONB, nullable=False)
-    # TODO: Describe Ollama-specific configuration (e.g., API settings)
+    # Describe Ollama-specific configuration (e.g., API settings)
     ollama_config = Column(JSONB, nullable=False)
 
     # Relationships
@@ -180,18 +203,18 @@ class DescrGenConfig(Base):
 # Table: description_run
 class DescriptionRun(Base):
     """
-    TODO: Describe the purpose of the description_run table (e.g., stores metadata for each description generation run, including hallucination counts).
+    Since LLMs are non-deterministic, I want to run each set of configs repeatadly and average out the results. 
     """
     __tablename__ = 'description_run'
-    # TODO: Unique identifier for description run
+
     id = Column(Integer, primary_key=True)
-    # TODO: Describe the run number or identifier
+   
     run = Column(Integer, nullable=False)
-    # TODO: Reference to description generation configuration
+    # Reference to description generation configuration used in this run
     descr_gen_config_id = Column(Integer, ForeignKey('descr_gen_config.id'), nullable=False)
-    # TODO: Describe the count of hallucinated tables generated by the LLM
+    # count of hallucinated tables generated by the LLM
     hallucinated_tables = Column(Integer, nullable=False)
-    # TODO: Describe the count of hallucinated columns generated by the LLM
+    # count of hallucinated columns generated by the LLM
     hallucinated_columns = Column(Integer, nullable=False)
 
     # Relationships
@@ -200,7 +223,10 @@ class DescriptionRun(Base):
     column_descriptions = relationship("ColumnDescription", back_populates="description_run")
     sql_gen_metrics = relationship("SQLGenMetrics", back_populates="description_run")
 
-    # Unique constraint on run and descr_gen_config_id
+    # index and unique constraint ensures that each run with a specific configuration is unique
+    # this allows to run the same configuration multiple times and store the results separately
+    # the index on 'run' and 'descr_gen_config_id' allows for fast lookups of runs by their configuration and run number
+    # this is useful for averaging results across multiple runs with the same configuration
     __table_args__ = (
         {'schema': None, 'extend_existing': True, 'indexes': [{'name': 'idx_description_run_run_config', 'columns': ['run', 'descr_gen_config_id'], 'unique': True}]},
     )
@@ -208,22 +234,22 @@ class DescriptionRun(Base):
 # Table: table_description
 class TableDescription(Base):
     """
-    TODO: Describe the purpose of the table_description table (e.g., stores LLM-generated descriptions for tables of a target database).
+    Stores LLM-generated descriptions for tables of a target database.
     """
     __tablename__ = 'table_description'
-    # TODO: Unique identifier for table description
+    
     id = Column(Integer, primary_key=True)
-    # TODO: Reference to description run (run number and config)
+    # Reference to description run 
     description_run_id = Column(Integer, ForeignKey('description_run.id'), nullable=False, index=True)
-    # TODO: Reference to the target table being described
+    # Reference to the target table being described
     target_table_id = Column(Integer, ForeignKey('target_tables.id'), nullable=False, index=True)
-    # TODO: Describe the LLM-generated description for the table
+    # The description generated by the LLM
     description = Column(Text, nullable=False)
 
     # Relationships
     description_run = relationship("DescriptionRun", back_populates="table_descriptions")
     target_table = relationship("TargetTable", back_populates="table_descriptions")
-    table_sim_metrics = relationship("TableSimMetric", back_populates="table_description")
+    table_sim_scores = relationship("TableSimScore", back_populates="table_description")
 
     # Composite index for performance
     __table_args__ = (
@@ -233,94 +259,94 @@ class TableDescription(Base):
 # Table: column_description
 class ColumnDescription(Base):
     """
-    TODO: Describe the purpose of the column_description table (e.g., stores LLM-generated descriptions for columns of a target database).
+    stores LLM-generated descriptions for columns of a target database.
     """
     __tablename__ = 'column_description'
-    # TODO: Unique identifier for column description
+
     id = Column(Integer, primary_key=True)
-    # TODO: Reference to description run (run number and config)
+    # Reference to description run
     description_run_id = Column(Integer, ForeignKey('description_run.id'), nullable=False, index=True)
-    # TODO: Reference to the target column being described
+    # Reference to the target column being described
     target_column_id = Column(Integer, ForeignKey('target_columns.id'), nullable=False, index=True)
-    # TODO: Describe the LLM-generated description for the column
+    # LLM-generated description for the column
     description = Column(Text, nullable=False)
 
     # Relationships
     description_run = relationship("DescriptionRun", back_populates="column_descriptions")
     target_column = relationship("TargetColumn", back_populates="column_descriptions")
-    column_sim_metrics = relationship("ColumnSimMetric", back_populates="column_description")
+    column_sim_scores = relationship("ColumnSimScore", back_populates="column_description")
 
     # Composite index for performance
     __table_args__ = (
         {'schema': None, 'extend_existing': True, 'indexes': [{'name': 'idx_column_desc_run_column', 'columns': ['description_run_id', 'target_column_id']}]},
     )
 
-# Table: table_sim_metric
-class TableSimMetric(Base):
+# Table: table_sim_score
+class TableSimScore(Base):
     """
-    TODO: Describe the purpose of the table_sim_metric table (e.g., stores similarity metrics for table descriptions).
+    Stores the actual similarity sore of a table given its description and a natural language query.
     """
-    __tablename__ = 'table_sim_metric'
-    # TODO: Unique identifier for table similarity metric
+    __tablename__ = 'table_sim_score'
+   
     id = Column(Integer, primary_key=True)
-    # TODO: Reference to table description
+    # Reference to table description
     table_description_id = Column(Integer, ForeignKey('table_description.id'), nullable=False)
-    # TODO: Describe the similarity score for the table description
+    # similarity score
     score = Column(Float, nullable=False)
 
     # Relationship
-    table_description = relationship("TableDescription", back_populates="table_sim_metrics")
-    sim_scores = relationship("SimScores", back_populates="table_sim_metric")
+    table_description = relationship("TableDescription", back_populates="table_sim_scores")
+    sim_scores = relationship("SimScores", back_populates="table_sim_score")
 
-# Table: column_sim_metric
-class ColumnSimMetric(Base):
+# Table: column_sim_score
+class ColumnSimScore(Base):
     """
-    TODO: Describe the purpose of the column_sim_metric table (e.g., stores similarity metrics for column descriptions).
+    Stores the actual similarity score of a column given its description and a natural language query.
     """
-    __tablename__ = 'column_sim_metric'
-    # TODO: Unique identifier for column similarity metric
+    __tablename__ = 'column_sim_score'
+    
     id = Column(Integer, primary_key=True)
-    # TODO: Reference to column description
+    # Reference to column description
     column_description_id = Column(Integer, ForeignKey('column_description.id'), nullable=False)
-    # TODO: Describe the similarity score for the column description
+    # similarity score
     score = Column(Float, nullable=False)
 
     # Relationship
-    column_description = relationship("ColumnDescription", back_populates="column_sim_metrics")
-    sim_scores = relationship("SimScores", back_populates="column_sim_metric")
+    column_description = relationship("ColumnDescription", back_populates="column_sim_scores")
+    sim_scores = relationship("SimScores", back_populates="column_sim_score")
 
 # Table: sim_scores
 class SimScores(Base):
     """
-    TODO: Describe the purpose of the sim_scores table (e.g., stores similarity scores for queries and metrics).
+    Table that holds nlq, sim metric used and refrences table and column similarity scores
     """
     __tablename__ = 'sim_scores'
-    # TODO: Unique identifier for similarity score
+    
     id = Column(Integer, primary_key=True)
-    # TODO: Reference to similarity metric
+    # sim metric used
     sim_metric_id = Column(Integer, ForeignKey('sim_metric.id'), nullable=False)
-    # TODO: Reference to table similarity metric
-    table_sim_metric_id = Column(Integer, ForeignKey('table_sim_metric.id'), nullable=False)
-    # TODO: Reference to column similarity metric
-    column_sim_metric_id = Column(Integer, ForeignKey('column_sim_metric.id'), nullable=False)
-    # TODO: Reference to natural language query
+    # table similarity score
+    table_sim_score_id = Column(Integer, ForeignKey('table_sim_score.id'), nullable=False)
+    # column similarity score
+    column_sim_score_id = Column(Integer, ForeignKey('column_sim_score.id'), nullable=False)
+    
     nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
 
     # Relationships
     sim_metric = relationship("SimMetric", back_populates="sim_scores")
-    table_sim_metric = relationship("TableSimMetric", back_populates="sim_scores")
-    column_sim_metric = relationship("ColumnSimMetric", back_populates="sim_scores")
+    table_sim_score = relationship("TableSimScore", back_populates="sim_scores")
+    column_sim_score = relationship("ColumnSimScore", back_populates="sim_scores")
     nlq = relationship("NLQ", back_populates="sim_scores")
 
 # Table: selection_process
 class SelectionProcess(Base):
     """
-    TODO: Describe the purpose of the selection_process table (e.g., stores descriptions of selection processes for SQL generation).
+    stores descriptions of how most similar tables and columns were selecte for SQL generation.
     """
     __tablename__ = 'selection_process'
-    # TODO: Unique identifier for selection process
+    
     id = Column(Integer, primary_key=True)
-    # TODO: Describe the selection process (e.g., method used to select SQL output)
+    # text description of the selection process
     description = Column(Text, nullable=False)
 
     # Relationship
@@ -329,16 +355,16 @@ class SelectionProcess(Base):
 # Table: sql_gen_config
 class SQLGenConfig(Base):
     """
-    TODO: Describe the purpose of the sql_gen_config table (e.g., stores configurations for SQL generation).
+    stores configurations for SQL generation).
     """
     __tablename__ = 'sql_gen_config'
-    # TODO: Unique identifier for SQL generation configuration
+    
     id = Column(Integer, primary_key=True)
-    # TODO: Reference to SQL generation prompt
+    # Reference to SQL generation prompt
     prompt_id = Column(Integer, ForeignKey('sql_gen_prompt.id'), nullable=False)
-    # TODO: Reference to large language model
+    # Reference to large language model used for SQL generation
     llm_id = Column(Integer, ForeignKey('llm.id'), nullable=False)
-    # TODO: Describe model parameters (e.g., temperature, max_tokens)
+    # Describe model parameters (e.g., temperature, max_tokens)
     model_params = Column(JSONB, nullable=False)
 
     # Relationships
@@ -349,20 +375,20 @@ class SQLGenConfig(Base):
 # Table: sql_gen_metrics
 class SQLGenMetrics(Base):
     """
-    TODO: Describe the purpose of the sql_gen_metrics table (e.g., stores metrics for SQL generation experiments).
+    stores metrics for SQL generation experiments.
     """
     __tablename__ = 'sql_gen_metrics'
-    # TODO: Unique identifier for SQL generation metrics
+    
     id = Column(Integer, primary_key=True)
-    # TODO: Reference to natural language query
+    
     nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
-    # TODO: Reference to SQL generation configuration
+    
     sql_gen_config_id = Column(Integer, ForeignKey('sql_gen_config.id'), nullable=False)
-    # TODO: Reference to description run
+    
     description_run_id = Column(Integer, ForeignKey('description_run.id'), nullable=False)
-    # TODO: Reference to selection process
+    
     selection_process_id = Column(Integer, ForeignKey('selection_process.id'), nullable=False)
-    # TODO: Describe the metrics (e.g., execution accuracy, other metrics)
+    # contains the metrics (e.g., execution accuracy, other metrics)
     metrics = Column(JSONB, nullable=False)
 
     # Relationships
