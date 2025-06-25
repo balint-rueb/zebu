@@ -1,7 +1,5 @@
 import streamlit as st 
-import os
 import logging
-import json
 import json
 from set_up import LLM, initialize
 import requests

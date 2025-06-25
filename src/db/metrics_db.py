@@ -1,6 +1,10 @@
 from sqlalchemy import create_engine, Column, Integer, String, Text, JSON, ForeignKey, Float
 from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.exc import OperationalError
+from sqlalchemy import Index
+
+import os
 
 """
 This code defines the database schema for a metrics database using SQLAlchemy ORM.
@@ -57,7 +61,8 @@ class TargetColumn(Base):
     # Sets up index on table_id and name for faster lookups
     # ensurs that TargetColumn cant have duplicate names in the same table
     __table_args__ = (
-        {'schema': None, 'extend_existing': True, 'indexes': [{'name': 'idx_target_columns_table_id_name', 'columns': ['table_id', 'name'], 'unique': True}]},
+        Index('idx_target_columns_table_id_name', 'table_id', 'name', unique=True),
+        {'schema': None, 'extend_existing': True,},
     )
 
 # Table: hardware
@@ -253,7 +258,7 @@ class TableDescription(Base):
 
     # Composite index for performance
     __table_args__ = (
-        {'schema': None, 'extend_existing': True, 'indexes': [{'name': 'idx_table_desc_run_table', 'columns': ['description_run_id', 'target_table_id']}]},
+        {'schema': None, 'extend_existing': True, 'postgres_indexes': [{'name': 'idx_table_desc_run_table', 'columns': ['description_run_id', 'target_table_id']}]},
     )
 
 # Table: column_description
@@ -402,10 +407,17 @@ class SQLGenMetrics(Base):
         {'schema': None, 'extend_existing': True, 'indexes': [{'name': 'idx_sql_gen_metrics_keys', 'columns': ['nlq_id', 'sql_gen_config_id', 'description_run_id', 'selection_process_id']}]},
     )
 
-# Example: Create tables in the database
+  
+def initialize_metrics_database():
+    try:
+        db_url = f"postgresql://{os.environ['POSTGRES_USER']}:{os.environ['POSTGRES_PASSWORD']}@db:5432/{os.environ['POSTGRES_DB']}"
+        engine = create_engine(db_url)
+        Base.metadata.create_all(engine, checkfirst=True)
+        print("Tables created successfully.")
+        return engine
+    except OperationalError as e:
+        print(f"Database connection failed: {e}")
+        raise
+
 if __name__ == "__main__":
-    # Connection string (adjust as needed)
-    engine = create_engine("postgresql://postgres:mysecretpassword@postgres:5432/mydb")
-    # Create all tables
-    Base.metadata.create_all(engine)
-    print("Tables created successfully.")
+    initialize_metrics_database()

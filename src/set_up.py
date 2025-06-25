@@ -21,6 +21,9 @@ import logging
 import requests
 import os
 
+#metrics_db import for db set up
+from db.metrics_db import initialize_metrics_database
+
 # Set up logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -252,6 +255,8 @@ def initialize():
 
     #3. format schema to JSON
     json_schema = format_schema_to_json(schema)
+
+    engine = initialize_metrics_database()
 
     #4. Ask LLM to generate descriptions for each entry
     generate_descriptions(json_schema)
