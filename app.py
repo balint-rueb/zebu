@@ -18,15 +18,15 @@ logger = logging.getLogger(__name__)
 
 # Read models from .env
 LLM = os.getenv("LLM")
-DB = os.getenv("DB")
+ELUCID_DB = os.getenv("ELUCID_DB")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")
-PATH_TO_DB = os.getenv("PATH_TO_DB")
+VECTOR_DB = os.getenv("VECTOR_DB")
 
 @st.cache_resource
-def get_chroma_client(path_to_db=PATH_TO_DB):
+def get_chroma_client(vector_db=VECTOR_DB):
     try:
         logger.info("Connecting to ChromaDB...")
-        return chromadb.PersistentClient(path=path_to_db)
+        return chromadb.PersistentClient(path=vector_db)
     except Exception as e:
         logger.error(f"ChromaDB connection failed: {e}")
         st.error(f"ChromaDB connection failed: {e}")
@@ -83,7 +83,7 @@ def generate_descriptions(json_schema):
         prompt = Template(DESCRIPTION_PROMPT).substitute(table_schema=json.dumps(value, indent=4))   
         # Send request to LLM API
         response = requests.post(
-            "http://localhost:11434/api/generate",
+            "http://ollama:11434/api/generate",
             json={"model": LLM, "prompt": prompt, "stream": False, "options" : {"temperature": 0} },
         )
         if response.status_code != 200:
@@ -100,7 +100,7 @@ def generate_descriptions(json_schema):
                 json_schema[key]["columns"][col_name]["foreign_key_info"] = col_fk_info
 
 #initialize elements that should be cached across sessions
-conn = get_db_connection(DB)
+conn = get_db_connection(ELUCID_DB)
 embedding_model = get_embedding_model(EMBEDDING_MODEL)
 chroma_client = get_chroma_client()
 
@@ -143,7 +143,7 @@ def generate_sql(query, schema=schema):
     top_match = results["metadatas"][0][0]
     prompt = f"You are a SQL generator. Generate SQL and nothing else. Generate a SQL query for the following question:\n{query}\n using the following database schema information : \n{top_match}\n SQL:"
     response = requests.post(
-        "http://localhost:11434/api/generate",
+        "http://ollama:11434/api/generate",
         json={"model": LLM, "prompt": prompt},
         stream=True
     )
