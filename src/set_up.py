@@ -245,6 +245,7 @@ def initialize():
     embedding_model = get_embedding_model(EMBEDDING_MODEL)
     #initialize elements that should be cached across sessions
     conn = get_db_connection(ELUCID_DB)
+
     chroma_client = get_chroma_client()
 
     #1. Get DB info
@@ -256,7 +257,7 @@ def initialize():
     #3. format schema to JSON
     json_schema = format_schema_to_json(schema)
 
-    engine = initialize_metrics_database()
+    db_engine = initialize_metrics_database()
 
     #4. Ask LLM to generate descriptions for each entry
     generate_descriptions(json_schema)
@@ -270,8 +271,7 @@ def initialize():
     #6. Store embeddings in ChromaDB
     collection = store_embeddings_in_db(documents, metadatas, ids, embeddings, chroma_client)
 
-    return collection, embedding_model
-
+    return collection, embedding_model, db_engine, conn
 
 # Preprocess JSON to combine columns into one string per table
 @st.cache_data

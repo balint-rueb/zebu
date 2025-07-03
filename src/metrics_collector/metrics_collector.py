@@ -142,7 +142,14 @@ class MetricsCollector:
         """Insert collected data into the database, respecting foreign key constraints."""
         session = self.Session()
         try:
-            # Insert data in order to respect foreign key constraints
+            # creates a mapping from table names to their IDs for foreign key relationships
+            # This is necessary because we need to insert data in a specific order to respect foreign key
+            # constraints. We first insert the parent tables and then the child tables that reference them.
+            # This is a one-time operation, so we can safely assume that the tables are empty
+            # when we start inserting data.
+            # If the tables are not empty, this will raise an error.
+            # We will also flush the session after each insert to get the IDs of the inserted rows
+            # so that we can use them as foreign keys in the child tables.
             table_name_to_id = {}
             for table_data in self.data[TargetTable.__tablename__]:
                 table = TargetTable(name=table_data['name'])

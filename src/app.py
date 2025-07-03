@@ -8,9 +8,9 @@ import requests
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-collection, embedding_model = initialize()
+collection, embedding_model, db_engine, conn = initialize()
 
-def generate_sql(query,embe):
+def generate_sql(query):
     logger.info(f"Generating SQL for query: {query}")
 
     query_embedding = embedding_model.encode(query)
@@ -45,5 +45,6 @@ if query:
         cur.execute(sql)
         st.write("Results:", cur.fetchall())
         cur.close()
+        conn.close()
     except Exception as e:
         st.error(f"Query failed: {e}")
