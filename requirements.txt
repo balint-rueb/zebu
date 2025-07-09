@@ -4,3 +4,4 @@ pytest
 pandas
 sentence-transformers
 chromadb
+sqlalchemy
