@@ -36,12 +36,12 @@ LEFT JOIN (
 WHERE c.table_schema = 'public'
 ORDER BY c.table_name, c.column_name;"""   
 
-DESCRIPTION_PROMPT = """You are a tool that extracts and describes information from a database schema. 
+DESCR_GEN_PROMPT = """You are a tool that extracts and describes information from a database schema. 
 Your task is to analyze the provided table schema and generate a raw JSON object containing descriptions for the table, its columns, and any foreign key relationships.
  The output must be a valid JSON object with no surrounding code fences (e.g., ```json), markup, comments, or additional text of any kind.
 
 Given the following TABLE_SCHEMA: 
-$table_schema
+$TABLE_SCHEMA
 
 Generate a JSON object with the following format:
 
@@ -87,4 +87,16 @@ Use the TABLE_SCHEMA as the definitive source for column names and their propert
 If the schema specifies only one column, the output must include only that column in the columns array.
 
 Ensure all descriptions are concise, accurate, and derived strictly from the schema context.
+
 """
+
+SQL_GEN_PROMPT = """You are a SQL generator. Generate SQL and nothing else. Generate a SQL query for the following question: $QUERY using the following database schema information : $TOP_MATCH SQL:"""
+
+
+nlq_and_gold_standard_sql = [
+    ("How many beneficiaries are there?","SELECT COUNT(*) FROM beneficiaries;"),
+    ("What percentage of beneficiaries have never used their coverage?",
+     "SELECT COUNT(CASE WHEN has_received_treatment = FALSE THEN 1 END) * 100.0 / COUNT(*) FROM beneficiaries;"),
+    ("Which healthcare providers submit the most claims?",
+     "SELECT hp.name, COUNT(c.id) AS total_claims FROM claims AS c JOIN health_care_providers AS hp ON c.health_care_provider_id = hp.id GROUP BY hp.name ORDER BY total_claims DESC;"),
+]

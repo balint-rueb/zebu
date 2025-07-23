@@ -5,3 +5,5 @@ pandas
 sentence-transformers
 chromadb
 sqlalchemy
+psutils
+GPUtil

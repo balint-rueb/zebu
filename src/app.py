@@ -4,11 +4,15 @@ import json
 from set_up import LLM, initialize
 import requests
 
+from utils.prompts_and_queries import SQL_GEN_PROMPT
+
+from string import Template
+
 # Set up logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-collection, embedding_model, db_engine, conn = initialize()
+metrics_collector, collection, embedding_model, db_engine, conn = initialize()
 
 def generate_sql(query):
     logger.info(f"Generating SQL for query: {query}")
@@ -24,8 +28,9 @@ def generate_sql(query):
         print(f"Metadata: {metadata}")
         print(f"Distance: {distance:.4f}")
         print(f"Similarity Score: {1 - distance:.4f}\n")
-    top_match = results["metadatas"][0][0]
+    top_match = results["metadatas"][0][0] #TODO: handle various selection processes 
     prompt = f"You are a SQL generator. Generate SQL and nothing else. Generate a SQL query for the following question:\n{query}\n using the following database schema information : \n{top_match}\n SQL:"
+    prompt = Template(SQL_GEN_PROMPT).substitute(QUERY=query, TOP_MATCH=top_match)
     response = requests.post(
         "http://ollama:11434/api/generate",
         json={"model": LLM, "prompt": prompt},

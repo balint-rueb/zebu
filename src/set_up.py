@@ -4,11 +4,11 @@
 import psycopg2
 import chromadb
 import psycopg2 
-from src.queries import DATABASE_SCHEMA_QUERY
+from utils.prompts_and_queries import DATABASE_SCHEMA_QUERY
 
 #llm related imports
 from string import Template
-from src.queries import DESCRIPTION_PROMPT
+from utils.prompts_and_queries import DESCR_GEN_PROMPT
 from sentence_transformers import SentenceTransformer
 
 #data management imports
@@ -22,7 +22,12 @@ import requests
 import os
 
 #metrics_db import for db set up
-from db.metrics_db import initialize_metrics_database
+from metrics.metrics_db import initialize_metrics_database
+from metrics.metrics_collector import MetricsCollector
+
+#config imports for collector
+from utils.configs import chroma_db_config
+
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -106,10 +111,7 @@ def infer_foreign_keys(df):
     return pd.DataFrame(inferred_fks)
 
 @st.cache_data
-def build_db_schema(_conn,db_info):
-    # Extract database schema information
-    db_info = extract_db_information(_conn)
-    
+def build_db_schema(db_info):
     # Infer foreign keys
     inferred_fks = infer_foreign_keys(db_info)
     
@@ -153,11 +155,11 @@ def format_schema_to_json(df):
 
     return json_schema
 
-def generate_descriptions(json_schema):
+def generate_descriptions(metrics_collector,json_schema):
     logger.info("Generating descriptions for each table and column...")
     for key, value in json_schema.items():
         value["table_name"] = key
-        prompt = Template(DESCRIPTION_PROMPT).substitute(table_schema=json.dumps(value, indent=4))   
+        prompt = Template(DESCR_GEN_PROMPT).substitute(TABLE_SCHEMA=json.dumps(value, indent=4))   
         # Send request to LLM API
         response = requests.post(
             "http://ollama:11434/api/generate",
@@ -235,6 +237,22 @@ def store_embeddings_in_db(documents, metadatas, ids, embeddings, _client):
 
     return collection
 
+def collect_run_independent_tables(collector: MetricsCollector,json_schema: dict):
+    """
+    Collects and inserts independent tables into the metrics database.
+    This function is called to ensure that tables that do not depend on others are processed first.
+    """
+
+    embedding_model_id = collector.get_or_create_embedding_model(EMBEDDING_MODEL)
+    hw_info_id= collector.get_or_create_hardware_info()
+    llm_id = collector.get_or_create_llm(LLM)
+    sim_metric_id = collector.get_or_create_sim_metric()
+    descr_gen_prompt_id = collector.get_or_create_descr_gen_prompt(DESCR_GEN_PROMPT)
+    sql_gen_prompt_id = collector.get_or_create_sql_gen_prompt()
+    selection_process_id = collector.get_or_create_selection_process("most_similar")
+    collector.create_target_tables_and_columns(json_schema)
+    collector.create_nlq_entries()
+    collector.get_or_create_descr_gen_config(hw_info_id, descr_gen_prompt_id, llm_id)
 
 def initialize():
     """
@@ -252,15 +270,24 @@ def initialize():
     db_info = extract_db_information(conn)
 
     #2. Build schema
-    schema = build_db_schema(conn,db_info)
+    schema = build_db_schema(db_info)
 
     #3. format schema to JSON
     json_schema = format_schema_to_json(schema)
 
     db_engine = initialize_metrics_database()
 
-    #4. Ask LLM to generate descriptions for each entry
-    generate_descriptions(json_schema)
+    #4. initialize metrics collector
+    metrics_collector = MetricsCollector(db_engine)
+
+    #5. collect and insert tables that are independant
+    collect_run_independent_tables(metrics_collector,json_schema)
+
+    #6. collect target tables and columns
+    metrics_collector.create_target_tables_and_columns(json_schema)
+    
+    #6. Ask LLM to generate descriptions for each entry
+    generate_descriptions(metrics_collector,json_schema)
 
     #4. process json schema so that it can be embedded
     documents, metadatas, ids = process_json_schema(json_schema)
@@ -271,7 +298,7 @@ def initialize():
     #6. Store embeddings in ChromaDB
     collection = store_embeddings_in_db(documents, metadatas, ids, embeddings, chroma_client)
 
-    return collection, embedding_model, db_engine, conn
+    return metrics_collector, collection, embedding_model, db_engine, conn
 
 # Preprocess JSON to combine columns into one string per table
 @st.cache_data
