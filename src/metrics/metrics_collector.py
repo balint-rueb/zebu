@@ -57,6 +57,7 @@ class MetricsCollector:
                 session.add(table)
                 # DO NOT COMMIT HERE if using an external session.
                 # The caller is responsible for committing the transaction.
+                session.flush() # ensured the ID is generated
             return table.id
         else:
             # No session provided, create and manage our own session
@@ -82,16 +83,16 @@ class MetricsCollector:
         gpu_driver_version = hardware_data['gpu_driver_version'] 
         with self.get_session() as session:
             hardware = session.query(Hardware).filter_by(
-                cpu_type,
-                cpu_cores,
-                cpu_architecture,
-                physical_ram_mb,
-                gpu_model,
-                gpu_vram_gb,
-                gpu_count,
-                cuda_version,
-                rocm_version,
-                gpu_driver_version
+                cpu_type=cpu_type,
+                cpu_cores=cpu_cores,
+                cpu_architecture=cpu_architecture,
+                physical_ram_mb=physical_ram_mb,
+                gpu_model=gpu_model,
+                gpu_vram_gb=gpu_vram_gb,
+                gpu_count=gpu_count,
+                cuda_version=cuda_version,
+                rocm_version=rocm_version,
+                gpu_driver_version=gpu_driver_version
                 
             ).first()
             if not hardware:
@@ -147,6 +148,7 @@ class MetricsCollector:
                 session.add(nlq)
                 # DO NOT COMMIT HERE if using an external session.
                 # The caller is responsible for committing the transaction.
+                session.flush() # ensured the ID is generated
             return nlq.id
         else:
             with self.get_session() as session:
@@ -208,6 +210,7 @@ class MetricsCollector:
                 session.add(target_column)
                 # DO NOT COMMIT HERE if using an external session.
                 # The caller is responsible for committing the transaction.
+                session.flush() # ensured the ID is generated
             return target_column.id
         else:
             # No session provided, create and manage our own session
@@ -247,7 +250,7 @@ class MetricsCollector:
                 session.commit()
             return descr_gen_config.id
 
-    def get_or_create_description_run(self, run_number: int, descr_gen_config_id: int, hallucinated_tables: int, hallucinated_columns: int) -> int:
+    def get_or_create_description_run(self, descr_gen_config_id: int,  hallucinated_columns: int, run_number: int = 1, hallucinated_tables: int = 0) -> int:
         """Get or create a description run."""
         with self.get_session() as session:
             description_run = session.query(DescriptionRun).filter_by(
@@ -256,18 +259,18 @@ class MetricsCollector:
             ).first()
             if not description_run:
                 description_run = DescriptionRun(
-                    run=run_number,
                     descr_gen_config_id=descr_gen_config_id,
-                    hallucinated_tables=hallucinated_tables,
-                    hallucinated_columns=hallucinated_columns
+                    hallucinated_columns=hallucinated_columns,
+                    hallucinated_tables=hallucinated_tables
                 )
                 session.add(description_run)
                 session.commit()
             return description_run.id
 
-    def get_or_create_table_description(self, description_run_id: int, target_table_id: int, table_description_text: str) -> int:
+    def get_or_create_table_description(self, description_run_id: int, target_table_id: int, table_description_text: str, session: Optional[any] = None) -> int:
         """Get or create a table description."""
-        with self.get_session() as session:
+        if session:
+            # An external session was provided, use it directly
             table_description = session.query(TableDescription).filter_by(
                 description_run_id=description_run_id,
                 target_table_id=target_table_id
@@ -279,12 +282,31 @@ class MetricsCollector:
                     table_description=table_description_text
                 )
                 session.add(table_description)
-                session.commit()
+                # DO NOT COMMIT HERE if using an external session.
+                # The caller is responsible for committing the transaction.
+                session.flush() # ensured the ID is generated
             return table_description.id
+        else:
+            with self.get_session() as session:
+                table_description = session.query(TableDescription).filter_by(
+                    description_run_id=description_run_id,
+                    target_table_id=target_table_id
+                ).first()
+                if not table_description:
+                    table_description = TableDescription(
+                        description_run_id=description_run_id,
+                        target_table_id=target_table_id,
+                        table_description=table_description_text
+                    )
+                    session.add(table_description)
+                    session.commit()
+                return table_description.id
+        
 
-    def get_or_create_column_description(self, description_run_id: int, target_column_id: int, column_description_text: str) -> int:
+    def get_or_create_column_description(self, description_run_id: int, target_column_id: int, column_description_text: str, session: Optional[any] = None) -> int:
         """Get or create a column description."""
-        with self.get_session() as session:
+        if session:
+            # An external session was provided, use it directly
             column_description = session.query(ColumnDescription).filter_by(
                 description_run_id=description_run_id,
                 target_column_id=target_column_id
@@ -296,8 +318,25 @@ class MetricsCollector:
                     column_description=column_description_text
                 )
                 session.add(column_description)
-                session.commit()
+                # DO NOT COMMIT HERE if using an external session.
+                # The caller is responsible for committing the transaction.
+                session.flush() # ensured the ID is generated
             return column_description.id
+        else:
+            with self.get_session() as session:
+                column_description = session.query(ColumnDescription).filter_by(
+                    description_run_id=description_run_id,
+                    target_column_id=target_column_id
+                ).first()
+                if not column_description:
+                    column_description = ColumnDescription(
+                        description_run_id=description_run_id,
+                        target_column_id=target_column_id,
+                        column_description=column_description_text
+                    )
+                    session.add(column_description)
+                    session.commit()
+                return column_description.id
 
     def get_or_create_table_sim_score(self, table_description_id: int, score: float) -> int:
         """Get or create a table similarity score."""
@@ -349,7 +388,7 @@ class MetricsCollector:
                 session.commit()
             return sim_scores.id
 
-    def get_or_create_sql_gen_config(self, prompt_id: int, llm_id: int, model_params: dict) -> int:
+    def get_or_create_sql_gen_config(self, prompt_id: int, llm_id: int, model_params: dict = llm_config) -> int:
         """Get or create an SQL generation configuration."""
         with self.get_session() as session:
             # Note: Filtering by JSONB columns directly for exact match might require specific database

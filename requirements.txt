@@ -1,9 +1,9 @@
 streamlit
 psycopg2-binary
-pytest
 pandas
 sentence-transformers
 chromadb
 sqlalchemy
-psutils
+psutil
 GPUtil
+py-cpuinfo
