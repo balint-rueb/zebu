@@ -24,7 +24,6 @@ def generate_sql(query):
         include=["documents", "metadatas", "distances"]
     )
     
-    # Your existing logic for finding the top match and creating the prompt
     for doc, metadata, distance in zip(results["documents"][0], results["metadatas"][0], results["distances"][0]):
         print(f"Match: {doc}")
         print(f"Metadata: {metadata}")
@@ -57,7 +56,7 @@ if query:
     st.code(sql, language="sql")
 
     # 2. Use the connection pool to execute the query
-    conn = None  # Initialize conn to None
+    conn = None 
     try:
         # Get a fresh connection from the pool
         conn = db_pool.getconn()
@@ -69,6 +68,5 @@ if query:
     except Exception as e:
         st.error(f"Query failed: {e}")
     finally:
-        # 3. IMPORTANT: Always return the connection to the pool
         if conn:
             db_pool.putconn(conn)
