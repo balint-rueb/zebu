@@ -257,6 +257,9 @@ def generate_descriptions(json_schema, metrics_collector: MetricsCollector, desc
         logger.info(f"Updating run {run_id} with final counts and committing transaction.")
 
     logger.info("Description generation process completed successfully.")
+    with open('schemas/json_schema_with_descriptions.json', 'w') as f:
+        json.dump(json_schema, f, indent=2)
+        logger.info("JSON schema with descriptions written to disk.")
     return json_schema, run_id
 
 # Preprocess JSON to extract relevant fields for more efficient embedding
@@ -267,29 +270,28 @@ def process_json_schema(schema):
     metadatas = []
     ids = []
     for table_name, table_data in schema.items():
+        doc = f"table: {table_name}; description: {table_data.get('description', '')}"
+        documents.append(doc)
+        ids.append(f"{table_name}")
+        metadatas.append({
+             "type": "table",
+             "table_name": table_name
+        })
         for col_name, col_data in table_data["columns"].items():
-            col_type = col_data["type"]
-            nullable = col_data["nullable"]
-            constraints = col_data["constraints"]
-            fk = col_data.get("foreign_key", {})
-            description = col_data.get("description", "")
-            fk_info = col_data.get("foreign_key_info", "")
-            fk_str = f"{fk['table']}.{fk['column']}" if fk else ""
-            # String for embedding
-            doc = f"table: {table_name}, column: {col_name}, type: {col_type}, nullable: {nullable}, constraints: {constraints}, description: {description}, foreign_key: {fk_str}, foreign_key_info: {fk_info}" if fk else f"table: {table_name}, column: {col_name}, type: {col_type}, nullable: {nullable}, constraints: {constraints}, description: {description}, foreign_key_info: {fk_info}"
+            doc = f"column: {col_name}; description: {col_data.get('description', '')}; foreign_key_info: {col_data.get('foreign_key_info', '') or ''}"
             documents.append(doc)
-            # Metadata with serialized foreign_key
-            metadatas.append({
-                "table": table_name,
-                "column": col_name,
-                "type": col_type,
-                "nullable": nullable,
-                "constraints": json.dumps(constraints),
-                "foreign_key": json.dumps(fk) if fk else "",
-                "description": description,
-                "foreign_key_info": fk_info if fk_info is not None else ""
-            })
             ids.append(f"{table_name}_{col_name}")
+            metadatas.append({
+                 "type": "column",
+                 "table_name": table_name,
+                 "column_name": col_name
+            })
+    # Save to file for inspection
+    logger.info("Storing processed json schema...")
+    output_data = {"documents": documents, "metadatas": metadatas, "ids": ids}
+    with open("schemas/processed_json_schema.json", "w") as f:
+        json.dump(output_data, f, indent=2)
+    logger.info("Processed JSON schema stored successfully.")
     return documents, metadatas, ids
 
 
@@ -300,12 +302,12 @@ def embed_documents(documents,_embedding_model):
 
 
 @st.cache_resource
-def store_embeddings_in_db(documents, metadatas, ids, embeddings, _client):
+def store_embeddings_in_db(documents, metadatas, ids, _client):
     """
     Deletes the existing 'db_schema' collection and creates a new one on every run,
     ensuring a fresh set of embeddings is always used.
     """
-    collection_name = "db_schema"
+    collection_name = "description_emebddings"
     logger.info(f"Recreating ChromaDB collection: '{collection_name}'...")
 
     try:
@@ -320,10 +322,9 @@ def store_embeddings_in_db(documents, metadatas, ids, embeddings, _client):
     # Now, create a new, empty collection with the same name.
     collection = _client.create_collection(name=collection_name)
     
-    # Add the new documents and embeddings to the fresh collection.
+    # not specifying embedding function means default embedding function is used
     collection.add(
         documents=documents,
-        embeddings=embeddings,
         metadatas=metadatas,
         ids=ids
     )
@@ -376,10 +377,6 @@ def initialize():
         # IMPORTANT: Always return the connection to the pool when done
         if conn:
             db_pool.putconn(conn)
-    db_info = extract_db_information(conn)
-
-    #2. Build schema
-    schema = build_db_schema(db_info)
 
     #3. format schema to JSON
     json_schema = format_schema_to_json(schema)
@@ -399,12 +396,12 @@ def initialize():
     documents, metadatas, ids = process_json_schema(json_schema)
 
     #5. create embeddings
-    embeddings = embed_documents(documents,embedding_model)
+    #embeddings = embed_documents(documents,embedding_model)
 
-    #6. Store embeddings in ChromaDB
-    collection = store_embeddings_in_db(documents, metadatas, ids, embeddings, chroma_client)
+    #6. Create and store emebddings in ChromaDB
+    collection = store_embeddings_in_db(documents, metadatas, ids, chroma_client)
 
-    return metrics_collector, collection, embedding_model, db_engine, db_pool
+    return metrics_collector, collection, embedding_model, db_engine, db_pool, run_id
 
 # Preprocess JSON to combine columns into one string per table
 @st.cache_data
