@@ -150,7 +150,8 @@ class SimMetric(Base):
     name = Column(String(100), unique=True, nullable=False)
 
     # Relationships
-    sim_scores = relationship("SimScores", back_populates="sim_metric")
+    table_sim_scores = relationship("TableSimScore", back_populates="sim_metric")
+    column_sim_scores = relationship("ColumnSimScore", back_populates="sim_metric")
 
 # Table: nlq
 class NLQ(Base):
@@ -162,11 +163,12 @@ class NLQ(Base):
     id = Column(Integer, primary_key=True)
     # natural language query (e.g., "List all users")
     query = Column(String(500), nullable=False)
-    # corresponding SQL query (e.g., "SELECT * FROM users")
-    gold_standard_sql = Column(String(1000), nullable=False)
+    # corresponding SQL query (e.g., "SELECT * FROM users") #let this be nullable for now for better flexibility
+    gold_standard_sql = Column(String(1000), nullable=True)
 
     # Relationships
-    sim_scores = relationship("SimScores", back_populates="nlq")
+    column_sim_scores = relationship("ColumnSimScore", back_populates="nlq")
+    table_sim_scores = relationship("TableSimScore", back_populates="nlq")
     sql_gen_metrics = relationship("SQLGenMetrics", back_populates="nlq")
 
 # Table: descr_gen_prompt
@@ -322,9 +324,13 @@ class TableSimScore(Base):
     # similarity score
     score = Column(Float, nullable=False)
 
+    sim_metric_id = Column(Integer, ForeignKey('sim_metric.id'), nullable=False)
+    nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
+
     # Relationships
     table_description = relationship("TableDescription", back_populates="table_sim_scores")
-    sim_scores = relationship("SimScores", back_populates="table_sim_score")
+    nlq = relationship("NLQ", back_populates="table_sim_scores")
+    sim_metric = relationship("SimMetric", back_populates="table_sim_scores")
 
 # Table: column_sim_score
 class ColumnSimScore(Base):
@@ -338,33 +344,15 @@ class ColumnSimScore(Base):
     column_description_id = Column(Integer, ForeignKey('column_description.id'), nullable=False)
     # similarity score
     score = Column(Float, nullable=False)
-
-    # Relationships
-    column_description = relationship("ColumnDescription", back_populates="column_sim_scores")
-    sim_scores = relationship("SimScores", back_populates="column_sim_score")
-
-# Table: sim_scores
-class SimScores(Base):
-    """
-    Table that holds nlq_score, sim_metric_score used and references table and column similarity scores
-    """
-    __tablename__ = 'sim_scores'
-    
-    id = Column(Integer, primary_key=True)
     # sim metric used
     sim_metric_id = Column(Integer, ForeignKey('sim_metric.id'), nullable=False)
-    # table similarity score
-    table_sim_score_id = Column(Integer, ForeignKey('table_sim_score.id'), nullable=False)
-    # column similarity score
-    column_sim_score_id = Column(Integer, ForeignKey('column_sim_score.id'), nullable=False)
-    
     nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
 
     # Relationships
-    sim_metric = relationship("SimMetric", back_populates="sim_scores")
-    table_sim_score = relationship("TableSimScore", back_populates="sim_scores")
-    column_sim_score = relationship("ColumnSimScore", back_populates="sim_scores")
-    nlq = relationship("NLQ", back_populates="sim_scores")
+    column_description = relationship("ColumnDescription", back_populates="column_sim_scores")
+    nlq = relationship("NLQ", back_populates="column_sim_scores")
+    sim_metric = relationship("SimMetric", back_populates="column_sim_scores")
+
 
 # Table: selection_process
 class SelectionProcess(Base):
@@ -416,6 +404,8 @@ class SQLGenMetrics(Base):
     description_run_id = Column(Integer, ForeignKey('description_run.id'), nullable=False)
     
     selection_process_id = Column(Integer, ForeignKey('selection_process.id'), nullable=False)
+
+    generated_sql = Column(Text, nullable=False)
     # contains the metrics (e.g., execution accuracy, other metrics)
     sql_gen_metrics = Column(JSONB, nullable=False)
 
@@ -432,23 +422,16 @@ class SQLGenMetrics(Base):
     )
 
 #currently have drop_tables as a parameter to allow for easy testing and re-initialization of the database
-def initialize_metrics_database(drop_tables=True):
+def get_db_enigne():
+    """Creates and returns a SQLAlchemy engine."""
     try:
         db_url = f"postgresql://{os.environ['POSTGRES_USER']}:{os.environ['POSTGRES_PASSWORD']}@db:5432/{os.environ['POSTGRES_DB']}"
         engine = create_engine(db_url)
-        if drop_tables:
-            print("Dropping all existing tables...")
-            Base.metadata.drop_all(engine)
-            print("Tables dropped.")
-        Base.metadata.create_all(engine, checkfirst=True)
-        print("Tables created successfully.")
+        # The function no longer manages the schema, it just connects.
         return engine
-    except OperationalError as e:
-        print(f"Database connection failed: {e}")
-        raise
     except Exception as e:
-        print(f"An unexpected error occurred during database initialization: {e}")
+        print(f"Database connection failed: {e}")
         raise
 
 if __name__ == "__main__":
-    initialize_metrics_database()
+    get_db_enigne()

@@ -2,13 +2,13 @@ from contextlib import contextmanager
 from typing import Optional
 from metrics.metrics_db import *
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.sql.expression import Executable
+from sqlalchemy.engine import Result
 
 from utils.hardware_info import get_current_hardware_info
 from utils.configs import chroma_db_config,llm_config,ollama_config
 
 from utils.prompts_and_queries import DESCR_GEN_PROMPT, SQL_GEN_PROMPT, nlq_and_gold_standard_sql
-
-import json
 
 class MetricsCollector:
     """A class to collect metrics data incrementally and insert it into the database.
@@ -18,7 +18,7 @@ class MetricsCollector:
     MODEL_CLASSES = [
         TargetTable, TargetColumn, Hardware, LLM, EmbeddingModel, SimMetric, NLQ,
         DescrGenPrompt, SQLGenPrompt, DescrGenConfig, DescriptionRun, TableDescription,
-        ColumnDescription, TableSimScore, ColumnSimScore, SimScores, SelectionProcess,
+        ColumnDescription, TableSimScore, ColumnSimScore, SelectionProcess,
         SQLGenConfig, SQLGenMetrics
     ]
 
@@ -338,55 +338,43 @@ class MetricsCollector:
                     session.commit()
                 return column_description.id
 
-    def get_or_create_table_sim_score(self, table_description_id: int, score: float) -> int:
+    def get_or_create_table_sim_score(self, table_description_id: int, score: float, sim_metric_id: int, nlq_id: int ) -> int:
         """Get or create a table similarity score."""
         with self.get_session() as session:
             table_sim_score = session.query(TableSimScore).filter_by(
-                table_description_id=table_description_id
+                table_description_id=table_description_id,
+                sim_metric_id=sim_metric_id,
+                nlq_id=nlq_id
             ).first()
             if not table_sim_score:
                 table_sim_score = TableSimScore(
                     table_description_id=table_description_id,
-                    score=score
+                    score=score,
+                    sim_metric_id=sim_metric_id,
+                    nlq_id=nlq_id
                 )
                 session.add(table_sim_score)
                 session.commit()
             return table_sim_score.id
 
-    def get_or_create_column_sim_score(self, column_description_id: int, score: float) -> int:
+    def get_or_create_column_sim_score(self, column_description_id: int, score: float, sim_metric_id: int, nlq_id: int) -> int:
         """Get or create a column similarity score."""
         with self.get_session() as session:
             column_sim_score = session.query(ColumnSimScore).filter_by(
-                column_description_id=column_description_id
+                column_description_id=column_description_id,
+                sim_metric_id=sim_metric_id,
+                nlq_id=nlq_id
             ).first()
             if not column_sim_score:
                 column_sim_score = ColumnSimScore(
                     column_description_id=column_description_id,
-                    score=score
+                    score=score,
+                    sim_metric_id=sim_metric_id,
+                    nlq_id=nlq_id
                 )
                 session.add(column_sim_score)
                 session.commit()
             return column_sim_score.id
-
-    def get_or_create_sim_scores(self, sim_metric_id: int, table_sim_score_id: int, column_sim_score_id: int, nlq_id: int) -> int:
-        """Get or create a combined similarity scores entry."""
-        with self.get_session() as session:
-            sim_scores = session.query(SimScores).filter_by(
-                sim_metric_id=sim_metric_id,
-                table_sim_score_id=table_sim_score_id,
-                column_sim_score_id=column_sim_score_id,
-                nlq_id=nlq_id
-            ).first()
-            if not sim_scores:
-                sim_scores = SimScores(
-                    sim_metric_id=sim_metric_id,
-                    table_sim_score_id=table_sim_score_id,
-                    column_sim_score_id=column_sim_score_id,
-                    nlq_id=nlq_id
-                )
-                session.add(sim_scores)
-                session.commit()
-            return sim_scores.id
 
     def get_or_create_sql_gen_config(self, prompt_id: int, llm_id: int, model_params: dict = llm_config) -> int:
         """Get or create an SQL generation configuration."""
@@ -409,7 +397,7 @@ class MetricsCollector:
                 session.commit()
             return sql_gen_config.id
 
-    def get_or_create_sql_gen_metrics(self, nlq_id: int, sql_gen_config_id: int, description_run_id: int, selection_process_id: int, metrics: dict) -> int:
+    def get_or_create_sql_gen_metrics(self, nlq_id: int, sql_gen_config_id: int, description_run_id: int, selection_process_id: int, generated_sql: str, metrics: dict) -> int:
         """Get or create SQL generation metrics."""
         with self.get_session() as session:
             # Note: Filtering by JSONB columns directly for exact match might require specific database
@@ -420,6 +408,7 @@ class MetricsCollector:
                 sql_gen_config_id=sql_gen_config_id,
                 description_run_id=description_run_id,
                 selection_process_id=selection_process_id,
+                generated_sql = generated_sql,
                 metrics=metrics
             ).first()
             if not sql_gen_metrics:
@@ -428,6 +417,7 @@ class MetricsCollector:
                     sql_gen_config_id=sql_gen_config_id,
                     description_run_id=description_run_id,
                     selection_process_id=selection_process_id,
+                    generated_sql=generated_sql,
                     metrics=metrics
                 )
                 session.add(sql_gen_metrics)
@@ -455,4 +445,12 @@ class MetricsCollector:
             for pair in nlq_data:
                 self.get_or_create_nlq(pair[0], pair[1],session)
                 session.commit()
+
+    
+    def execute_query(self, query: Executable) -> Result:
+        """Execute a query and return the result."""
+        with self.get_session() as session:
+            result = session.execute(query)
+            session.commit() #leave for now in case I ever use this function to make db changes
+            return result
 

@@ -22,7 +22,7 @@ import requests
 import os
 
 #metrics_db import for db set up
-from metrics.metrics_db import DescriptionRun, initialize_metrics_database
+from metrics.metrics_db import DescriptionRun, get_db_enigne
 from metrics.metrics_collector import MetricsCollector
 
 #config imports for collector
@@ -270,7 +270,7 @@ def process_json_schema(schema):
     metadatas = []
     ids = []
     for table_name, table_data in schema.items():
-        doc = f"table: {table_name}; description: {table_data.get('description', '')}"
+        doc = f"table:{table_name};description:{table_data.get('description', '')}"
         documents.append(doc)
         ids.append(f"{table_name}")
         metadatas.append({
@@ -278,7 +278,7 @@ def process_json_schema(schema):
              "table_name": table_name
         })
         for col_name, col_data in table_data["columns"].items():
-            doc = f"column: {col_name}; description: {col_data.get('description', '')}; foreign_key_info: {col_data.get('foreign_key_info', '') or ''}"
+            doc = f"column:{col_name};description:{col_data.get('description', '')};foreign_key_info: {col_data.get('foreign_key_info', '') or ''}"
             documents.append(doc)
             ids.append(f"{table_name}_{col_name}")
             metadatas.append({
@@ -320,7 +320,10 @@ def store_embeddings_in_db(documents, metadatas, ids, _client):
         logger.info(f"Collection '{collection_name}' did not exist, so no deletion was needed.")
 
     # Now, create a new, empty collection with the same name.
-    collection = _client.create_collection(name=collection_name)
+    collection = _client.create_collection(
+         name=collection_name,
+         configuration=chroma_db_config)
+    #currently use default embedding function
     
     # not specifying embedding function means default embedding function is used
     collection.add(
@@ -344,12 +347,12 @@ def collect_run_independent_tables(collector: MetricsCollector,json_schema: dict
     sim_metric_id = collector.get_or_create_sim_metric()
     descr_gen_prompt_id = collector.get_or_create_descr_gen_prompt(DESCR_GEN_PROMPT)
     sql_gen_prompt_id = collector.get_or_create_sql_gen_prompt()
-    collector.get_or_create_sql_gen_config(sql_gen_prompt_id, llm_id)
+    sql_gen_config_id= collector.get_or_create_sql_gen_config(sql_gen_prompt_id, llm_id)
     selection_process_id = collector.get_or_create_selection_process("most_similar")
     collector.create_target_tables_and_columns(json_schema)
     collector.create_nlq_entries()
     desc_gen_config_id = collector.get_or_create_descr_gen_config(hw_info_id, descr_gen_prompt_id, llm_id)
-    return desc_gen_config_id
+    return desc_gen_config_id,sim_metric_id,selection_process_id, embedding_model_id, sql_gen_config_id
 
 @st.cache_resource
 def initialize():
@@ -381,13 +384,13 @@ def initialize():
     #3. format schema to JSON
     json_schema = format_schema_to_json(schema)
 
-    db_engine = initialize_metrics_database()
+    db_engine = get_db_enigne()
 
     #4. initialize metrics collector
     metrics_collector = MetricsCollector(db_engine)
 
     #5. collect and insert tables that are independant
-    desc_gen_config_id = collect_run_independent_tables(metrics_collector,json_schema)
+    desc_gen_config_id, sim_metric_id, selection_process_id,embedding_model_id, sql_gen_config_id = collect_run_independent_tables(metrics_collector,json_schema)
     
     #6. Ask LLM to generate descriptions for each entry
     json_schema, run_id = generate_descriptions(json_schema,metrics_collector, desc_gen_config_id)
@@ -401,7 +404,7 @@ def initialize():
     #6. Create and store emebddings in ChromaDB
     collection = store_embeddings_in_db(documents, metadatas, ids, chroma_client)
 
-    return metrics_collector, collection, embedding_model, db_engine, db_pool, run_id
+    return metrics_collector, collection, embedding_model, db_pool, run_id, sim_metric_id, selection_process_id,embedding_model_id, sql_gen_config_id
 
 # Preprocess JSON to combine columns into one string per table
 @st.cache_data
