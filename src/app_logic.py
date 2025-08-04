@@ -2,7 +2,7 @@
 # This file contains the logic for the Streamlit app, including generating SQL queries from natural language
 import logging
 import json
-from set_up import LLM, initialize
+from set_up import LLM
 import requests
 
 from utils.prompts_and_queries import SQL_GEN_PROMPT
@@ -19,7 +19,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-def collect_similarity_metrics(results,nlq_id):
+def collect_similarity_metrics(metrics_collector,results,nlq_id, sim_metric_id):
     # In this function I create the TableSimScore and ColumnSimScore objects.
     # These objects require table/column_description_id, score, sim_metric_id,nlq_id
     # This function is called after we select the most similar embeddings for a given NLQ. After that we can collect the similarity scores of those most similar embeddings.
@@ -57,7 +57,7 @@ def collect_similarity_metrics(results,nlq_id):
                     sim_metric_id=sim_metric_id,
                     nlq_id=nlq_id
                 )
-def select_top_match(results):
+def select_top_match(results,selection_process_id):
     match selection_process_id:
         case 1:
             logger.info("In selection process 1: Selecting single top match based on distance")
@@ -71,14 +71,14 @@ def select_top_match(results):
             return top_match
     
                         
-def generate_sql(query,nlq_id):
+def generate_sql(query,collection,metrics_collector,nlq_id,sim_metric_id,selection_process_id):
     results = collection.query(
         query_texts=[query],
         n_results=10, #large number to store most results
         include=["documents", "metadatas", "distances"]
     )
     #To-Do: collect similarity scores
-    collect_similarity_metrics(results,nlq_id)
+    collect_similarity_metrics(metrics_collector,results,nlq_id,sim_metric_id)
     
     for doc, metadata, distance in zip(results["documents"][0], results["metadatas"][0], results["distances"][0]):
         print(f"Match: {doc}")
@@ -86,7 +86,7 @@ def generate_sql(query,nlq_id):
         print(f"Distance: {distance:.4f}")
         print(f"Similarity Score: {1 - distance:.4f}\n")
     
-    top_match = select_top_match(results)
+    top_match = select_top_match(results,selection_process_id)
     prompt = Template(SQL_GEN_PROMPT).substitute(QUERY=query, TOP_MATCH=top_match)
     
     response = requests.post(
@@ -100,7 +100,7 @@ def generate_sql(query,nlq_id):
             data = json.loads(line.decode("utf-8"))
             yield data.get("response", "")
 
-def collect_sql_metrics(sql,nlq_id):
+def collect_sql_metrics(metrics_collector,sql,nlq_id,sql_gen_config_id, run_id, selection_process_id):
     # To-Do: Collect SQL metrics
     # This function can be expanded to collect metrics related to the generated SQL query
     logger.info(f"Collecting SQL metrics for NLQ ID {nlq_id} with SQL: {sql}")
