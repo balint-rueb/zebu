@@ -4,8 +4,6 @@
 __pycache__/
 chroma_data/
 test.py
-set_up_test.py
-set_up.py
 # Ignore all .env files in the env folder
 env/*.env
 # Allow .env files containing "example" in the name

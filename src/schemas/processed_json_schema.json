@@ -1,1529 +1,1321 @@
 {
   "documents": [
-    "table: aggregated_data_villages, column: area_id, type: uuid, nullable: True, foreign_key: areas.id",
-    "table: aggregated_data_villages, column: b_age_group_0_5, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: b_age_group_13_19, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: b_age_group_20_29, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: b_age_group_30_49, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: b_age_group_50_59, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: b_age_group_60_on, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: b_age_group_6_12, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: b_female, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: b_male, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: b_treated, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: beneficiaries, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: claims_settled, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: demanded_amount_settled, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: entry_date, type: date, nullable: True",
-    "table: aggregated_data_villages, column: households, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: payer_id, type: uuid, nullable: True, foreign_key: health_care_providers_payers.id",
-    "table: aggregated_data_villages, column: payer_name, type: text, nullable: True",
-    "table: aggregated_data_villages, column: total_claims, type: integer, nullable: True",
-    "table: aggregated_data_villages, column: village, type: character varying, nullable: True",
-    "table: applied_treatments, column: accepted_amount_cents, type: integer, nullable: True",
-    "table: applied_treatments, column: accepted_amount_currency, type: character varying, nullable: True",
-    "table: applied_treatments, column: authorization_state, type: character varying, nullable: True",
-    "table: applied_treatments, column: claim_id, type: uuid, nullable: True, foreign_key: claims.id",
-    "table: applied_treatments, column: coverage_scheme_config_id, type: uuid, nullable: True",
-    "table: applied_treatments, column: coverage_scheme_id, type: uuid, nullable: True, foreign_key: coverage_schemes.id",
-    "table: applied_treatments, column: created_at, type: timestamp without time zone, nullable: True",
-    "table: applied_treatments, column: health_care_provider_id, type: uuid, nullable: True, foreign_key: health_care_providers.id",
-    "table: applied_treatments, column: id, type: uuid, nullable: False",
-    "table: applied_treatments, column: paid, type: boolean, nullable: True",
-    "table: applied_treatments, column: payer_id, type: uuid, nullable: True, foreign_key: health_care_providers_payers.id",
-    "table: applied_treatments, column: quantity, type: integer, nullable: True",
-    "table: applied_treatments, column: total_amount_cents, type: integer, nullable: True",
-    "table: applied_treatments, column: total_amount_currency, type: character varying, nullable: True",
-    "table: applied_treatments, column: treatment_id, type: uuid, nullable: True, foreign_key: applied_treatments.id",
-    "table: applied_treatments, column: updated_at, type: timestamp without time zone, nullable: True",
-    "table: ar_internal_metadata, column: created_at, type: timestamp without time zone, nullable: False",
-    "table: ar_internal_metadata, column: key, type: character varying, nullable: False",
-    "table: ar_internal_metadata, column: updated_at, type: timestamp without time zone, nullable: False",
-    "table: ar_internal_metadata, column: value, type: character varying, nullable: True",
-    "table: areas, column: country_code, type: character varying, nullable: True",
-    "table: areas, column: created_at, type: timestamp without time zone, nullable: True",
-    "table: areas, column: id, type: uuid, nullable: False",
-    "table: areas, column: latitude, type: numeric, nullable: True",
-    "table: areas, column: level1, type: character varying, nullable: True",
-    "table: areas, column: level2, type: character varying, nullable: True",
-    "table: areas, column: level3, type: character varying, nullable: True",
-    "table: areas, column: level4, type: character varying, nullable: True",
-    "table: areas, column: level5, type: character varying, nullable: True",
-    "table: areas, column: longitude, type: numeric, nullable: True",
-    "table: areas, column: updated_at, type: timestamp without time zone, nullable: True",
-    "table: beneficiaries, column: age_group, type: character varying, nullable: True",
-    "table: beneficiaries, column: area_id, type: uuid, nullable: True, foreign_key: areas.id",
-    "table: beneficiaries, column: coverage_scheme_id, type: uuid, nullable: True, foreign_key: coverage_schemes.id",
-    "table: beneficiaries, column: created_at, type: timestamp without time zone, nullable: True",
-    "table: beneficiaries, column: has_received_treatment, type: boolean, nullable: True",
-    "table: beneficiaries, column: id, type: uuid, nullable: False",
-    "table: beneficiaries, column: is_active, type: boolean, nullable: True",
-    "table: beneficiaries, column: policy_role, type: character varying, nullable: True",
-    "table: beneficiaries, column: policy_status, type: character varying, nullable: True",
-    "table: beneficiaries, column: sex, type: character varying, nullable: True",
-    "table: beneficiaries, column: updated_at, type: timestamp without time zone, nullable: True",
-    "table: beneficiaries, column: verified_at, type: timestamp without time zone, nullable: True",
-    "table: beneficiaries_amounts_per_years, column: accepted_amount_cents, type: integer, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: accepted_amount_cents_eur, type: integer, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: accepted_amount_currency, type: character varying, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: beneficiary_area_id, type: uuid, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: beneficiary_hashed_id, type: character varying, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: coverage_scheme_id, type: uuid, nullable: False, foreign_key: coverage_schemes.id",
-    "table: beneficiaries_amounts_per_years, column: created_at, type: timestamp without time zone, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: id, type: uuid, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: payer_contribution_cents, type: integer, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: payer_contribution_cents_eur, type: integer, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: payer_contribution_currency, type: character varying, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: payer_id, type: uuid, nullable: False, foreign_key: health_care_providers_payers.id",
-    "table: beneficiaries_amounts_per_years, column: updated_at, type: timestamp without time zone, nullable: False",
-    "table: beneficiaries_amounts_per_years, column: year, type: character varying, nullable: False",
-    "table: claims, column: accepted_amount_cents, type: integer, nullable: True",
-    "table: claims, column: accepted_amount_cents_eur, type: integer, nullable: True",
-    "table: claims, column: accepted_amount_currency, type: character varying, nullable: True",
-    "table: claims, column: authorization_state, type: character varying, nullable: True",
-    "table: claims, column: beneficiary_age_group, type: character varying, nullable: True",
-    "table: claims, column: beneficiary_area_id, type: uuid, nullable: True",
-    "table: claims, column: beneficiary_sex, type: character varying, nullable: True",
-    "table: claims, column: care_type, type: character varying, nullable: True",
-    "table: claims, column: coverage_scheme_config_id, type: uuid, nullable: True",
-    "table: claims, column: coverage_scheme_config_name, type: character varying, nullable: True",
-    "table: claims, column: coverage_scheme_id, type: uuid, nullable: True, foreign_key: coverage_schemes.id",
-    "table: claims, column: created_at, type: timestamp without time zone, nullable: True",
-    "table: claims, column: currencies_exchange_rate_id, type: uuid, nullable: True, foreign_key: currencies_exchange_rates.id",
-    "table: claims, column: health_care_provider_id, type: uuid, nullable: True, foreign_key: health_care_providers.id",
-    "table: claims, column: id, type: uuid, nullable: False",
-    "table: claims, column: paid, type: boolean, nullable: True",
-    "table: claims, column: paid_at, type: timestamp without time zone, nullable: True",
-    "table: claims, column: payer_contribution_cents, type: integer, nullable: True",
-    "table: claims, column: payer_contribution_cents_eur, type: integer, nullable: True",
-    "table: claims, column: payer_contribution_currency, type: character varying, nullable: True",
-    "table: claims, column: payer_id, type: uuid, nullable: True, foreign_key: health_care_providers_payers.id",
-    "table: claims, column: payer_name, type: character varying, nullable: True",
-    "table: claims, column: settled_at, type: timestamp without time zone, nullable: True",
-    "table: claims, column: submitted_at, type: timestamp without time zone, nullable: True",
-    "table: claims, column: transcribed_at, type: timestamp without time zone, nullable: True",
-    "table: claims, column: updated_at, type: timestamp without time zone, nullable: True",
-    "table: claims_medical_conditions, column: claim_id, type: uuid, nullable: True, foreign_key: claims.id",
-    "table: claims_medical_conditions, column: created_at, type: timestamp without time zone, nullable: False",
-    "table: claims_medical_conditions, column: id, type: uuid, nullable: False",
-    "table: claims_medical_conditions, column: medical_condition_id, type: uuid, nullable: True, foreign_key: claims_medical_conditions.id",
-    "table: claims_medical_conditions, column: updated_at, type: timestamp without time zone, nullable: False",
-    "table: coverage_schemes, column: country_code, type: character varying, nullable: True",
-    "table: coverage_schemes, column: created_at, type: timestamp without time zone, nullable: True",
-    "table: coverage_schemes, column: external_payer_id, type: uuid, nullable: True",
-    "table: coverage_schemes, column: id, type: uuid, nullable: False",
-    "table: coverage_schemes, column: name, type: character varying, nullable: True",
-    "table: coverage_schemes, column: payer_id, type: uuid, nullable: True, foreign_key: health_care_providers_payers.id",
-    "table: coverage_schemes, column: short_code, type: character varying, nullable: True",
-    "table: coverage_schemes, column: short_id, type: integer, nullable: True",
-    "table: coverage_schemes, column: updated_at, type: timestamp without time zone, nullable: True",
-    "table: currencies_exchange_rates, column: created_at, type: timestamp without time zone, nullable: False",
-    "table: currencies_exchange_rates, column: date, type: date, nullable: False",
-    "table: currencies_exchange_rates, column: destination_currency, type: character varying, nullable: False",
-    "table: currencies_exchange_rates, column: id, type: uuid, nullable: False",
-    "table: currencies_exchange_rates, column: rate, type: numeric, nullable: False",
-    "table: currencies_exchange_rates, column: source_currency, type: character varying, nullable: False",
-    "table: currencies_exchange_rates, column: updated_at, type: timestamp without time zone, nullable: False",
-    "table: data_collection_form_answers, column: answer, type: character varying, nullable: True",
-    "table: data_collection_form_answers, column: answer_id, type: uuid, nullable: False, foreign_key: data_collection_form_answers.id",
-    "table: data_collection_form_answers, column: beneficiary_id, type: uuid, nullable: True",
-    "table: data_collection_form_answers, column: coverage_scheme_id, type: uuid, nullable: True, foreign_key: coverage_schemes.id",
-    "table: data_collection_form_answers, column: data_collection_form_id, type: uuid, nullable: True, foreign_key: data_collection_form_answers.id",
-    "table: data_collection_form_answers, column: human_readable_identifier, type: character varying, nullable: True",
-    "table: data_collection_form_answers, column: question, type: character varying, nullable: True",
-    "table: data_collection_form_answers, column: type, type: character varying, nullable: True",
-    "table: data_collection_form_answers, column: updated_at, type: timestamp without time zone, nullable: True",
-    "table: data_sources_data_points, column: chart_type, type: character varying, nullable: True",
-    "table: data_sources_data_points, column: created_at, type: timestamp without time zone, nullable: False",
-    "table: data_sources_data_points, column: data_source_id, type: uuid, nullable: False, foreign_key: data_sources_data_points.id",
-    "table: data_sources_data_points, column: document, type: jsonb, nullable: True",
-    "table: data_sources_data_points, column: id, type: uuid, nullable: False",
-    "table: data_sources_data_points, column: indicator_identifier, type: character varying, nullable: True",
-    "table: data_sources_data_points, column: updated_at, type: timestamp without time zone, nullable: False",
-    "table: health_care_providers, column: category, type: integer, nullable: True",
-    "table: health_care_providers, column: created_at, type: timestamp without time zone, nullable: True",
-    "table: health_care_providers, column: deleted_at, type: timestamp without time zone, nullable: True",
-    "table: health_care_providers, column: id, type: uuid, nullable: False",
-    "table: health_care_providers, column: latitude, type: numeric, nullable: True",
-    "table: health_care_providers, column: longitude, type: numeric, nullable: True",
-    "table: health_care_providers, column: name, type: character varying, nullable: True",
-    "table: health_care_providers, column: reference_hospital_id, type: character varying, nullable: True",
-    "table: health_care_providers, column: updated_at, type: timestamp without time zone, nullable: True",
-    "table: health_care_providers_payers, column: created_at, type: timestamp without time zone, nullable: False",
-    "table: health_care_providers_payers, column: health_care_provider_id, type: uuid, nullable: False, foreign_key: health_care_providers.id",
-    "table: health_care_providers_payers, column: id, type: uuid, nullable: False",
-    "table: health_care_providers_payers, column: payer_id, type: uuid, nullable: False, foreign_key: health_care_providers_payers.id",
-    "table: health_care_providers_payers, column: updated_at, type: timestamp without time zone, nullable: False",
-    "table: medical_conditions, column: created_at, type: timestamp without time zone, nullable: False",
-    "table: medical_conditions, column: icd_code, type: text, nullable: True",
-    "table: medical_conditions, column: icd_id, type: character varying, nullable: True",
-    "table: medical_conditions, column: id, type: uuid, nullable: False",
-    "table: medical_conditions, column: is_deprecated_by_icd, type: boolean, nullable: True",
-    "table: medical_conditions, column: name_en, type: text, nullable: True",
-    "table: medical_conditions, column: updated_at, type: timestamp without time zone, nullable: False",
-    "table: payers, column: country, type: character varying, nullable: True",
-    "table: payers, column: created_at, type: timestamp without time zone, nullable: True",
-    "table: payers, column: id, type: uuid, nullable: False",
-    "table: payers, column: name, type: character varying, nullable: True",
-    "table: payers, column: updated_at, type: timestamp without time zone, nullable: True",
-    "table: schema_migrations, column: version, type: character varying, nullable: False",
-    "table: snomed_terms, column: concept_id, type: bigint, nullable: True",
-    "table: snomed_terms, column: concept_name, type: character varying, nullable: True",
-    "table: snomed_terms, column: id, type: bigint, nullable: False",
-    "table: snomed_terms, column: sub_id_1, type: bigint, nullable: True",
-    "table: snomed_terms, column: sub_id_2, type: bigint, nullable: True",
-    "table: snomed_terms, column: sub_id_3, type: bigint, nullable: True",
-    "table: snomed_terms, column: sub_id_4, type: bigint, nullable: True",
-    "table: treatment_categories, column: snomed_id_1, type: character varying, nullable: True",
-    "table: treatment_categories, column: treatment_category, type: character varying, nullable: True",
-    "table: treatment_categories, column: treatment_id, type: uuid, nullable: True, foreign_key: applied_treatments.id",
-    "table: treatment_definitions, column: created_at, type: timestamp without time zone, nullable: False",
-    "table: treatment_definitions, column: dist_q_en, type: character varying, nullable: True",
-    "table: treatment_definitions, column: dose_specific_info, type: character varying, nullable: True",
-    "table: treatment_definitions, column: form_en, type: character varying, nullable: True",
-    "table: treatment_definitions, column: id, type: uuid, nullable: False",
-    "table: treatment_definitions, column: name_en, type: character varying, nullable: True",
-    "table: treatment_definitions, column: sd_en, type: character varying, nullable: True",
-    "table: treatment_definitions, column: snomed_id_1, type: bigint, nullable: True",
-    "table: treatment_definitions, column: snomed_id_2, type: bigint, nullable: True",
-    "table: treatment_definitions, column: snomed_id_3, type: bigint, nullable: True",
-    "table: treatment_definitions, column: sub_type, type: character varying, nullable: True",
-    "table: treatment_definitions, column: type, type: character varying, nullable: True",
-    "table: treatment_definitions, column: updated_at, type: timestamp without time zone, nullable: False"
+    "table:aggregated_data_villages;description:The 'aggregated_data_villages' table stores aggregated data for villages, including information about households, beneficiaries, claims settled, demanded amounts, entry dates, and village names.",
+    "column:area_id;description:;foreign_key_info: ",
+    "column:b_age_group_0_5;description:;foreign_key_info: ",
+    "column:b_age_group_13_19;description:;foreign_key_info: ",
+    "column:b_age_group_20_29;description:;foreign_key_info: ",
+    "column:b_age_group_30_49;description:;foreign_key_info: ",
+    "column:b_age_group_50_59;description:;foreign_key_info: ",
+    "column:b_age_group_60_on;description:;foreign_key_info: ",
+    "column:b_age_group_6_12;description:;foreign_key_info: ",
+    "column:b_female;description:;foreign_key_info: ",
+    "column:b_male;description:;foreign_key_info: ",
+    "column:b_treated;description:;foreign_key_info: ",
+    "column:beneficiaries;description:Records the number of beneficiaries for each household.;foreign_key_info: ",
+    "column:claims_settled;description:Stores the total amount settled in claims for a village.;foreign_key_info: ",
+    "column:demanded_amount_settled;description:Records the demanded amount settled for each household.;foreign_key_info: ",
+    "column:entry_date;description:Stores the date of entry for a village.;foreign_key_info: ",
+    "column:households;description:Stores the number of households in a village.;foreign_key_info: ",
+    "column:payer_id;description:Stores the unique identifier for each payer in a village.;foreign_key_info: References the 'id' column in the 'health_care_providers_payers' table.",
+    "column:payer_name;description:Records the name of the payer in a village.;foreign_key_info: ",
+    "column:total_claims;description:Stores the total claims settled for each village.;foreign_key_info: ",
+    "column:village;description:Records the name of the village.;foreign_key_info: ",
+    "table:applied_treatments;description:The 'applied_treatments' table stores information about applied treatments for each user.",
+    "column:accepted_amount_cents;description:;foreign_key_info: ",
+    "column:accepted_amount_currency;description:;foreign_key_info: ",
+    "column:authorization_state;description:;foreign_key_info: ",
+    "column:claim_id;description:Stores the unique identifier for each claim (e.g., a treatment plan).;foreign_key_info: References the 'id' column in the 'claims' table.",
+    "column:coverage_scheme_config_id;description:Stores the configuration ID for coverage schemes.;foreign_key_info: ",
+    "column:coverage_scheme_id;description:Stores the ID of a specific coverage scheme.;foreign_key_info: References the 'id' column in the 'coverage_schemes' table.",
+    "column:created_at;description:;foreign_key_info: ",
+    "column:health_care_provider_id;description:Stores the unique identifier for each health care provider.;foreign_key_info: References the 'id' column in the 'health_care_providers' table.",
+    "column:id;description:;foreign_key_info: ",
+    "column:paid;description:;foreign_key_info: ",
+    "column:payer_id;description:Stores the ID of a payer (e.g., insurance company).;foreign_key_info: ",
+    "column:quantity;description:Records the quantity of treatment applied.;foreign_key_info: ",
+    "column:total_amount_cents;description:Stores the total amount paid for a treatment.;foreign_key_info: ",
+    "column:total_amount_currency;description:Records the currency of payment (e.g., USD).;foreign_key_info: ",
+    "column:treatment_id;description:Stores the ID of a treatment.;foreign_key_info: References the 'id' column in the 'applied_treatments' table.",
+    "column:updated_at;description:Records the timestamp when the data was last updated.;foreign_key_info: ",
+    "table:ar_internal_metadata;description:The ar_internal_metadata table stores metadata about internal data, such as user accounts, orders, and inventory.",
+    "column:created_at;description:Stores the timestamp of when a record was created.;foreign_key_info: ",
+    "column:key;description:Stores a unique identifier for each record, used to identify it uniquely in the table.;foreign_key_info: ",
+    "column:updated_at;description:Stores the timestamp of when the record was last updated.;foreign_key_info: ",
+    "column:value;description:Stores a value associated with each record, such as an order total or inventory quantity.;foreign_key_info: ",
+    "table:areas;description:The 'areas' table stores geographic regions used to categorize locations for various purposes such as tracking areas of influence or managing spatial data.",
+    "column:country_code;description:Stores the unique identifier for each country, derived from its ISO 3166-1 alpha-2 code.;foreign_key_info: ",
+    "column:created_at;description:Records the timestamp of when an area was created in the database.;foreign_key_info: ",
+    "column:id;description:Stores a unique identifier for each area, used to identify and reference individual areas within the table.;foreign_key_info: ",
+    "column:latitude;description:Records the latitude of an area in decimal degrees.;foreign_key_info: ",
+    "column:level1;description:Stores a level or hierarchy identifier for each area, used to categorize and organize areas within the table.;foreign_key_info: ",
+    "column:level2;description:Records additional information about an area's level or hierarchy, such as its region or province.;foreign_key_info: ",
+    "column:level3;description:Stores further details about an area's level or hierarchy, such as its administrative division or municipality.;foreign_key_info: ",
+    "column:level4;description:Records additional information about an area's level or hierarchy, such as its postal code or zip code.;foreign_key_info: ",
+    "column:level5;description:Stores a unique identifier for each area within the table, used to identify and reference individual areas.;foreign_key_info: ",
+    "column:longitude;description:Records the longitude of an area in decimal degrees.;foreign_key_info: ",
+    "column:updated_at;description:Records the timestamp of when an area was last updated in the database.;foreign_key_info: ",
+    "table:beneficiaries;description:The Beneficiaries table stores information about individuals who have received treatment or benefits.",
+    "column:age_group;description:Stores the age group of each beneficiary (e.g., 'child', 'adult', etc.);foreign_key_info: References the 'age_group' column in the 'ages' table",
+    "column:area_id;description:Identifies the geographic area where the beneficiary resides or was treated (e.g., 'city', 'state', etc.);foreign_key_info: ",
+    "column:coverage_scheme_id;description:Stores the unique identifier for each coverage scheme that the beneficiary is eligible for (e.g., 'healthcare', 'insurance', etc.);foreign_key_info: References the 'id' column in the 'coverage_schemes' table",
+    "column:created_at;description:Records the timestamp when the record was created or updated (e.g., 'YYYY-MM-DD HH:MM:SS');foreign_key_info: ",
+    "column:has_received_treatment;description:Indicates whether the beneficiary has received treatment or not (e.g., true, false);foreign_key_info: ",
+    "column:id;description:Stores a unique identifier for each beneficiary (e.g., 'unique_id', etc.);foreign_key_info: References the 'id' column in the 'users' table",
+    "column:is_active;description:Indicates whether the beneficiary is currently active or not (e.g., true, false);foreign_key_info: ",
+    "column:policy_role;description:Stores the role that the beneficiary has in relation to their benefits (e.g., 'patient', 'provider', etc.);foreign_key_info: ",
+    "column:policy_status;description:Records the current status of the beneficiary's benefits (e.g., 'active', 'inactive', etc.);foreign_key_info: ",
+    "column:sex;description:Stores the sex or gender of each beneficiary (e.g., 'male', 'female', etc.);foreign_key_info: ",
+    "column:updated_at;description:Records the timestamp when the record was last updated (e.g., 'YYYY-MM-DD HH:MM:SS');foreign_key_info: ",
+    "column:verified_at;description:Stores a timestamp indicating whether the beneficiary's information has been verified or not (e.g., true, false);foreign_key_info: ",
+    "table:beneficiaries_amounts_per_years;description:The BeneficiariesAmountsPerYears table stores data related to beneficiary amounts per year for each user.",
+    "column:accepted_amount_cents;description:;foreign_key_info: ",
+    "column:accepted_amount_cents_eur;description:;foreign_key_info: ",
+    "column:accepted_amount_currency;description:;foreign_key_info: ",
+    "column:beneficiary_area_id;description:Stores the unique identifier for each user's area of interest.;foreign_key_info: References the 'id' column in the 'coverage_schemes' table.",
+    "column:beneficiary_hashed_id;description:Records a hashed version of the beneficiary's ID.;foreign_key_info: ",
+    "column:coverage_scheme_id;description:Stores the unique identifier for each coverage scheme.;foreign_key_info: References the 'id' column in the 'coverage_schemes' table.",
+    "column:created_at;description:;foreign_key_info: ",
+    "column:id;description:;foreign_key_info: ",
+    "column:payer_contribution_cents;description:;foreign_key_info: ",
+    "column:payer_contribution_cents_eur;description:Records the payer's contribution amount in euros.;foreign_key_info: ",
+    "column:payer_contribution_currency;description:Stores the currency used for the payer's contribution.;foreign_key_info: ",
+    "column:payer_id;description:Identifies the payer responsible for the beneficiary amount.;foreign_key_info: References the 'id' column in the 'health_care_providers_payers' table.",
+    "column:updated_at;description:Records the timestamp of update.;foreign_key_info: ",
+    "column:year;description:Stores the year for which the data is being recorded.;foreign_key_info: ",
+    "table:claims;description:The Claims table stores information about user claims, including details such as beneficiary information, coverage schemes, health care providers, and payment records.",
+    "column:accepted_amount_cents;description:;foreign_key_info: ",
+    "column:accepted_amount_cents_eur;description:;foreign_key_info: ",
+    "column:accepted_amount_currency;description:;foreign_key_info: ",
+    "column:authorization_state;description:;foreign_key_info: ",
+    "column:beneficiary_age_group;description:The age group of the beneficiary;foreign_key_info: ",
+    "column:beneficiary_area_id;description:The ID of the area where the beneficiary resides;foreign_key_info: ",
+    "column:beneficiary_id;description:;foreign_key_info: ",
+    "column:beneficiary_sex;description:;foreign_key_info: ",
+    "column:care_type;description:;foreign_key_info: ",
+    "column:coverage_scheme_config_id;description:The ID of the coverage scheme configuration associated with a claim;foreign_key_info: References the 'id' column in the Coverage_Schemes table",
+    "column:coverage_scheme_config_name;description:;foreign_key_info: ",
+    "column:coverage_scheme_id;description:;foreign_key_info: ",
+    "column:created_at;description:;foreign_key_info: ",
+    "column:currencies_exchange_rate_id;description:;foreign_key_info: ",
+    "column:health_care_provider_id;description:The ID of the health care provider associated with a claim;foreign_key_info: ",
+    "column:id;description:A unique identifier for each claim;foreign_key_info: References the 'id' column in the Health_Care_Providers table",
+    "column:paid;description:;foreign_key_info: ",
+    "column:paid_at;description:;foreign_key_info: ",
+    "column:payer_contribution_cents;description:The contribution amount in cents for a payer;foreign_key_info: ",
+    "column:payer_contribution_cents_eur;description:The contribution amount in euros for a payer;foreign_key_info: ",
+    "column:payer_contribution_currency;description:The currency used to make the payment;foreign_key_info: ",
+    "column:payer_id;description:The ID of the payer associated with a claim;foreign_key_info: ",
+    "column:payer_name;description:The name of the payer;foreign_key_info: ",
+    "column:policy_id;description:The ID of the policy that issued the claim;foreign_key_info: ",
+    "column:settled_at;description:;foreign_key_info: ",
+    "column:submitted_at;description:;foreign_key_info: ",
+    "column:transcribed_at;description:;foreign_key_info: ",
+    "column:updated_at;description:;foreign_key_info: ",
+    "table:claims_medical_conditions;description:The claims_medical_conditions table stores information about medical conditions for users.",
+    "column:claim_id;description:A unique identifier for each user's claim.;foreign_key_info: References the 'id' column in the 'claims' table.",
+    "column:created_at;description:The timestamp when a medical condition was created.;foreign_key_info: ",
+    "column:id;description:A unique identifier for each medical condition.;foreign_key_info: ",
+    "column:medical_condition_id;description:The ID of the medical condition being treated.;foreign_key_info: References the 'id' column in the 'claims_medical_conditions' table.",
+    "column:updated_at;description:The timestamp when a medical condition was last updated.;foreign_key_info: ",
+    "table:coverage_schemes;description:The `coverage_schemes` table stores information about coverage schemes for health care providers.",
+    "column:country_code;description:Stores the unique identifier for each country where a coverage scheme is active.;foreign_key_info: References the 'country_code' column in the `countries` table.",
+    "column:created_at;description:Records the timestamp of when the coverage scheme was created.;foreign_key_info: ",
+    "column:external_payer_id;description:Stores the unique identifier for an external payer that provides coverage.;foreign_key_info: ",
+    "column:id;description:Stores a unique identifier for each coverage scheme.;foreign_key_info: References the 'id' column in the `health_care_providers_payers` table.",
+    "column:name;description:Stores the name of the coverage scheme.;foreign_key_info: ",
+    "column:payer_id;description:Stores the unique identifier for the payer that provides the coverage.;foreign_key_info: References the 'id' column in the `health_care_providers_payers` table.",
+    "column:short_code;description:Stores a short code for the coverage scheme, typically used as an identifier.;foreign_key_info: ",
+    "column:short_id;description:Stores a unique identifier for each coverage scheme.;foreign_key_info: ",
+    "column:updated_at;description:Records the timestamp of when the coverage scheme was last updated.;foreign_key_info: ",
+    "table:currencies_exchange_rates;description:The currencies_exchange_rates table stores exchange rate information between different currencies.",
+    "column:created_at;description:Stores the timestamp of when an entry was created in the table.;foreign_key_info: ",
+    "column:date;description:Stores the date of exchange rate creation or update.;foreign_key_info: ",
+    "column:destination_currency;description:Stores the currency to which an exchange rate is being applied.;foreign_key_info: ",
+    "column:id;description:Stores a unique identifier for each entry in the table.;foreign_key_info: ",
+    "column:rate;description:Stores the exchange rate value between two currencies.;foreign_key_info: ",
+    "column:source_currency;description:Stores the currency from which an exchange rate is being applied.;foreign_key_info: ",
+    "column:updated_at;description:Stores the timestamp of when an entry was last updated in the table.;foreign_key_info: ",
+    "table:data_collection_form_answers;description:The data_collection_form_answers table stores user account information related to a specific form.",
+    "column:answer;description:Stores the unique identifier for each user.;foreign_key_info: References the 'id' column in the users table.",
+    "column:answer_id;description:Stores the unique identifier for a specific answer.;foreign_key_info: ",
+    "column:beneficiary_id;description:Stores the ID of the beneficiary associated with an order.;foreign_key_info: ",
+    "column:coverage_scheme_id;description:Stores the ID of the coverage scheme used for a specific order.;foreign_key_info: ",
+    "column:data_collection_form_id;description:Stores the ID of the data collection form associated with an answer.;foreign_key_info: ",
+    "column:human_readable_identifier;description:A human-readable identifier for each user account.;foreign_key_info: ",
+    "column:question;description:The question being asked in the data collection form.;foreign_key_info: ",
+    "column:type;description:The type of data being collected (e.g., 'user_id', 'order_number', etc.).;foreign_key_info: ",
+    "column:updated_at;description:The timestamp when the answer was last updated.;foreign_key_info: ",
+    "table:data_sources_data_points;description:The data_sources_data_points table stores metadata about user accounts, orders, and inventory.",
+    "column:chart_type;description:Stores the type of chart (e.g., line, bar) to be displayed in the visualization.;foreign_key_info: ",
+    "column:created_at;description:Records the timestamp when the data point was created.;foreign_key_info: ",
+    "column:data_source_id;description:Identifies the source of the data point (e.g., user, order, inventory).;foreign_key_info: References the 'id' column in the 'users', 'orders', or 'inventory' tables.",
+    "column:document;description:Stores the document metadata (e.g., JSON payload) associated with each data point.;foreign_key_info: ",
+    "column:id;description:Unique identifier for each data point.;foreign_key_info: ",
+    "column:indicator_identifier;description:Stores the unique identifier for each indicator (e.g., metric, flag).;foreign_key_info: ",
+    "column:updated_at;description:Records the timestamp when the data point was last updated.;foreign_key_info: ",
+    "table:health_care_providers;description:The health_care_providers table stores information about healthcare providers, including their names, references to hospitals they work for, and timestamps of when orders were created.",
+    "column:category;description:;foreign_key_info: ",
+    "column:created_at;description:The timestamp when the healthcare provider was created.;foreign_key_info: ",
+    "column:deleted_at;description:;foreign_key_info: ",
+    "column:id;description:A unique identifier for each healthcare provider.;foreign_key_info: ",
+    "column:latitude;description:The latitude of the location where the healthcare provider is based.;foreign_key_info: ",
+    "column:longitude;description:The longitude of the location where the healthcare provider is based.;foreign_key_info: ",
+    "column:name;description:The name of the healthcare provider.;foreign_key_info: ",
+    "column:reference_hospital_id;description:A reference to the hospital where the healthcare provider works.;foreign_key_info: ",
+    "column:updated_at;description:The timestamp when the healthcare provider's information was last updated.;foreign_key_info: ",
+    "table:health_care_providers_payers;description:The health_care_providers_payers table stores information about payer relationships with health care providers.",
+    "column:created_at;description:;foreign_key_info: ",
+    "column:health_care_provider_id;description:Stores the unique identifier for each health care provider.;foreign_key_info: References the 'id' column in the health_care_providers table.",
+    "column:id;description:;foreign_key_info: ",
+    "column:payer_id;description:Stores the unique identifier for each payer.;foreign_key_info: ",
+    "column:updated_at;description:Records the timestamp of order creation or update.;foreign_key_info: ",
+    "table:medical_conditions;description:The 'medical_conditions' table stores information about medical conditions, including their ICD codes, names, and other relevant details.",
+    "column:created_at;description:;foreign_key_info: ",
+    "column:icd_code;description:An ICD code representing the medical condition.;foreign_key_info: ",
+    "column:icd_id;description:;foreign_key_info: ",
+    "column:id;description:A unique identifier for each medical condition.;foreign_key_info: ",
+    "column:is_deprecated_by_icd;description:A boolean indicating whether the medical condition is deprecated by the ICD.;foreign_key_info: ",
+    "column:name_en;description:The English name of the medical condition.;foreign_key_info: ",
+    "column:updated_at;description:The timestamp of when the medical condition was last updated.;foreign_key_info: ",
+    "table:payers;description:The 'payers' table stores information about users who have paid for goods or services.",
+    "column:country;description:Stores the country where the user is located.;foreign_key_info: ",
+    "column:created_at;description:Records the timestamp of when the record was created.;foreign_key_info: ",
+    "column:id;description:Stores a unique identifier for each user.;foreign_key_info: ",
+    "column:name;description:Records the name of the user.;foreign_key_info: ",
+    "column:updated_at;description:Records the timestamp of when the record was last updated.;foreign_key_info: ",
+    "table:personal_data_beneficiaries;description:The personal_data_beneficiaries table stores information about individuals who have benefited from a policy.",
+    "column:beneficiary_id;description:A unique identifier for each beneficiary.;foreign_key_info: References the 'id' column in the users table.",
+    "column:created_at;description:The timestamp of when the record was created.;foreign_key_info: ",
+    "column:date_of_birth;description:The date of birth for each beneficiary.;foreign_key_info: ",
+    "column:id;description:A unique identifier for the record.;foreign_key_info: ",
+    "column:membership_number;description:The membership number assigned to each beneficiary.;foreign_key_info: ",
+    "column:policy_id;description:The ID of the policy that benefits this individual.;foreign_key_info: ",
+    "column:updated_at;description:The timestamp of when the record was last updated.;foreign_key_info: ",
+    "column:uploaded_by_id;description:The ID of the user who uploaded this record.;foreign_key_info: ",
+    "column:uploaded_by_type;description:The type of user who uploaded this record (e.g., 'admin', 'user').;foreign_key_info: ",
+    "table:schema_migrations;description:",
+    "column:version;description:;foreign_key_info: ",
+    "table:snomed_terms;description:The snomed_terms table stores information about medical concepts.",
+    "column:concept_id;description:A unique identifier for each concept.;foreign_key_info: References the 'id' column in the 'users' table.",
+    "column:concept_name;description:The name of a medical concept.;foreign_key_info: ",
+    "column:id;description:A unique identifier for each row in the table.;foreign_key_info: ",
+    "column:sub_id_1;description:Stores information about a user's account.;foreign_key_info: ",
+    "column:sub_id_2;description:Records the timestamp of order creation.;foreign_key_info: ",
+    "column:sub_id_3;description:Stores information about an inventory item.;foreign_key_info: ",
+    "column:sub_id_4;description:Records the quantity of an inventory item.;foreign_key_info: ",
+    "table:treatment_categories;description:A table used to store treatment categories.",
+    "column:snomed_id_1;description:;foreign_key_info: ",
+    "column:treatment_category;description:Records the treatment category of a patient.;foreign_key_info: ",
+    "column:treatment_id;description:Stores the unique identifier for each treatment.;foreign_key_info: References the 'id' column in the 'applied_treatments' table.",
+    "table:treatment_definitions;description:The treatment_definitions table stores information about treatment definitions, including user accounts, orders, and inventory.",
+    "column:created_at;description:;foreign_key_info: ",
+    "column:dist_q_en;description:;foreign_key_info: ",
+    "column:dose_specific_info;description:;foreign_key_info: ",
+    "column:form_en;description:;foreign_key_info: ",
+    "column:id;description:Stores the unique identifier for each user or order.;foreign_key_info: References the 'id' column in the 'users' table.",
+    "column:name_en;description:Records the name of the treatment definition in English.;foreign_key_info: ",
+    "column:sd_en;description:Stores the standardized name of the treatment definition in English.;foreign_key_info: ",
+    "column:snomed_id_1;description:Records the SNOMED ID 1 for the treatment definition.;foreign_key_info: ",
+    "column:snomed_id_2;description:Records the SNOMED ID 2 for the treatment definition.;foreign_key_info: ",
+    "column:snomed_id_3;description:Records the SNOMED ID 3 for the treatment definition.;foreign_key_info: ",
+    "column:sub_type;description:Stores the sub-type of the treatment definition.;foreign_key_info: ",
+    "column:type;description:Records the type of the treatment definition.;foreign_key_info: ",
+    "column:updated_at;description:Stores the timestamp of when the treatment definition was last updated.;foreign_key_info: "
   ],
   "metadatas": [
     {
-      "table": "aggregated_data_villages",
-      "column": "area_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"areas\", \"column\": \"id\"}"
+      "type": "table",
+      "table_name": "aggregated_data_villages"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_age_group_0_5",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "area_id"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_age_group_13_19",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_age_group_0_5"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_age_group_20_29",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_age_group_13_19"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_age_group_30_49",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_age_group_20_29"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_age_group_50_59",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_age_group_30_49"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_age_group_60_on",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_age_group_50_59"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_age_group_6_12",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_age_group_60_on"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_female",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_age_group_6_12"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_male",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_female"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "b_treated",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_male"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "beneficiaries",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "b_treated"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "claims_settled",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "beneficiaries"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "demanded_amount_settled",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "claims_settled"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "entry_date",
-      "type": "date",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "demanded_amount_settled"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "households",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "entry_date"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "payer_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"health_care_providers_payers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "households"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "payer_name",
-      "type": "text",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "payer_id"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "total_claims",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "payer_name"
     },
     {
-      "table": "aggregated_data_villages",
-      "column": "village",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "total_claims"
     },
     {
-      "table": "applied_treatments",
-      "column": "accepted_amount_cents",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "aggregated_data_villages",
+      "column_name": "village"
     },
     {
-      "table": "applied_treatments",
-      "column": "accepted_amount_currency",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "applied_treatments"
     },
     {
-      "table": "applied_treatments",
-      "column": "authorization_state",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "accepted_amount_cents"
     },
     {
-      "table": "applied_treatments",
-      "column": "claim_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"claims\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "accepted_amount_currency"
     },
     {
-      "table": "applied_treatments",
-      "column": "coverage_scheme_config_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "authorization_state"
     },
     {
-      "table": "applied_treatments",
-      "column": "coverage_scheme_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"coverage_schemes\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "claim_id"
     },
     {
-      "table": "applied_treatments",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "coverage_scheme_config_id"
     },
     {
-      "table": "applied_treatments",
-      "column": "health_care_provider_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"health_care_providers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "coverage_scheme_id"
     },
     {
-      "table": "applied_treatments",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "created_at"
     },
     {
-      "table": "applied_treatments",
-      "column": "paid",
-      "type": "boolean",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "health_care_provider_id"
     },
     {
-      "table": "applied_treatments",
-      "column": "payer_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"health_care_providers_payers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "id"
     },
     {
-      "table": "applied_treatments",
-      "column": "quantity",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "paid"
     },
     {
-      "table": "applied_treatments",
-      "column": "total_amount_cents",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "payer_id"
     },
     {
-      "table": "applied_treatments",
-      "column": "total_amount_currency",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "quantity"
     },
     {
-      "table": "applied_treatments",
-      "column": "treatment_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"applied_treatments\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "total_amount_cents"
     },
     {
-      "table": "applied_treatments",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "total_amount_currency"
     },
     {
-      "table": "ar_internal_metadata",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "treatment_id"
     },
     {
-      "table": "ar_internal_metadata",
-      "column": "key",
-      "type": "character varying",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "applied_treatments",
+      "column_name": "updated_at"
     },
     {
-      "table": "ar_internal_metadata",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "ar_internal_metadata"
     },
     {
-      "table": "ar_internal_metadata",
-      "column": "value",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "ar_internal_metadata",
+      "column_name": "created_at"
     },
     {
-      "table": "areas",
-      "column": "country_code",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "ar_internal_metadata",
+      "column_name": "key"
     },
     {
-      "table": "areas",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "ar_internal_metadata",
+      "column_name": "updated_at"
     },
     {
-      "table": "areas",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "ar_internal_metadata",
+      "column_name": "value"
     },
     {
-      "table": "areas",
-      "column": "latitude",
-      "type": "numeric",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "areas"
     },
     {
-      "table": "areas",
-      "column": "level1",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "country_code"
     },
     {
-      "table": "areas",
-      "column": "level2",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "created_at"
     },
     {
-      "table": "areas",
-      "column": "level3",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "id"
     },
     {
-      "table": "areas",
-      "column": "level4",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "latitude"
     },
     {
-      "table": "areas",
-      "column": "level5",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "level1"
     },
     {
-      "table": "areas",
-      "column": "longitude",
-      "type": "numeric",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "level2"
     },
     {
-      "table": "areas",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "level3"
     },
     {
-      "table": "beneficiaries",
-      "column": "age_group",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "level4"
     },
     {
-      "table": "beneficiaries",
-      "column": "area_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"areas\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "level5"
     },
     {
-      "table": "beneficiaries",
-      "column": "coverage_scheme_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"coverage_schemes\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "longitude"
     },
     {
-      "table": "beneficiaries",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "areas",
+      "column_name": "updated_at"
     },
     {
-      "table": "beneficiaries",
-      "column": "has_received_treatment",
-      "type": "boolean",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "beneficiaries"
     },
     {
-      "table": "beneficiaries",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "age_group"
     },
     {
-      "table": "beneficiaries",
-      "column": "is_active",
-      "type": "boolean",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "area_id"
     },
     {
-      "table": "beneficiaries",
-      "column": "policy_role",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "coverage_scheme_id"
     },
     {
-      "table": "beneficiaries",
-      "column": "policy_status",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "created_at"
     },
     {
-      "table": "beneficiaries",
-      "column": "sex",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "has_received_treatment"
     },
     {
-      "table": "beneficiaries",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "id"
     },
     {
-      "table": "beneficiaries",
-      "column": "verified_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "is_active"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "accepted_amount_cents",
-      "type": "integer",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "policy_role"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "accepted_amount_cents_eur",
-      "type": "integer",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "policy_status"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "accepted_amount_currency",
-      "type": "character varying",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "sex"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "beneficiary_area_id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "updated_at"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "beneficiary_hashed_id",
-      "type": "character varying",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries",
+      "column_name": "verified_at"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "coverage_scheme_id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": "{\"table\": \"coverage_schemes\", \"column\": \"id\"}"
+      "type": "table",
+      "table_name": "beneficiaries_amounts_per_years"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "accepted_amount_cents"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "accepted_amount_cents_eur"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "payer_contribution_cents",
-      "type": "integer",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "accepted_amount_currency"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "payer_contribution_cents_eur",
-      "type": "integer",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "beneficiary_area_id"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "payer_contribution_currency",
-      "type": "character varying",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "beneficiary_hashed_id"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "payer_id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": "{\"table\": \"health_care_providers_payers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "coverage_scheme_id"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "created_at"
     },
     {
-      "table": "beneficiaries_amounts_per_years",
-      "column": "year",
-      "type": "character varying",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "id"
     },
     {
-      "table": "claims",
-      "column": "accepted_amount_cents",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "payer_contribution_cents"
     },
     {
-      "table": "claims",
-      "column": "accepted_amount_cents_eur",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "payer_contribution_cents_eur"
     },
     {
-      "table": "claims",
-      "column": "accepted_amount_currency",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "payer_contribution_currency"
     },
     {
-      "table": "claims",
-      "column": "authorization_state",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "payer_id"
     },
     {
-      "table": "claims",
-      "column": "beneficiary_age_group",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "updated_at"
     },
     {
-      "table": "claims",
-      "column": "beneficiary_area_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "beneficiaries_amounts_per_years",
+      "column_name": "year"
     },
     {
-      "table": "claims",
-      "column": "beneficiary_sex",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "claims"
     },
     {
-      "table": "claims",
-      "column": "care_type",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "accepted_amount_cents"
     },
     {
-      "table": "claims",
-      "column": "coverage_scheme_config_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "accepted_amount_cents_eur"
     },
     {
-      "table": "claims",
-      "column": "coverage_scheme_config_name",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "accepted_amount_currency"
     },
     {
-      "table": "claims",
-      "column": "coverage_scheme_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"coverage_schemes\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "authorization_state"
     },
     {
-      "table": "claims",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "beneficiary_age_group"
     },
     {
-      "table": "claims",
-      "column": "currencies_exchange_rate_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"currencies_exchange_rates\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "beneficiary_area_id"
     },
     {
-      "table": "claims",
-      "column": "health_care_provider_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"health_care_providers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "beneficiary_id"
     },
     {
-      "table": "claims",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "beneficiary_sex"
     },
     {
-      "table": "claims",
-      "column": "paid",
-      "type": "boolean",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "care_type"
     },
     {
-      "table": "claims",
-      "column": "paid_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "coverage_scheme_config_id"
     },
     {
-      "table": "claims",
-      "column": "payer_contribution_cents",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "coverage_scheme_config_name"
     },
     {
-      "table": "claims",
-      "column": "payer_contribution_cents_eur",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "coverage_scheme_id"
     },
     {
-      "table": "claims",
-      "column": "payer_contribution_currency",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "created_at"
     },
     {
-      "table": "claims",
-      "column": "payer_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"health_care_providers_payers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "currencies_exchange_rate_id"
     },
     {
-      "table": "claims",
-      "column": "payer_name",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "health_care_provider_id"
     },
     {
-      "table": "claims",
-      "column": "settled_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "id"
     },
     {
-      "table": "claims",
-      "column": "submitted_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "paid"
     },
     {
-      "table": "claims",
-      "column": "transcribed_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "paid_at"
     },
     {
-      "table": "claims",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "payer_contribution_cents"
     },
     {
-      "table": "claims_medical_conditions",
-      "column": "claim_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"claims\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "payer_contribution_cents_eur"
     },
     {
-      "table": "claims_medical_conditions",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "payer_contribution_currency"
     },
     {
-      "table": "claims_medical_conditions",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "payer_id"
     },
     {
-      "table": "claims_medical_conditions",
-      "column": "medical_condition_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"claims_medical_conditions\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "payer_name"
     },
     {
-      "table": "claims_medical_conditions",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "policy_id"
     },
     {
-      "table": "coverage_schemes",
-      "column": "country_code",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "settled_at"
     },
     {
-      "table": "coverage_schemes",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "submitted_at"
     },
     {
-      "table": "coverage_schemes",
-      "column": "external_payer_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "transcribed_at"
     },
     {
-      "table": "coverage_schemes",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims",
+      "column_name": "updated_at"
     },
     {
-      "table": "coverage_schemes",
-      "column": "name",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "claims_medical_conditions"
     },
     {
-      "table": "coverage_schemes",
-      "column": "payer_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"health_care_providers_payers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "claims_medical_conditions",
+      "column_name": "claim_id"
     },
     {
-      "table": "coverage_schemes",
-      "column": "short_code",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims_medical_conditions",
+      "column_name": "created_at"
     },
     {
-      "table": "coverage_schemes",
-      "column": "short_id",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims_medical_conditions",
+      "column_name": "id"
     },
     {
-      "table": "coverage_schemes",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims_medical_conditions",
+      "column_name": "medical_condition_id"
     },
     {
-      "table": "currencies_exchange_rates",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "claims_medical_conditions",
+      "column_name": "updated_at"
     },
     {
-      "table": "currencies_exchange_rates",
-      "column": "date",
-      "type": "date",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "coverage_schemes"
     },
     {
-      "table": "currencies_exchange_rates",
-      "column": "destination_currency",
-      "type": "character varying",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "coverage_schemes",
+      "column_name": "country_code"
     },
     {
-      "table": "currencies_exchange_rates",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "coverage_schemes",
+      "column_name": "created_at"
     },
     {
-      "table": "currencies_exchange_rates",
-      "column": "rate",
-      "type": "numeric",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "coverage_schemes",
+      "column_name": "external_payer_id"
     },
     {
-      "table": "currencies_exchange_rates",
-      "column": "source_currency",
-      "type": "character varying",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "coverage_schemes",
+      "column_name": "id"
     },
     {
-      "table": "currencies_exchange_rates",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "coverage_schemes",
+      "column_name": "name"
     },
     {
-      "table": "data_collection_form_answers",
-      "column": "answer",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "coverage_schemes",
+      "column_name": "payer_id"
     },
     {
-      "table": "data_collection_form_answers",
-      "column": "answer_id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": "{\"table\": \"data_collection_form_answers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "coverage_schemes",
+      "column_name": "short_code"
     },
     {
-      "table": "data_collection_form_answers",
-      "column": "beneficiary_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "coverage_schemes",
+      "column_name": "short_id"
     },
     {
-      "table": "data_collection_form_answers",
-      "column": "coverage_scheme_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"coverage_schemes\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "coverage_schemes",
+      "column_name": "updated_at"
     },
     {
-      "table": "data_collection_form_answers",
-      "column": "data_collection_form_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"data_collection_form_answers\", \"column\": \"id\"}"
+      "type": "table",
+      "table_name": "currencies_exchange_rates"
     },
     {
-      "table": "data_collection_form_answers",
-      "column": "human_readable_identifier",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "currencies_exchange_rates",
+      "column_name": "created_at"
     },
     {
-      "table": "data_collection_form_answers",
-      "column": "question",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "currencies_exchange_rates",
+      "column_name": "date"
     },
     {
-      "table": "data_collection_form_answers",
-      "column": "type",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "currencies_exchange_rates",
+      "column_name": "destination_currency"
     },
     {
-      "table": "data_collection_form_answers",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "currencies_exchange_rates",
+      "column_name": "id"
     },
     {
-      "table": "data_sources_data_points",
-      "column": "chart_type",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "currencies_exchange_rates",
+      "column_name": "rate"
     },
     {
-      "table": "data_sources_data_points",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "currencies_exchange_rates",
+      "column_name": "source_currency"
     },
     {
-      "table": "data_sources_data_points",
-      "column": "data_source_id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": "{\"table\": \"data_sources_data_points\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "currencies_exchange_rates",
+      "column_name": "updated_at"
     },
     {
-      "table": "data_sources_data_points",
-      "column": "document",
-      "type": "jsonb",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "data_collection_form_answers"
     },
     {
-      "table": "data_sources_data_points",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_collection_form_answers",
+      "column_name": "answer"
     },
     {
-      "table": "data_sources_data_points",
-      "column": "indicator_identifier",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_collection_form_answers",
+      "column_name": "answer_id"
     },
     {
-      "table": "data_sources_data_points",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_collection_form_answers",
+      "column_name": "beneficiary_id"
     },
     {
-      "table": "health_care_providers",
-      "column": "category",
-      "type": "integer",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_collection_form_answers",
+      "column_name": "coverage_scheme_id"
     },
     {
-      "table": "health_care_providers",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_collection_form_answers",
+      "column_name": "data_collection_form_id"
     },
     {
-      "table": "health_care_providers",
-      "column": "deleted_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_collection_form_answers",
+      "column_name": "human_readable_identifier"
     },
     {
-      "table": "health_care_providers",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_collection_form_answers",
+      "column_name": "question"
     },
     {
-      "table": "health_care_providers",
-      "column": "latitude",
-      "type": "numeric",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_collection_form_answers",
+      "column_name": "type"
     },
     {
-      "table": "health_care_providers",
-      "column": "longitude",
-      "type": "numeric",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_collection_form_answers",
+      "column_name": "updated_at"
     },
     {
-      "table": "health_care_providers",
-      "column": "name",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "data_sources_data_points"
     },
     {
-      "table": "health_care_providers",
-      "column": "reference_hospital_id",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_sources_data_points",
+      "column_name": "chart_type"
     },
     {
-      "table": "health_care_providers",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_sources_data_points",
+      "column_name": "created_at"
     },
     {
-      "table": "health_care_providers_payers",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_sources_data_points",
+      "column_name": "data_source_id"
     },
     {
-      "table": "health_care_providers_payers",
-      "column": "health_care_provider_id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": "{\"table\": \"health_care_providers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "data_sources_data_points",
+      "column_name": "document"
     },
     {
-      "table": "health_care_providers_payers",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_sources_data_points",
+      "column_name": "id"
     },
     {
-      "table": "health_care_providers_payers",
-      "column": "payer_id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": "{\"table\": \"health_care_providers_payers\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "data_sources_data_points",
+      "column_name": "indicator_identifier"
     },
     {
-      "table": "health_care_providers_payers",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "data_sources_data_points",
+      "column_name": "updated_at"
     },
     {
-      "table": "medical_conditions",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "health_care_providers"
     },
     {
-      "table": "medical_conditions",
-      "column": "icd_code",
-      "type": "text",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "category"
     },
     {
-      "table": "medical_conditions",
-      "column": "icd_id",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "created_at"
     },
     {
-      "table": "medical_conditions",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "deleted_at"
     },
     {
-      "table": "medical_conditions",
-      "column": "is_deprecated_by_icd",
-      "type": "boolean",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "id"
     },
     {
-      "table": "medical_conditions",
-      "column": "name_en",
-      "type": "text",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "latitude"
     },
     {
-      "table": "medical_conditions",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "longitude"
     },
     {
-      "table": "payers",
-      "column": "country",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "name"
     },
     {
-      "table": "payers",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "reference_hospital_id"
     },
     {
-      "table": "payers",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "updated_at"
     },
     {
-      "table": "payers",
-      "column": "name",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "health_care_providers_payers"
     },
     {
-      "table": "payers",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "created_at"
     },
     {
-      "table": "schema_migrations",
-      "column": "version",
-      "type": "character varying",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "health_care_provider_id"
     },
     {
-      "table": "snomed_terms",
-      "column": "concept_id",
-      "type": "bigint",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "id"
     },
     {
-      "table": "snomed_terms",
-      "column": "concept_name",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "payer_id"
     },
     {
-      "table": "snomed_terms",
-      "column": "id",
-      "type": "bigint",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "updated_at"
     },
     {
-      "table": "snomed_terms",
-      "column": "sub_id_1",
-      "type": "bigint",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "medical_conditions"
     },
     {
-      "table": "snomed_terms",
-      "column": "sub_id_2",
-      "type": "bigint",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "medical_conditions",
+      "column_name": "created_at"
     },
     {
-      "table": "snomed_terms",
-      "column": "sub_id_3",
-      "type": "bigint",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "medical_conditions",
+      "column_name": "icd_code"
     },
     {
-      "table": "snomed_terms",
-      "column": "sub_id_4",
-      "type": "bigint",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "medical_conditions",
+      "column_name": "icd_id"
     },
     {
-      "table": "treatment_categories",
-      "column": "snomed_id_1",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "medical_conditions",
+      "column_name": "id"
     },
     {
-      "table": "treatment_categories",
-      "column": "treatment_category",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "medical_conditions",
+      "column_name": "is_deprecated_by_icd"
     },
     {
-      "table": "treatment_categories",
-      "column": "treatment_id",
-      "type": "uuid",
-      "nullable": true,
-      "foreign_key": "{\"table\": \"applied_treatments\", \"column\": \"id\"}"
+      "type": "column",
+      "table_name": "medical_conditions",
+      "column_name": "name_en"
     },
     {
-      "table": "treatment_definitions",
-      "column": "created_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "medical_conditions",
+      "column_name": "updated_at"
     },
     {
-      "table": "treatment_definitions",
-      "column": "dist_q_en",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "payers"
     },
     {
-      "table": "treatment_definitions",
-      "column": "dose_specific_info",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "payers",
+      "column_name": "country"
     },
     {
-      "table": "treatment_definitions",
-      "column": "form_en",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "payers",
+      "column_name": "created_at"
     },
     {
-      "table": "treatment_definitions",
-      "column": "id",
-      "type": "uuid",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "payers",
+      "column_name": "id"
     },
     {
-      "table": "treatment_definitions",
-      "column": "name_en",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "payers",
+      "column_name": "name"
     },
     {
-      "table": "treatment_definitions",
-      "column": "sd_en",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "payers",
+      "column_name": "updated_at"
     },
     {
-      "table": "treatment_definitions",
-      "column": "snomed_id_1",
-      "type": "bigint",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "table",
+      "table_name": "personal_data_beneficiaries"
     },
     {
-      "table": "treatment_definitions",
-      "column": "snomed_id_2",
-      "type": "bigint",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "personal_data_beneficiaries",
+      "column_name": "beneficiary_id"
     },
     {
-      "table": "treatment_definitions",
-      "column": "snomed_id_3",
-      "type": "bigint",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "personal_data_beneficiaries",
+      "column_name": "created_at"
     },
     {
-      "table": "treatment_definitions",
-      "column": "sub_type",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "personal_data_beneficiaries",
+      "column_name": "date_of_birth"
     },
     {
-      "table": "treatment_definitions",
-      "column": "type",
-      "type": "character varying",
-      "nullable": true,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "personal_data_beneficiaries",
+      "column_name": "id"
     },
     {
-      "table": "treatment_definitions",
-      "column": "updated_at",
-      "type": "timestamp without time zone",
-      "nullable": false,
-      "foreign_key": ""
+      "type": "column",
+      "table_name": "personal_data_beneficiaries",
+      "column_name": "membership_number"
+    },
+    {
+      "type": "column",
+      "table_name": "personal_data_beneficiaries",
+      "column_name": "policy_id"
+    },
+    {
+      "type": "column",
+      "table_name": "personal_data_beneficiaries",
+      "column_name": "updated_at"
+    },
+    {
+      "type": "column",
+      "table_name": "personal_data_beneficiaries",
+      "column_name": "uploaded_by_id"
+    },
+    {
+      "type": "column",
+      "table_name": "personal_data_beneficiaries",
+      "column_name": "uploaded_by_type"
+    },
+    {
+      "type": "table",
+      "table_name": "schema_migrations"
+    },
+    {
+      "type": "column",
+      "table_name": "schema_migrations",
+      "column_name": "version"
+    },
+    {
+      "type": "table",
+      "table_name": "snomed_terms"
+    },
+    {
+      "type": "column",
+      "table_name": "snomed_terms",
+      "column_name": "concept_id"
+    },
+    {
+      "type": "column",
+      "table_name": "snomed_terms",
+      "column_name": "concept_name"
+    },
+    {
+      "type": "column",
+      "table_name": "snomed_terms",
+      "column_name": "id"
+    },
+    {
+      "type": "column",
+      "table_name": "snomed_terms",
+      "column_name": "sub_id_1"
+    },
+    {
+      "type": "column",
+      "table_name": "snomed_terms",
+      "column_name": "sub_id_2"
+    },
+    {
+      "type": "column",
+      "table_name": "snomed_terms",
+      "column_name": "sub_id_3"
+    },
+    {
+      "type": "column",
+      "table_name": "snomed_terms",
+      "column_name": "sub_id_4"
+    },
+    {
+      "type": "table",
+      "table_name": "treatment_categories"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_categories",
+      "column_name": "snomed_id_1"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_categories",
+      "column_name": "treatment_category"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_categories",
+      "column_name": "treatment_id"
+    },
+    {
+      "type": "table",
+      "table_name": "treatment_definitions"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "created_at"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "dist_q_en"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "dose_specific_info"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "form_en"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "id"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "name_en"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "sd_en"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "snomed_id_1"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "snomed_id_2"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "snomed_id_3"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "sub_type"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "type"
+    },
+    {
+      "type": "column",
+      "table_name": "treatment_definitions",
+      "column_name": "updated_at"
     }
   ],
   "ids": [
+    "aggregated_data_villages",
     "aggregated_data_villages_area_id",
     "aggregated_data_villages_b_age_group_0_5",
     "aggregated_data_villages_b_age_group_13_19",
@@ -1544,6 +1336,7 @@
     "aggregated_data_villages_payer_name",
     "aggregated_data_villages_total_claims",
     "aggregated_data_villages_village",
+    "applied_treatments",
     "applied_treatments_accepted_amount_cents",
     "applied_treatments_accepted_amount_currency",
     "applied_treatments_authorization_state",
@@ -1560,10 +1353,12 @@
     "applied_treatments_total_amount_currency",
     "applied_treatments_treatment_id",
     "applied_treatments_updated_at",
+    "ar_internal_metadata",
     "ar_internal_metadata_created_at",
     "ar_internal_metadata_key",
     "ar_internal_metadata_updated_at",
     "ar_internal_metadata_value",
+    "areas",
     "areas_country_code",
     "areas_created_at",
     "areas_id",
@@ -1575,6 +1370,7 @@
     "areas_level5",
     "areas_longitude",
     "areas_updated_at",
+    "beneficiaries",
     "beneficiaries_age_group",
     "beneficiaries_area_id",
     "beneficiaries_coverage_scheme_id",
@@ -1587,6 +1383,7 @@
     "beneficiaries_sex",
     "beneficiaries_updated_at",
     "beneficiaries_verified_at",
+    "beneficiaries_amounts_per_years",
     "beneficiaries_amounts_per_years_accepted_amount_cents",
     "beneficiaries_amounts_per_years_accepted_amount_cents_eur",
     "beneficiaries_amounts_per_years_accepted_amount_currency",
@@ -1601,12 +1398,14 @@
     "beneficiaries_amounts_per_years_payer_id",
     "beneficiaries_amounts_per_years_updated_at",
     "beneficiaries_amounts_per_years_year",
+    "claims",
     "claims_accepted_amount_cents",
     "claims_accepted_amount_cents_eur",
     "claims_accepted_amount_currency",
     "claims_authorization_state",
     "claims_beneficiary_age_group",
     "claims_beneficiary_area_id",
+    "claims_beneficiary_id",
     "claims_beneficiary_sex",
     "claims_care_type",
     "claims_coverage_scheme_config_id",
@@ -1623,15 +1422,18 @@
     "claims_payer_contribution_currency",
     "claims_payer_id",
     "claims_payer_name",
+    "claims_policy_id",
     "claims_settled_at",
     "claims_submitted_at",
     "claims_transcribed_at",
     "claims_updated_at",
+    "claims_medical_conditions",
     "claims_medical_conditions_claim_id",
     "claims_medical_conditions_created_at",
     "claims_medical_conditions_id",
     "claims_medical_conditions_medical_condition_id",
     "claims_medical_conditions_updated_at",
+    "coverage_schemes",
     "coverage_schemes_country_code",
     "coverage_schemes_created_at",
     "coverage_schemes_external_payer_id",
@@ -1641,6 +1443,7 @@
     "coverage_schemes_short_code",
     "coverage_schemes_short_id",
     "coverage_schemes_updated_at",
+    "currencies_exchange_rates",
     "currencies_exchange_rates_created_at",
     "currencies_exchange_rates_date",
     "currencies_exchange_rates_destination_currency",
@@ -1648,6 +1451,7 @@
     "currencies_exchange_rates_rate",
     "currencies_exchange_rates_source_currency",
     "currencies_exchange_rates_updated_at",
+    "data_collection_form_answers",
     "data_collection_form_answers_answer",
     "data_collection_form_answers_answer_id",
     "data_collection_form_answers_beneficiary_id",
@@ -1657,6 +1461,7 @@
     "data_collection_form_answers_question",
     "data_collection_form_answers_type",
     "data_collection_form_answers_updated_at",
+    "data_sources_data_points",
     "data_sources_data_points_chart_type",
     "data_sources_data_points_created_at",
     "data_sources_data_points_data_source_id",
@@ -1664,6 +1469,7 @@
     "data_sources_data_points_id",
     "data_sources_data_points_indicator_identifier",
     "data_sources_data_points_updated_at",
+    "health_care_providers",
     "health_care_providers_category",
     "health_care_providers_created_at",
     "health_care_providers_deleted_at",
@@ -1673,11 +1479,13 @@
     "health_care_providers_name",
     "health_care_providers_reference_hospital_id",
     "health_care_providers_updated_at",
+    "health_care_providers_payers",
     "health_care_providers_payers_created_at",
     "health_care_providers_payers_health_care_provider_id",
     "health_care_providers_payers_id",
     "health_care_providers_payers_payer_id",
     "health_care_providers_payers_updated_at",
+    "medical_conditions",
     "medical_conditions_created_at",
     "medical_conditions_icd_code",
     "medical_conditions_icd_id",
@@ -1685,12 +1493,25 @@
     "medical_conditions_is_deprecated_by_icd",
     "medical_conditions_name_en",
     "medical_conditions_updated_at",
+    "payers",
     "payers_country",
     "payers_created_at",
     "payers_id",
     "payers_name",
     "payers_updated_at",
+    "personal_data_beneficiaries",
+    "personal_data_beneficiaries_beneficiary_id",
+    "personal_data_beneficiaries_created_at",
+    "personal_data_beneficiaries_date_of_birth",
+    "personal_data_beneficiaries_id",
+    "personal_data_beneficiaries_membership_number",
+    "personal_data_beneficiaries_policy_id",
+    "personal_data_beneficiaries_updated_at",
+    "personal_data_beneficiaries_uploaded_by_id",
+    "personal_data_beneficiaries_uploaded_by_type",
+    "schema_migrations",
     "schema_migrations_version",
+    "snomed_terms",
     "snomed_terms_concept_id",
     "snomed_terms_concept_name",
     "snomed_terms_id",
@@ -1698,9 +1519,11 @@
     "snomed_terms_sub_id_2",
     "snomed_terms_sub_id_3",
     "snomed_terms_sub_id_4",
+    "treatment_categories",
     "treatment_categories_snomed_id_1",
     "treatment_categories_treatment_category",
     "treatment_categories_treatment_id",
+    "treatment_definitions",
     "treatment_definitions_created_at",
     "treatment_definitions_dist_q_en",
     "treatment_definitions_dose_specific_info",

@@ -3,12 +3,14 @@
 #database related imports
 import psycopg2
 import chromadb
-import psycopg2 
-from src.queries import DATABASE_SCHEMA_QUERY
+
+from psycopg2 import pool
+from utils.prompts_and_queries import DATABASE_SCHEMA_QUERY
 
 #llm related imports
 from string import Template
-from src.queries import DESCRIPTION_PROMPT
+from utils.prompts_and_queries import DESCR_GEN_PROMPT
+
 from sentence_transformers import SentenceTransformer
 
 #data management imports
@@ -22,7 +24,15 @@ import requests
 import os
 
 #metrics_db import for db set up
-from db.metrics_db import initialize_metrics_database
+
+from metrics.metrics_db import DescriptionRun, get_db_enigne
+from metrics.metrics_collector import MetricsCollector
+
+#config imports for collector
+from utils.configs import chroma_db_config
+
+from sqlalchemy.orm.attributes import flag_modified
+
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -52,6 +62,25 @@ def get_db_connection(db_url):
     except Exception as e:
         logger.error(f"Database connection failed: {e}")
         st.error(f"Database connection failed: {e}")
+        raise
+
+@st.cache_resource
+def init_connection_pool(db_url):
+    """
+    Initializes and caches a psycopg2 connection pool.
+    This function is run only once per application lifecycle.
+    """
+    try:
+        logger.info("Creating new psycopg2 connection pool...")
+        connection_pool = psycopg2.pool.SimpleConnectionPool(
+            minconn=1,
+            maxconn=10,  # Adjust max connections based on your app's needs
+            dsn=db_url
+        )
+        return connection_pool
+    except Exception as e:
+        logger.error(f"Database connection pool creation failed: {e}")
+        st.error(f"Database connection pool creation failed: {e}")
         raise
 
 @st.cache_resource
@@ -106,10 +135,7 @@ def infer_foreign_keys(df):
     return pd.DataFrame(inferred_fks)
 
 @st.cache_data
-def build_db_schema(_conn,db_info):
-    # Extract database schema information
-    db_info = extract_db_information(_conn)
-    
+def build_db_schema(db_info):
     # Infer foreign keys
     inferred_fks = infer_foreign_keys(db_info)
     
@@ -153,28 +179,91 @@ def format_schema_to_json(df):
 
     return json_schema
 
-def generate_descriptions(json_schema):
-    logger.info("Generating descriptions for each table and column...")
-    for key, value in json_schema.items():
-        value["table_name"] = key
-        prompt = Template(DESCRIPTION_PROMPT).substitute(table_schema=json.dumps(value, indent=4))   
-        # Send request to LLM API
-        response = requests.post(
-            "http://ollama:11434/api/generate",
-            json={"model": LLM, "prompt": prompt, "stream": False, "options" : {"temperature": 0} },
+def generate_descriptions(json_schema, metrics_collector: MetricsCollector, desc_gen_config_id):
+    """
+    Generates descriptions and logs them atomically by creating a run first,
+    then updating it with final counts.
+    """
+    logger.info("Starting description generation process...")
+    
+    # 1. Start a single database session to manage the entire transaction.
+    with metrics_collector.get_session() as session:
+        # 2. Create the DescriptionRun record FIRST with initial counts of 0.
+        new_run = DescriptionRun(
+            descr_gen_config_id=desc_gen_config_id,
+            hallucinated_tables=0,  # Placeholder
+            hallucinated_columns=0 # Placeholder
         )
-        if response.status_code != 200:
-            #logger.error(f"Failed to generate description for {table}: {response.text}")
-            return "Description generation failed"
-        else:
-            description = json.loads(response.json().get("response", ""))
-            json_schema[key]["description"] = description["table_description"]
-            for col in description["columns"]:
-                col_name = col["column_name"]
-                col_desc = col["column_description"]
-                col_fk_info = col["foreign_key_description"]
-                json_schema[key]["columns"][col_name]["description"] = col_desc
-                json_schema[key]["columns"][col_name]["foreign_key_info"] = col_fk_info
+        session.add(new_run)
+        
+        # VERY IMPORTANT: Flush the session to send the INSERT to the DB and get the new ID.
+        # This does NOT commit the transaction yet.
+        session.flush()
+        run_id = new_run.id
+        logger.info(f"Created new DescriptionRun with temporary ID: {run_id}")
+
+        hallucinated_columns_count = 0
+
+        # Iterate over each table in the schema
+        for table_name, table_data in json_schema.items():
+            # Pass the session to prevent creating new transactions
+            table_id = metrics_collector.get_or_create_target_table(table_name, session=session)
+            table_data["table_name"] = table_name
+            prompt = Template(DESCR_GEN_PROMPT).substitute(TABLE_SCHEMA=json.dumps(table_data, indent=4))
+            logger.info(f"Generating description for table: {table_name}")
+            try:
+                response = requests.post(
+                    "http://ollama:11434/api/generate",
+                    json={"model": LLM, "prompt": prompt, "stream": False, "options": {"temperature": 0}},
+                    timeout=60
+                )
+                response.raise_for_status()
+                llm_output_str = response.json().get("response", "{}")
+                description = json.loads(llm_output_str)
+
+                # 3. Use the new 'run_id' from the record we just created.
+                table_desc = description.get("table_description", "")
+                json_schema[table_name]["description"] = table_desc
+                logger.info(f"Table description for '{table_name}': {table_desc}")
+                # 4. Pass the 'session' object to the collector method.
+                metrics_collector.get_or_create_table_description(run_id, table_id, table_desc, session=session)
+
+                for col_data in description.get("columns", []):
+                    if not isinstance(col_data, dict) or "column_name" not in col_data:
+                        continue
+                    col_name = col_data["column_name"]
+
+                    if col_name in json_schema[table_name]["columns"]:
+                        col_id = metrics_collector.get_or_create_target_column(table_id, col_name, session=session)
+                        col_desc = col_data.get("column_description", "")
+                        metrics_collector.get_or_create_column_description(run_id, col_id, col_desc, session=session)
+                        
+                        # Update local schema object
+                        json_schema[table_name]["columns"][col_name]["description"] = col_desc
+                        json_schema[table_name]["columns"][col_name]["foreign_key_info"] = col_data.get("foreign_key_description", "")
+                    else:
+                        logger.warning(f"LLM hallucinated column '{col_name}' for table '{table_name}'.")
+                        hallucinated_columns_count += 1
+            except requests.exceptions.RequestException as e:
+                logger.error(f"API request failed for table '{table_name}': {e}")
+                continue
+            except json.JSONDecodeError:
+                logger.error(f"Failed to decode JSON from LLM response for table '{table_name}'.")
+                continue
+
+        # 5. After the loop, update the hallucination count on the original object.
+        logger.info(f"Final hallucinated columns detected: {hallucinated_columns_count}")
+        new_run.hallucinated_columns = hallucinated_columns_count
+        
+        # The 'with' block will now commit everything: the initial run, all the
+        # table/column descriptions, and the final update to the run's count.
+        logger.info(f"Updating run {run_id} with final counts and committing transaction.")
+
+    logger.info("Description generation process completed successfully.")
+    with open('schemas/json_schema_with_descriptions.json', 'w') as f:
+        json.dump(json_schema, f, indent=2)
+        logger.info("JSON schema with descriptions written to disk.")
+    return json_schema, run_id
 
 # Preprocess JSON to extract relevant fields for more efficient embedding
 # and to create a more structured format for the LLM
@@ -184,58 +273,92 @@ def process_json_schema(schema):
     metadatas = []
     ids = []
     for table_name, table_data in schema.items():
+        doc = f"table:{table_name};description:{table_data.get('description', '')}"
+        documents.append(doc)
+        ids.append(f"{table_name}")
+        metadatas.append({
+             "type": "table",
+             "table_name": table_name
+        })
         for col_name, col_data in table_data["columns"].items():
-            col_type = col_data["type"]
-            nullable = col_data["nullable"]
-            constraints = col_data["constraints"]
-            fk = col_data.get("foreign_key", {})
-            description = col_data.get("description", "")
-            fk_info = col_data.get("foreign_key_info", "")
-            fk_str = f"{fk['table']}.{fk['column']}" if fk else ""
-            # String for embedding
-            doc = f"table: {table_name}, column: {col_name}, type: {col_type}, nullable: {nullable}, constraints: {constraints}, description: {description}, foreign_key: {fk_str}, foreign_key_info: {fk_info}" if fk else f"table: {table_name}, column: {col_name}, type: {col_type}, nullable: {nullable}, constraints: {constraints}, description: {description}, foreign_key_info: {fk_info}"
+            doc = f"column:{col_name};description:{col_data.get('description', '')};foreign_key_info: {col_data.get('foreign_key_info', '') or ''}"
             documents.append(doc)
-            # Metadata with serialized foreign_key
-            metadatas.append({
-                "table": table_name,
-                "column": col_name,
-                "type": col_type,
-                "nullable": nullable,
-                "constraints": json.dumps(constraints),
-                "foreign_key": json.dumps(fk) if fk else "",
-                "description": description,
-                "foreign_key_info": fk_info if fk_info is not None else ""
-            })
             ids.append(f"{table_name}_{col_name}")
+            metadatas.append({
+                 "type": "column",
+                 "table_name": table_name,
+                 "column_name": col_name
+            })
+    # Save to file for inspection
+    logger.info("Storing processed json schema...")
+    output_data = {"documents": documents, "metadatas": metadatas, "ids": ids}
+    with open("schemas/processed_json_schema.json", "w") as f:
+        json.dump(output_data, f, indent=2)
+    logger.info("Processed JSON schema stored successfully.")
+    
     return documents, metadatas, ids
 
 
 @st.cache_data
-def embed_documents(documents,embedding_model):
+def embed_documents(documents,_embedding_model):
     logger.info("Creating document embeddings...")
-    return embedding_model.encode(documents, show_progress_bar=True, normalize_embeddings=True)
+    return _embedding_model.encode(documents, show_progress_bar=True, normalize_embeddings=True)
 
 
 @st.cache_resource
-def store_embeddings_in_db(documents, metadatas, ids, embeddings, _client):
-    # Store embeddings in ChromaDB
-    logger.info("Storing embeddings in ChromaDB...")
-    collection = _client.get_or_create_collection("db_schema")
-    # Add data only if collection is new or empty
-    if collection.count() == 0:
-        collection.add(
-            documents=documents,
-            embeddings=embeddings,
-            metadatas=metadatas,
-            ids=ids
-        )
-        logger.info("Created new collection 'db_schema' and added data.")
-    else:
-        logger.info("Retrieved existing collection 'db_schema' with", collection.count(), "items.")
+def store_embeddings_in_db(documents, metadatas, ids, _client):
+    """
+    Deletes the existing 'db_schema' collection and creates a new one on every run,
+    ensuring a fresh set of embeddings is always used.
+    """
+    collection_name = "description_emebddings"
+    logger.info(f"Recreating ChromaDB collection: '{collection_name}'...")
 
+    try:
+        # First, try to delete the collection if it already exists.
+        _client.delete_collection(name=collection_name)
+        logger.info(f"Successfully deleted existing collection: '{collection_name}'.")
+    except Exception:
+        # This is expected if the collection doesn't exist on the first run.
+        # We can safely ignore this error.
+        logger.info(f"Collection '{collection_name}' did not exist, so no deletion was needed.")
+
+    # Now, create a new, empty collection with the same name.
+    collection = _client.create_collection(
+         name=collection_name,
+         configuration=chroma_db_config)
+    #currently use default embedding function
+    
+    # not specifying embedding function means default embedding function is used
+    collection.add(
+        documents=documents,
+        metadatas=metadatas,
+        ids=ids
+    )
+    logger.info(f"Added {len(documents)} new items to collection '{collection_name}'.")
+    
     return collection
 
+def collect_run_independent_tables(collector: MetricsCollector,json_schema: dict):
+    """
+    Collects and inserts independent tables into the metrics database.
+    This function is called to ensure that tables that do not depend on others are processed first.
+    """
 
+    embedding_model_id = collector.get_or_create_embedding_model(EMBEDDING_MODEL)
+    hw_info_id= collector.get_or_create_hardware_info()
+    llm_id = collector.get_or_create_llm(LLM)
+    sim_metric_id = collector.get_or_create_sim_metric()
+    descr_gen_prompt_id = collector.get_or_create_descr_gen_prompt(DESCR_GEN_PROMPT)
+    sql_gen_prompt_id = collector.get_or_create_sql_gen_prompt()
+    sql_gen_config_id= collector.get_or_create_sql_gen_config(sql_gen_prompt_id, llm_id)
+    selection_process_id = collector.get_or_create_selection_process("most_similar")
+    collector.create_target_tables_and_columns(json_schema)
+    collector.create_nlq_entries()
+    desc_gen_config_id = collector.get_or_create_descr_gen_config(hw_info_id, descr_gen_prompt_id, llm_id)
+    return desc_gen_config_id,sim_metric_id,selection_process_id, embedding_model_id, sql_gen_config_id
+
+@st.cache_resource
 def initialize():
     """
     Initialize the application by setting up the database connection, embedding model, and ChromaDB client.
@@ -244,34 +367,48 @@ def initialize():
 
     embedding_model = get_embedding_model(EMBEDDING_MODEL)
     #initialize elements that should be cached across sessions
-    conn = get_db_connection(ELUCID_DB)
-    chroma_client = get_chroma_client()
+    db_pool = init_connection_pool(ELUCID_DB)
+
+    chroma_client = get_chroma_client(VECTOR_DB)
 
     #1. Get DB info
-    db_info = extract_db_information(conn)
-
-    #2. Build schema
-    schema = build_db_schema(conn,db_info)
+    # Use a temporary connection from the pool just for the setup process
+    conn = None
+    try:
+        conn = db_pool.getconn() # Get a connection
+        #1. Get DB info
+        db_info = extract_db_information(conn)
+        #2. Build schema
+        schema = build_db_schema(db_info)
+    finally:
+        # IMPORTANT: Always return the connection to the pool when done
+        if conn:
+            db_pool.putconn(conn)
 
     #3. format schema to JSON
     json_schema = format_schema_to_json(schema)
 
-    engine = initialize_metrics_database()
+    db_engine = get_db_enigne()
 
-    #4. Ask LLM to generate descriptions for each entry
-    generate_descriptions(json_schema)
+    #4. initialize metrics collector
+    metrics_collector = MetricsCollector(db_engine)
+
+    #5. collect and insert tables that are independant
+    desc_gen_config_id, sim_metric_id, selection_process_id,embedding_model_id, sql_gen_config_id = collect_run_independent_tables(metrics_collector,json_schema)
+    
+    #6. Ask LLM to generate descriptions for each entry
+    json_schema, run_id = generate_descriptions(json_schema,metrics_collector, desc_gen_config_id)
 
     #4. process json schema so that it can be embedded
     documents, metadatas, ids = process_json_schema(json_schema)
 
     #5. create embeddings
-    embeddings = embed_documents(documents,embedding_model)
+    #embeddings = embed_documents(documents,embedding_model)
 
-    #6. Store embeddings in ChromaDB
-    collection = store_embeddings_in_db(documents, metadatas, ids, embeddings, chroma_client)
+    #6. Create and store emebddings in ChromaDB
+    collection = store_embeddings_in_db(documents, metadatas, ids, chroma_client)
 
-    return collection, embedding_model
-
+    return metrics_collector, collection, embedding_model, db_pool, run_id, sim_metric_id, selection_process_id,embedding_model_id, sql_gen_config_id
 
 # Preprocess JSON to combine columns into one string per table
 @st.cache_data
