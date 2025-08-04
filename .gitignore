@@ -1,9 +1,10 @@
 /tmp/*
 !/tmp/.gitkeep
 *.db
-.env
 __pycache__/
 chroma_data/
 test.py
-set_up_test.py
-env/
+# Ignore all .env files in the env folder
+env/*.env
+# Allow .env files containing "example" in the name
+!env/*example*.env
