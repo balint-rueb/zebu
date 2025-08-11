@@ -1,5 +1,13 @@
 
 services:
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    volumes:
+      - ../frontend:/app #mounts project root dir to /app directory inside frontend container
+    ports:
+      - "80:8080" # Matches your frontend port
   app:
     build:
       context: ..

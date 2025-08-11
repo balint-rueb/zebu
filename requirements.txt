@@ -8,3 +8,4 @@ GPUtil
 py-cpuinfo
 alembic
 sqlalchemy
+nicegui

@@ -444,7 +444,6 @@ class MetricsCollector:
         with self.get_session() as session:
             for pair in nlq_data:
                 self.get_or_create_nlq(pair[0], pair[1],session)
-                session.commit()
 
     
     def execute_query(self, query: Executable) -> Result:
