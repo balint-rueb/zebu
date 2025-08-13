@@ -1,14 +1,17 @@
 from contextlib import contextmanager
 from typing import Optional
-from metrics.metrics_db import *
+from models import *
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.sql.expression import Executable
 from sqlalchemy.engine import Result
 
-from utils.hardware_info import get_current_hardware_info
+from utils import get_current_hardware_info
 from utils.configs import chroma_db_config,llm_config,ollama_config
 
-from utils.prompts_and_queries import DESCR_GEN_PROMPT, SQL_GEN_PROMPT, nlq_and_gold_standard_sql
+from prompts_and_queries.descr_gen_prompts import DESCR_GEN_PROMPT
+from prompts_and_queries.sql_gen_prompts import SQL_GEN_PROMPT
+from prompts_and_queries.nlq_and_gs import nlq_and_gold_standard_sql
+
 
 class MetricsCollector:
     """A class to collect metrics data incrementally and insert it into the database.

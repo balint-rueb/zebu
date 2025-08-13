@@ -1,16 +1,17 @@
 
 services:
-  frontend:
+  front-end:
     build:
-      context: ../frontend
+      context: ../front-end
       dockerfile: Dockerfile
     volumes:
-      - ../frontend:/app #mounts project root dir to /app directory inside frontend container
+      - ../front-end:/app #mounts front-end folder into /app of container
     ports:
       - "80:8080" # Matches your frontend port
-  app:
+  
+back-end:
     build:
-      context: ..
+      context: ../back-end
       dockerfile: Dockerfile
     depends_on:
       db:

@@ -20,7 +20,7 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 # Get the directory of the current script to build absolute paths
-sql_dir = os.path.join(os.path.dirname(__file__), '../../src/sql/')
+sql_dir = os.path.join(os.path.dirname(__file__), '../sql/')
 def upgrade() -> None:
     """Upgrade schema."""
     with open(os.path.join(sql_dir, 'set_description_run_value.sql'), 'r') as f:

@@ -1,4 +1,6 @@
-FROM mcr.microsoft.com/devcontainers/python:3.12
+FROM mcr.microsoft.com/devcontainers/python:3.12-bookwrom 
+# refrences the current OS version of Debian (called bookworm). Devcontainers dont offer slim versions due to philosophical reasons (assume dev container enviroment needs lots of extra tools like gcc, git, etc).
+# The python version here should be identical to the back-end python version
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \

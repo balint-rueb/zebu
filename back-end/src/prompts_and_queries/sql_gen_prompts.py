@@ -1,0 +1,1 @@
+SQL_GEN_PROMPT = """You are a SQL generator. Generate SQL and nothing else. Generate a SQL query for the following question: $QUERY using the following database schema information : $TOP_MATCH SQL:"""

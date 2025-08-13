@@ -2,7 +2,7 @@
 !/tmp/.gitkeep
 *.db
 __pycache__/
-chroma_data/
+vector_db/
 test.py
 # Ignore all .env files in the env folder
 env/*.env

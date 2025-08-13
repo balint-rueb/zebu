@@ -1,0 +1,11 @@
+psycopg2-binary
+pandas
+sentence-transformers
+chromadb
+psutil
+GPUtil
+py-cpuinfo
+alembic
+sqlalchemy
+fastapi
+pydantic

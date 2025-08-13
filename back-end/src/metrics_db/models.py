@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, String, Text, JSON, ForeignKey, Float
+from sqlalchemy import create_engine, Column, Integer, String, Text, JSON, ForeignKey, Float, Identity
 from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import OperationalError
@@ -14,8 +14,6 @@ SQL generation prompts, and various configurations and metrics related to descri
 Each table is represented as a class, with relationships defined between them to model the interactions and dependencies
 between different entities in the database.
 'relationship' attributes found in classes reflect foreign key relationships between tables and allow for a pythonic object-oriented way to navigate the database.
-Example:
-target
 """
 
 # Base class for SQLAlchemy models
@@ -73,18 +71,41 @@ class Hardware(Base):
     This information is used to understand the effects of hardware on description generation and SQL generation performance.
     """
     __tablename__ = 'hardware'
+    # CPU Information
+
     # Unique identifier for hardware configuration
     id = Column(Integer, primary_key=True)
     # CPU type (e.g., Intel i7, AMD Ryzen)
-    cpu_type = Column(String(50), nullable=False)
+    cpu_type = Column(String(100), nullable=False)
     # number of CPU cores (e.g., 4, 8)
     cpu_cores = Column(Integer, nullable=False)
-    # virtual memory in MB (e.g., 8192)
-    virt_mem = Column(Integer, nullable=False)
+    # CPU architecture (e.g., x86_64, arm64) 
+    cpu_architecture = Column(String(100), nullable=False)
+    
+    # Memory Information
+    # Actual physical RAM in MB (e.g., 8192)
+    physical_ram_mb = Column(Integer, nullable=False)
+
+    # GPU Information (Optional for CPU-only setups)
+    # These can be NULL if no GPU is present or used.
+    gpu_model = Column(String(100), nullable=True)
+    gpu_vram_gb = Column(Integer, nullable=True)
+    gpu_count = Column(Integer, nullable=True)
+    cuda_version = Column(String(20), nullable=True)
+    rocm_version = Column(String(20), nullable=True)
+    gpu_driver_version = Column(String(50), nullable=True)
+
 
     # Relationships
     descr_gen_configs = relationship("DescrGenConfig", back_populates="hardware")
-    similarity_score_configs = relationship("SimilarityScoreConfig", back_populates="hardware")
+
+    __table_args__ = (
+        Index('idx_hardware_unique_cpu_config',
+              'cpu_type', 'cpu_cores', 'cpu_architecture', 'physical_ram_mb',
+              'gpu_model', 'gpu_vram_gb', 'gpu_count', 'cuda_version', 'rocm_version', 'gpu_driver_version',
+              unique=True),
+        {'schema': None, 'extend_existing': True},
+    )
 
 # Table: llm
 class LLM(Base):
@@ -114,8 +135,7 @@ class EmbeddingModel(Base):
     # model name (e.g., bert, sentence-transformer)
     model_name = Column(String(100), unique=True, nullable=False)
 
-    # Relationship
-    similarity_score_configs = relationship("SimilarityScoreConfig", back_populates="embedding_model")
+
 
 # Table: sim_metric
 class SimMetric(Base):
@@ -130,8 +150,8 @@ class SimMetric(Base):
     name = Column(String(100), unique=True, nullable=False)
 
     # Relationships
-    similarity_score_configs = relationship("SimilarityScoreConfig", back_populates="sim_metric")
-    sim_scores = relationship("SimScores", back_populates="sim_metric")
+    table_sim_scores = relationship("TableSimScore", back_populates="sim_metric")
+    column_sim_scores = relationship("ColumnSimScore", back_populates="sim_metric")
 
 # Table: nlq
 class NLQ(Base):
@@ -143,12 +163,12 @@ class NLQ(Base):
     id = Column(Integer, primary_key=True)
     # natural language query (e.g., "List all users")
     query = Column(String(500), nullable=False)
-    # corresponding SQL query (e.g., "SELECT * FROM users")
-    gold_standard_sql = Column(String(1000), nullable=False)
+    # corresponding SQL query (e.g., "SELECT * FROM users") #let this be nullable for now for better flexibility
+    gold_standard_sql = Column(String(1000), nullable=True)
 
     # Relationships
-    similarity_score_configs = relationship("SimilarityScoreConfig", back_populates="nlq")
-    sim_scores = relationship("SimScores", back_populates="nlq")
+    column_sim_scores = relationship("ColumnSimScore", back_populates="nlq")
+    table_sim_scores = relationship("TableSimScore", back_populates="nlq")
     sql_gen_metrics = relationship("SQLGenMetrics", back_populates="nlq")
 
 # Table: descr_gen_prompt
@@ -202,7 +222,6 @@ class DescrGenConfig(Base):
     hardware = relationship("Hardware", back_populates="descr_gen_configs")
     prompt = relationship("DescrGenPrompt", back_populates="descr_gen_configs")
     llm = relationship("LLM", back_populates="descr_gen_configs")
-    similarity_score_configs = relationship("SimilarityScoreConfig", back_populates="description_gen_config")
     description_runs = relationship("DescriptionRun", back_populates="descr_gen_config")
 
 # Table: description_run
@@ -214,7 +233,9 @@ class DescriptionRun(Base):
 
     id = Column(Integer, primary_key=True)
    
-    run = Column(Integer, nullable=False)
+    # The 'run' column is now an ordinary integer column
+    # Its value will be set by a database trigger to allow for per-group incrementation
+    run = Column(Integer,nullable=False)
     # Reference to description generation configuration used in this run
     descr_gen_config_id = Column(Integer, ForeignKey('descr_gen_config.id'), nullable=False)
     # count of hallucinated tables generated by the LLM
@@ -226,7 +247,7 @@ class DescriptionRun(Base):
     descr_gen_config = relationship("DescrGenConfig", back_populates="description_runs")
     table_descriptions = relationship("TableDescription", back_populates="description_run")
     column_descriptions = relationship("ColumnDescription", back_populates="description_run")
-    sql_gen_metrics = relationship("SQLGenMetrics", back_populates="sql_gen_metrics")
+    sql_gen_metrics = relationship("SQLGenMetrics", back_populates="description_run")
 
     # index and unique constraint ensures that each run with a specific configuration is unique
     # this allows to run the same configuration multiple times and store the results separately
@@ -303,9 +324,13 @@ class TableSimScore(Base):
     # similarity score
     score = Column(Float, nullable=False)
 
+    sim_metric_id = Column(Integer, ForeignKey('sim_metric.id'), nullable=False)
+    nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
+
     # Relationships
     table_description = relationship("TableDescription", back_populates="table_sim_scores")
-    sim_scores = relationship("SimScores", back_populates="table_sim_score")
+    nlq = relationship("NLQ", back_populates="table_sim_scores")
+    sim_metric = relationship("SimMetric", back_populates="table_sim_scores")
 
 # Table: column_sim_score
 class ColumnSimScore(Base):
@@ -319,33 +344,15 @@ class ColumnSimScore(Base):
     column_description_id = Column(Integer, ForeignKey('column_description.id'), nullable=False)
     # similarity score
     score = Column(Float, nullable=False)
-
-    # Relationships
-    column_description = relationship("ColumnDescription", back_populates="column_sim_scores")
-    sim_scores = relationship("SimScores", back_populates="column_sim_score")
-
-# Table: sim_scores
-class SimScores(Base):
-    """
-    Table that holds nlq_score, sim_metric_score used and references table and column similarity scores
-    """
-    __tablename__ = 'sim_scores'
-    
-    id = Column(Integer, primary_key=True)
     # sim metric used
     sim_metric_id = Column(Integer, ForeignKey('sim_metric.id'), nullable=False)
-    # table similarity score
-    table_sim_score_id = Column(Integer, ForeignKey('table_sim_score.id'), nullable=False)
-    # column similarity score
-    column_sim_score_id = Column(Integer, ForeignKey('column_sim_score.id'), nullable=False)
-    
     nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
 
     # Relationships
-    sim_metric = relationship("SimMetric", back_populates="sim_scores")
-    table_sim_score = relationship("TableSimScore", back_populates="sim_scores")
-    column_sim_score = relationship("ColumnSimScore", back_populates="sim_scores")
-    nlq = relationship("NLQ", back_populates="sim_scores")
+    column_description = relationship("ColumnDescription", back_populates="column_sim_scores")
+    nlq = relationship("NLQ", back_populates="column_sim_scores")
+    sim_metric = relationship("SimMetric", back_populates="column_sim_scores")
+
 
 # Table: selection_process
 class SelectionProcess(Base):
@@ -397,8 +404,10 @@ class SQLGenMetrics(Base):
     description_run_id = Column(Integer, ForeignKey('description_run.id'), nullable=False)
     
     selection_process_id = Column(Integer, ForeignKey('selection_process.id'), nullable=False)
+
+    generated_sql = Column(Text, nullable=False)
     # contains the metrics (e.g., execution accuracy, other metrics)
-    metrics = Column(JSONB, nullable=False)
+    sql_gen_metrics = Column(JSONB, nullable=False)
 
     # Relationships
     nlq = relationship("NLQ", back_populates="sql_gen_metrics")
@@ -412,16 +421,13 @@ class SQLGenMetrics(Base):
         {'schema': None, 'extend_existing': True},
     )
 
-def initialize_metrics_database():
+def get_db_enigne():
+    """Creates and returns a SQLAlchemy engine."""
     try:
         db_url = f"postgresql://{os.environ['POSTGRES_USER']}:{os.environ['POSTGRES_PASSWORD']}@db:5432/{os.environ['POSTGRES_DB']}"
         engine = create_engine(db_url)
-        Base.metadata.create_all(engine, checkfirst=True)
-        print("Tables created successfully.")
+        # The function no longer manages the schema, it just connects.
         return engine
-    except OperationalError as e:
+    except Exception as e:
         print(f"Database connection failed: {e}")
         raise
-
-if __name__ == "__main__":
-    initialize_metrics_database()

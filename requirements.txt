@@ -1,4 +1,3 @@
-streamlit
 psycopg2-binary
 pandas
 sentence-transformers
@@ -8,4 +7,7 @@ GPUtil
 py-cpuinfo
 alembic
 sqlalchemy
+fastapi
 nicegui
+pydantic
+asyncpg 
