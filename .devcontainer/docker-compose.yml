@@ -7,9 +7,8 @@ services:
     volumes:
       - ../front-end:/app #mounts front-end folder into /app of container
     ports:
-      - "80:8080" # Matches your frontend port
-  
-back-end:
+      - 80:8080 # Matches your frontend port
+  back-end:
     build:
       context: ../back-end
       dockerfile: Dockerfile
@@ -24,8 +23,7 @@ back-end:
     volumes:
       - ..:/app #mounts project root dir to /app directory inside app container
     ports:
-      - "8080:8080" # Matches your Streamlit port
-
+      - 8000:8000 # Matches your Streamlit port
   db:
     image: postgres:latest
     env_file:

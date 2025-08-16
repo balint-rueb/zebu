@@ -3,6 +3,7 @@ from fastapi import FastAPI
 import asyncio
 from contextlib import asynccontextmanager
 from utils.set_up import get_json_schema,get_chroma_client,get_metrics_collector
+from api.router import router
 
 context = {}
 
@@ -21,7 +22,4 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 api_router = APIRouter()
-api_router.include_router(login.router)
-api_router.include_router(users.router)
-api_router.include_router(utils.router)
-api_router.include_router(items.router)
+api_router.include_router(router,prefix="/api")

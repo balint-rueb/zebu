@@ -7,7 +7,7 @@ from metrics_db.metrics_collector import MetricsCollector
 router = APIRouter()
 
 
-@router.get("/test",tags=["test"])
+@router.get("/hardware-info",tags=["test"])
 def test(
     metrics_collector:MetricsCollector = Depends(inject_metrics_collector)
     ):

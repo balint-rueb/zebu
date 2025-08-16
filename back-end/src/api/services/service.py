@@ -2,13 +2,13 @@
 # This file contains the logic for the Streamlit app, including generating SQL queries from natural language
 import logging
 import json
-from set_up import LLM
+from utils.env import LLM
 import requests
 
-from utils.prompts_and_queries import SQL_GEN_PROMPT
+from prompts_and_queries.sql_gen_prompts import SQL_GEN_PROMPT
 
-from metrics.metrics_db import TargetTable, TargetColumn, TableDescription, ColumnDescription, NLQ
-from metrics.metrics_collector import MetricsCollector
+from metrics_db.models import TargetTable, TargetColumn, TableDescription, ColumnDescription, NLQ
+from metrics_db.metrics_collector import MetricsCollector
 
 from string import Template
 
@@ -115,4 +115,3 @@ def collect_sql_metrics(metrics_collector,sql,nlq_id,sql_gen_config_id, run_id, 
         metrics=metrics
     )
     logger.info("SQL metrics collected successfully.")
-
