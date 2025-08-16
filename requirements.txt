@@ -7,7 +7,7 @@ GPUtil
 py-cpuinfo
 alembic
 sqlalchemy
-fastapi
+fastapi[standard]
 nicegui
 pydantic
 asyncpg 
