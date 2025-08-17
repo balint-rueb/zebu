@@ -89,7 +89,7 @@ async def on_page_load():
     await animate_intro_text()
 
     # Fetch and display hardware limits
-    hw_limits = await get_hardware_limits()
+    hw_limits = await get_hardware_info()
     hw_info_row.clear()
     with hw_info_row:
         ui.icon('memory', size='md', color='blue-800')

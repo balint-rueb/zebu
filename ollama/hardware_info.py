@@ -1,5 +1,6 @@
 # info_api.py
 import subprocess
+import json
 from fastapi import FastAPI
 
 app = FastAPI()
@@ -22,9 +23,22 @@ def run_command(command):
 @app.get('/hardware-info')
 def get_hardware_info():
     """Endpoint to gather and return hardware information."""
+    cpu_info = json.loads(run_command('lscpu -J'))["lscpu"] # get CPU info in JSON format
+    cpu_architecture = cpu_info[0]["data"]
+    cpu_type = cpu_info[13]["data"]
+    cpu_cores = cpu_info[4]["data"]
+    cmd = """free -m | grep "Mem" | awk '{ print $7 }'"""
+    physical_ram = int(run_command(cmd) ) # get physical RAM in MB
+
+
     info = {
-        'cpu_info': run_command('lscpu'),
-        'memory_info': run_command('free -m'),
-        'gpu_info': run_command('nvidia-smi'),
+        'cpu_architeutre': cpu_architecture,
+        'cpu_cores': cpu_cores,
+        'cpu_type': cpu_type,
+        'physical_ram_mb': physical_ram,
     }
     return info
+
+@app.get('/test')
+def test_api():
+    return "alive"
