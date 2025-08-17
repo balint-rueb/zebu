@@ -1,5 +1,16 @@
 
 services:
+  devcontainer:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/app #mounts project root dir to /app directory inside devcontainer
+    env_file:
+      -env/app.env
+      -env/ollama.env
+      -env/postgres.env
+      -env/pgadmin.env
   front-end:
     build:
       context: ../front-end
@@ -39,15 +50,15 @@ services:
       - "5432:5432" # Optional, remove if not needed on localhost
 
   ollama:
-    image: ollama/ollama:latest
+    build:
+      context: ../ollama
+      dockerfile: Dockerfile
     ports:
-      - "11434:11434" # Matches your Ollama port
+      - 9090:9090 # Matches your Ollama port
     volumes:
       - ollama-cache:/root/.ollama # Matches your devcontainer.json mount
-      - ./entrypoint.sh:/entrypoint.sh #binds the entrypoint.sh script into the container so that it can be run later
     env_file:
       - ../env/ollama.env
-    entrypoint: ["/bin/sh", "/entrypoint.sh"]
     restart: unless-stopped
 
   pgadmin:
