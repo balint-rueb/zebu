@@ -7,5 +7,5 @@ GPUtil
 py-cpuinfo
 alembic
 sqlalchemy
-fastapi
+fastapi[standard]
 pydantic

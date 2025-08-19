@@ -7,10 +7,10 @@ services:
     volumes:
       - ..:/app #mounts project root dir to /app directory inside devcontainer
     env_file:
-      -env/app.env
-      -env/ollama.env
-      -env/postgres.env
-      -env/pgadmin.env
+      - ../env/app.env
+      - ../env/ollama.env
+      - ../env/postgres.env
+      - ../env/pgadmin.env
   front-end:
     build:
       context: ../front-end
@@ -18,7 +18,7 @@ services:
     volumes:
       - ../front-end:/app #mounts front-end folder into /app of container
     ports:
-      - 80:8080 # Matches your frontend port
+      - 8080:8080 # Matches your frontend port
   back-end:
     build:
       context: ../back-end
@@ -32,7 +32,7 @@ services:
       - ../env/app.env
       - ../env/postgres.env
     volumes:
-      - ..:/app #mounts project root dir to /app directory inside app container
+      - ../back-end:/app #mounts project root dir to /app directory inside app container
     ports:
       - 8000:8000 # Matches your Streamlit port
   db:
@@ -54,7 +54,8 @@ services:
       context: ../ollama
       dockerfile: Dockerfile
     ports:
-      - 9090:9090 # Matches your Ollama port
+      - 9090:9090 # Matches fast API port
+      - 11434:11434 # Matches your Ollama API port
     volumes:
       - ollama-cache:/root/.ollama # Matches your devcontainer.json mount
     env_file:

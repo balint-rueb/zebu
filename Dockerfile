@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/python:3.12-bookwrom 
+FROM mcr.microsoft.com/devcontainers/python:3.12-bookworm
 # refrences the current OS version of Debian (called bookworm). Devcontainers dont offer slim versions due to philosophical reasons (assume dev container enviroment needs lots of extra tools like gcc, git, etc).
 # The python version here should be identical to the back-end python version
 
@@ -30,9 +30,8 @@ WORKDIR /app
 
 # Copies all code including requirements.txt
 # to the /app directory in the container
-COPY . .
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-
 # Run the app
 CMD ["tail", "-f", "/dev/null"]
 #CMD ["sh", "-c", "ollama serve & sleep 10 && ollama run llama3.2 && streamlit run app.py --server.port 8080"]
