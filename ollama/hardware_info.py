@@ -19,6 +19,12 @@ def run_command(command):
         return result.stdout.strip()
     except subprocess.CalledProcessError as e:
         return f"Error: {e.stderr.strip()}"
+    
+def calc_model_size(vram_mb):
+    """Calculates the maximum model size based on VRAM."""
+    gb = vram_mb/1024
+    max_params = gb/2
+    return round(max_params)
 
 @app.get('/hardware-info')
 def get_hardware_info():
@@ -32,10 +38,11 @@ def get_hardware_info():
 
 
     info = {
-        'cpu_architeutre': cpu_architecture,
+        'cpu_architecture': cpu_architecture,
         'cpu_cores': cpu_cores,
         'cpu_type': cpu_type,
         'physical_ram_mb': physical_ram,
+        'recommendation': f'Recommended for models up to {calc_model_size(physical_ram)} billion parameters. For models much larger, expect performance degradation.'
     }
     return info
 
