@@ -1,11 +1,11 @@
 from contextlib import contextmanager
 from typing import Optional
-from models import *
+from metrics_db.models import *
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.sql.expression import Executable
 from sqlalchemy.engine import Result
 
-from utils import get_current_hardware_info
+from metrics_db.utils import get_current_hardware_info
 from utils.configs import chroma_db_config,llm_config,ollama_config
 
 from prompts_and_queries.descr_gen_prompts import DESCR_GEN_PROMPT

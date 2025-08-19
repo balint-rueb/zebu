@@ -1,5 +1,5 @@
 # holds wrapper functions for the objects in the context dict from main
-from main import context
+from context import context
 
 def inject_metrics_collector():
     return context.get("metrics_collector")

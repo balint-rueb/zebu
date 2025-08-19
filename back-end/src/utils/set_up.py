@@ -5,7 +5,7 @@ from utils.env import TARGET_DB,VECTOR_DB
 from utils.configs import *
 
 #database related imports
-import psycopg2
+import psycopg2.pool
 import chromadb
 from metrics_db.utils import get_metrics_db_enigne
 from utils.db_schema_query import DATABASE_SCHEMA_QUERY

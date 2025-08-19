@@ -3,9 +3,8 @@ from fastapi import FastAPI
 import asyncio
 from contextlib import asynccontextmanager
 from utils.set_up import get_json_schema,get_chroma_client,get_metrics_collector
-from api.router import router
 
-context = {}
+from context import context
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -18,8 +17,7 @@ async def lifespan(app: FastAPI):
     #this is where I would need to safely close/remove the above objects but im unsure if they need management or they do it themselves
     context.clear()
 
+from api.router import router
 
 app = FastAPI(lifespan=lifespan)
-
-api_router = APIRouter()
-api_router.include_router(router,prefix="/api")
+app.include_router(router,prefix="/api")

@@ -6,7 +6,7 @@ from nicegui import ui
 async def get_hardware_info():
     """Fetches hardware limits from the backend API."""
     # Replace with your actual backend URL
-    url = "http://back-end:8000/api/hardware-info" 
+    url = "http://ollama:9090/hardware-info" 
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get(url, timeout=10.0)
@@ -16,9 +16,10 @@ async def get_hardware_info():
         ui.notify(f"Error fetching hardware limits: {e}", color='negative')
         # Return a default/error state so the UI doesn't crash
         return {
-            "vram": "N/A",
-            "storage": "N/A",
-            "recommendation": "Could not connect to the server."
+            "cpu_architecture": "N/A",
+            "cpu_cores": "N/A",
+            "cpu_type": "N/A",
+            "physical_ram_mb": "N/A"
         }
     
 
