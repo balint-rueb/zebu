@@ -27,12 +27,13 @@ async def get_hardware_info():
 async def get_available_models():
     """Fetches available models from the backend API."""
     # Replace with your actual backend URL
-    url = "http://back-end:8000/api/available-models"
+    url = "http://ollama:11434/api/tags"
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get(url, timeout=10.0)
             response.raise_for_status()
-            return response.json()
+            print(response.json())  # Debugging line to see the response structure
+            return response.json().get("models", [])
     except httpx.RequestError as e:
         ui.notify(f"Error fetching available models: {e}", color='negative')
         # Return an empty list on error so the UI can handle it gracefully
