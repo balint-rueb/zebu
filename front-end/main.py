@@ -125,8 +125,12 @@ async def main_page():
                 selected_model_label = ui.label('No model selected.').classes('mt-4 text-center w-full font-semibold text-blue-700')
 
                 with ui.expansion('Advanced Configuration', icon='settings').classes('w-full mt-6 border rounded-lg'):
-                    # ... (Advanced config UI remains the same)
-                    pass
+                    with ui.card().classes('w-full'):
+                      with ui.card_section():
+                          ui.number(label='Temperature', value=0.7, min=0, max=2, step=0.1, format='%.1f').props('dense')
+                          ui.number(label='Top P', value=0.9, min=0, max=1, step=0.05, format='%.2f').props('dense')
+                          ui.number(label='Max Tokens', value=2048, step=128).props('dense')
+                          ui.select(['json', 'text'], label='Response Format', value='json').props('dense')
 
                 with ui.stepper_navigation():
                     ui.button('Next', on_click=stepper.next)
@@ -134,8 +138,14 @@ async def main_page():
             # ... (Other steps remain the same)
             with ui.step('Database Schema'):
                 ui.label('This is where the database schema upload/connection will go.')
+                with ui.stepper_navigation():
+                    ui.button('Next', on_click=stepper.next)
+                    ui.button('Previous', on_click=stepper.previous)
             with ui.step('Generate'):
                 ui.label('This is where the generation process and results will be shown.')
+                with ui.stepper_navigation():
+                    ui.button('Next', on_click=stepper.next)
+                    ui.button('Previous', on_click=stepper.previous)
 
     # Load all the dynamic data when the page is ready.
     await load_page_data()
