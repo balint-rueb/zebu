@@ -34,7 +34,7 @@ services:
     volumes:
       - ../back-end:/app #mounts project root dir to /app directory inside app container
     ports:
-      - 8000:8000 # Matches your Streamlit port
+      - 8000:8000 # expose back-end on localhost for testing
   db:
     image: postgres:latest
     env_file:
