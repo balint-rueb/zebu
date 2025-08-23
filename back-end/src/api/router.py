@@ -1,11 +1,31 @@
+
 from fastapi import APIRouter, Depends
-from api.dependencies import inject_chroma_client,inject_json_schema,inject_metrics_collector
-
-from metrics_db.metrics_collector import MetricsCollector
-
+from sqlalchemy.orm import Session
+from ..db_engine import get_db
+from ..repositories import metrics_collector
+from ..chroma_db_client import chroma_client
 
 router = APIRouter()
 
+@router.post("/llms/{model_name}")
+def create_llm_endpoint(model_name: str, db: Session = Depends(get_db)):
+    """
+    Endpoint to create or get an LLM.
+    FastAPI provides the 'db' session automatically.
+    """
+    # Use the shared metrics_collector instance, passing in the session
+    llm_id = metrics_collector.get_or_create_llm(db=db, model_name=model_name)
+    return {"message": "LLM created or found", "llm_id": llm_id}
+
+@router.get("/search")
+def search_chroma(query: str):
+    """
+    Endpoint to perform a search with the shared ChromaDB client.
+    """
+    # The chroma_client is directly available and ready to use
+    collection = chroma_client.get_or_create_collection("my_collection")
+    results = collection.query(query_texts=[query], n_results=5)
+    return results
 
 @router.get("/available-models",tags=["test"])
 def get_available_models():
@@ -15,3 +35,7 @@ def get_available_models():
 @router.get("/test",tags=["test"])
 def test_api():
     return "API is alive"
+
+@router.get("/descr-gen-prompts")
+def get_descr_gen_prompts():
+    return "here"

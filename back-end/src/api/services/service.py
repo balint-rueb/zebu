@@ -115,3 +115,6 @@ def collect_sql_metrics(metrics_collector,sql,nlq_id,sql_gen_config_id, run_id, 
         metrics=metrics
     )
     logger.info("SQL metrics collected successfully.")
+
+def get_descr_gen_prompts():
+    pass

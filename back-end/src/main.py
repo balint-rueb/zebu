@@ -1,23 +1,25 @@
-from fastapi import APIRouter
-from fastapi import FastAPI
-import asyncio
 from contextlib import asynccontextmanager
-from utils.set_up import get_json_schema,get_chroma_client,get_metrics_collector
-
-from context import context
+from fastapi import FastAPI
+from .db_engine import engine  # Import the engine for lifecycle management
+from .api.router import router # Import the main API router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    #initialize all the static objects that are used across application lifepsan
-    #im starting a new thread for each function which is not very efficient but im leaving it for now
-    context["chroma_client"] = await asyncio.to_thread(get_chroma_client)
-    context["json_schema"] = await asyncio.to_thread(get_json_schema)
-    context["metrics_collector"] = await asyncio.to_thread(get_metrics_collector)
+    """
+    Manages application startup and shutdown events.
+    """
+    print("Application startup: The database engine is being managed.")
+    # The engine and other services are already created via module imports.
+    # You can add startup checks here if needed (e.g., check db connection).
+    
     yield
-    #this is where I would need to safely close/remove the above objects but im unsure if they need management or they do it themselves
-    context.clear()
+    
+    # --- On Shutdown ---
+    print("Application shutdown: Disposing of database engine connections.")
+    engine.dispose() # Cleanly close all connections in the pool.
 
-from api.router import router
-
+# Initialize the FastAPI app with the lifespan manager
 app = FastAPI(lifespan=lifespan)
-app.include_router(router,prefix="/api")
+
+# Include the API router
+app.include_router(router, prefix="/api")
