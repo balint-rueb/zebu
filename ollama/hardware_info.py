@@ -33,16 +33,19 @@ def get_hardware_info():
     cpu_architecture = cpu_info[0]["data"]
     cpu_type = cpu_info[13]["data"]
     cpu_cores = cpu_info[4]["data"]
-    cmd = """free -m | grep "Mem" | awk '{ print $7 }'"""
-    physical_ram = int(run_command(cmd) ) # get physical RAM in MB
+    cmd1 = """free -m | grep "Mem" | awk '{ print $2 }'""" #total RAM
+    cmd2= """free -m | grep "Mem" | awk '{ print $7 }'""" #available RAM
+    total_physical_ram = int(run_command(cmd1) ) # get physical RAM in MB
+    available_physical_ram = int(run_command(cmd2))
 
 
     info = {
         'cpu_architecture': cpu_architecture,
         'cpu_cores': cpu_cores,
         'cpu_type': cpu_type,
-        'physical_ram_mb': physical_ram,
-        'recommendation': f'Recommended for models up to {calc_model_size(physical_ram)} billion parameters. For models much larger, expect performance degradation.'
+        'total_physical_ram_mb': total_physical_ram,
+        'available_physical_ram_mb': available_physical_ram,
+        'recommendation': f'Recommended for models up to {calc_model_size(available_physical_ram)} billion parameters. For models much larger, expect performance degradation.'
     }
     return info
 

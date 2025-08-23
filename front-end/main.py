@@ -44,6 +44,7 @@ async def main_page():
         # Show spinners while loading
         hw_info_row_1.clear()
         hw_info_row_2.clear()
+        hw_info_row_3.clear()
         model_cards_container.clear()
         with hw_info_row_1:
             ui.spinner(size='md', color='blue-800')
@@ -53,18 +54,31 @@ async def main_page():
 
         # Fetch hardware data and update UI
         hw_limits = await get_hardware_info()
+        #add hw info to storage
+        app.storage.client["cpu_type"] = hw_limits["cpu_type"]
+        app.storage.client["cpu_cores"] = hw_limits["cpu_cores"]
+        app.storage.client["total_physical_ram_mb"] = hw_limits["total_physical_ram_mb"]
+        app.storage.client["available_physical_ram_mb"] = hw_limits["available_physical_ram_mb"]
         hw_info_row_1.clear()
+        hw_info_row_2.clear()
+        hw_info_row_3.clear()
         markdown_content_1 = f"**CPU Model:** {hw_limits['cpu_type']}, **Cores:** {hw_limits['cpu_cores']}"
-        markdown_content_2 = f"**Physical RAM:** {hw_limits['physical_ram_mb']} MB"
+        markdown_content_2 = f"**Total RAM:** {hw_limits['total_physical_ram_mb']} MB"
+        markdown_content_3 = f"**Available RAM:** {hw_limits['available_physical_ram_mb']} MB"
+
         with hw_info_row_1:
             ui.icon('memory', size='md', color='blue-800')
             ui.markdown(markdown_content_1).classes('ml-2 text-blue-700')
         with hw_info_row_2:
             ui.icon('storage', size='md', color='blue-800')
             ui.markdown(markdown_content_2).classes('ml-2 text-blue-700')
+        with hw_info_row_3:
+            ui.icon('check_circle', size='md', color='blue-800')
+            ui.markdown(markdown_content_3).classes('ml-2 text-blue-700')
         hw_card_recommendation_area.clear()
         with hw_card_recommendation_area:
             ui.label(hw_limits['recommendation']).classes('text-sm text-blue-600')
+
 
         # Fetch model data and build the cards
         models = await get_available_models()
@@ -119,6 +133,7 @@ async def main_page():
                         ui.label('Detected Hardware Configuration').classes('font-bold text-blue-800')
                         with ui.row().classes('items-center mt-2') as hw_info_row_1: pass
                         with ui.row().classes('items-center mt-2') as hw_info_row_2: pass
+                        with ui.row().classes('items-center mt-2') as hw_info_row_3: pass
                         with ui.column().classes('mt-2') as hw_card_recommendation_area: pass
 
                 model_cards_container = ui.grid(columns=4).classes('w-full gap-4')

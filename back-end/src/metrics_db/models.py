@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, String, Text, JSON, ForeignKey, Float, Identity
+from sqlalchemy import create_engine, Column, Integer, String, Text, JSON, ForeignKey, Float, Identity, UniqueConstraint
 from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import OperationalError
@@ -199,10 +199,65 @@ class SQLGenPrompt(Base):
     # Relationship
     sql_gen_configs = relationship("SQLGenConfig", back_populates="prompt")
 
+class ModelParameters(Base):
+    __tablename__ = 'model_parameters'
+
+    id = Column(Integer, primary_key=True)
+    
+    # Core generation parameters
+    #default values if applicable turn off the model param = no effect
+    temperature = Column(Float, nullable=False)
+    top_p = Column(Float, nullable=False)
+    min_p = Column(Float, nullable=False, default=0.0)
+    top_k = Column(Integer, nullable=False)
+
+    #alternative to temparature, sets surpise of output.
+    #0=off, 1=v1, 2=v2
+    mirostat = Column(Integer, nullable=False,default=0)
+    #sets the level of surpirse in the output. Higher = more surprise.
+    #default value is the same as Ollama default
+    mirostat_tau = Column(Integer, nullable=False, default=5.0)
+    #learning rate or how uickly the mirostat alg adjusts to level of surpirse in output. 
+    #Lower learning rate means slower adjustment
+    mirostat_eta = Column(Float,nullable=False,default=0.1)
+
+    #size of context window to generate next token
+    num_ctx = Column(Integer,nullable=False,default=2048)
+
+    #how strongly to penalize repetitions. Lower values punish less
+    #value of 1.0 means no penalty at all
+    repeat_penalty = Column(Float,nullable=False,default=1.1)
+
+    #Sets how far back for the model to look back to prevent repetition. 
+    #(Default: 64, 0 = disabled, -1 = num_ctx)
+    repeat_last_n = Column(Integer, nullable=False,default=64)
+    
+    # Use JSONB for stop sequences, as it flexibly handles null, one, or many.
+    stop = Column(JSONB) 
+    
+    #for deterministic sampling behavior
+    seed = Column(Integer,nullable=True)
+
+    #Tail free sampling is used to reduce the impact of less probable tokens from the output. 
+    #A higher value (e.g., 2.0) will reduce the impact more, while a value of 1.0 disables this setting. (default: 1)
+    tfs_z = Column(Float,nullable=False,default=1.0)
+
+    #Maximum number of tokens to predict when generating text.
+    num_predict = Column(Integer,nullable=False,default=128)
+
+    # Relationships to the config tables that use these parameters
+    sql_gen_config = relationship("SQLGenConfig", back_populates="model_parameters")
+    descr_gen_config = relationship("DescGenConfig", back_populates="model_parameters")
+
+    # This constraint is the key: it prevents duplicate parameter sets.
+    __table_args__ = (
+        UniqueConstraint('temperature', 'top_p', 'top_k', 'min_p', 'repeat_penalty','repeat_last_n', 'mirostat','mirostat_tau','mirostat_eta','num_ctx', 'stop', 'seed','tfs_z','num_predict', name='uq_model_parameters'),
+    )
+
 # Table: descr_gen_config
 class DescrGenConfig(Base):
     """
-    stores configurations for description generation including the prompt used, hw used, llm used, as well as ollama configs and llm model params like temperature.
+    stores configurations for description generation including the prompt used, hw used, llm used, as well as llm model params like temperature.
     """
     __tablename__ = 'descr_gen_config'
    
@@ -214,15 +269,14 @@ class DescrGenConfig(Base):
     # Reference to LLM used for description generation
     llm_id = Column(Integer, ForeignKey('llm.id'), nullable=False)
     # model parameters (e.g., temperature, max_tokens)
-    model_params = Column(JSONB, nullable=False)
-    # Describe Ollama-specific configuration (e.g., API settings)
-    ollama_config = Column(JSONB, nullable=False)
+    model_params_id = Column(Integer, ForeignKey('model_parameters.id'),nullable=False)
 
     # Relationships
     hardware = relationship("Hardware", back_populates="descr_gen_configs")
     prompt = relationship("DescrGenPrompt", back_populates="descr_gen_configs")
     llm = relationship("LLM", back_populates="descr_gen_configs")
     description_runs = relationship("DescriptionRun", back_populates="descr_gen_config")
+    model_paramters = relationship("ModelParameters", back_populates="descr_gen_config")
 
 # Table: description_run
 class DescriptionRun(Base):
@@ -381,12 +435,13 @@ class SQLGenConfig(Base):
     # Reference to large language model used for SQL generation
     llm_id = Column(Integer, ForeignKey('llm.id'), nullable=False)
     # Describe model parameters (e.g., temperature, max_tokens)
-    model_params = Column(JSONB, nullable=False)
+    model_params_id = Column(Integer, ForeignKey('model_parameters.id'),nullable=False)
 
     # Relationships
     prompt = relationship("SQLGenPrompt", back_populates="sql_gen_configs")
     llm = relationship("LLM", back_populates="sql_gen_configs")
     sql_gen_metrics = relationship("SQLGenMetrics", back_populates="sql_gen_config")
+    model_paramters = relationship("ModelParemters",back_populates="sql_gen_config")
 
 # Table: sql_gen_metrics
 class SQLGenMetrics(Base):
