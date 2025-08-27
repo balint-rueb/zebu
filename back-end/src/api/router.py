@@ -1,9 +1,19 @@
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from ..db_engine import get_db
-from ..repositories import metrics_collector
-from ..chroma_db_client import chroma_client
+from db_engine import get_db
+from repositories import metrics_collector
+from chroma_db_client import chroma_client
+from api.service import get_descr_gen_prompts as gdgp
+
+from api.service import process_description_gen_config
+
+from api.pydantic_models import DescriptionGenConfig
+
+import logging
+# Set up logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -37,5 +47,12 @@ def test_api():
     return "API is alive"
 
 @router.get("/descr-gen-prompts")
-def get_descr_gen_prompts():
-    return "here"
+def get_descr_gen_prompts(db: Session = Depends(get_db)):
+    return gdgp(db) 
+
+@router.post("/submit-description-gen-config")
+def submit_description_gen_config(config: DescriptionGenConfig, db: Session = Depends(get_db)):
+    logger.info(f"Received description generation config: {config}")
+    process_description_gen_config(config, db)
+
+    return {"descr_gen_config_id": 7}  
