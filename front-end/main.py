@@ -1,7 +1,8 @@
 from nicegui import ui, app
-from api_calls import get_hardware_info, get_available_models
+from api_calls import get_hardware_info, get_available_models,submit_descr_gen_config
 import asyncio
 from components.descr_gen_config import DescrGenConfigUI
+from components.descr_prompt_selector import PromptSelector
 
 # --- Main UI Page ---
 @ui.page('/')
@@ -59,6 +60,7 @@ async def main_page():
         app.storage.client["cpu_type"] = hw_limits["cpu_type"]
         app.storage.client["cpu_cores"] = hw_limits["cpu_cores"]
         app.storage.client["total_physical_ram_mb"] = hw_limits["total_physical_ram_mb"]
+        app.storage.client["cpu_architecture"] = hw_limits["cpu_architecture"]
         app.storage.client["available_physical_ram_mb"] = hw_limits["available_physical_ram_mb"]
         hw_info_row_1.clear()
         hw_info_row_2.clear()
@@ -147,12 +149,24 @@ async def main_page():
 
             # ... (Other steps remain the same)
             with ui.step('Description Generation Prompt'):
-                ui.label('This is where the database schema upload/connection will go.')
+                ui.label('Select a prompt for description generation.').classes('text-lg font-semibold')
+            # A label to show the currently selected ID in real-time
+                ui.label().bind_text_from(
+                    app.storage.client, 'selected_prompt_id',
+                    lambda id: f'Currently Selected ID: {id if id is not None else "None"}'
+                    ).classes('mt-4 text-lg font-bold')
+
+                # Await the creation of the component. The page will pause here.
+                await PromptSelector.create()
+
                 with ui.stepper_navigation():
                     ui.button('Next', on_click=stepper.next)
                     ui.button('Previous', on_click=stepper.previous)
-            with ui.step('Generate'):
+
+            with ui.step('Submit Description Generation Configuration'):
                 ui.label('This is where the generation process and results will be shown.')
+                ui.button('Submit Configuration', on_click=submit_descr_gen_config).classes('mt-4 bg-blue-600 text-white')
+
                 with ui.stepper_navigation():
                     ui.button('Next', on_click=stepper.next)
                     ui.button('Previous', on_click=stepper.previous)
@@ -160,6 +174,5 @@ async def main_page():
     # Load all the dynamic data when the page is ready.
     await load_page_data()
 
-# IMPORTANT: You must provide a secret key for app.storage to work.
-# Generate one with: python -c "import secrets; print(secrets.token_hex(32))"
+
 ui.run()

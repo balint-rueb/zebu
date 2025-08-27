@@ -1,7 +1,13 @@
 # api_calls.py
 
 import httpx
-from nicegui import ui
+from nicegui import ui,app
+
+import logging
+
+# Set up logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 async def get_hardware_info():
     """Fetches hardware limits from the backend API."""
@@ -32,9 +38,54 @@ async def get_available_models():
         async with httpx.AsyncClient() as client:
             response = await client.get(url, timeout=10.0)
             response.raise_for_status()
-            print(response.json())  # Debugging line to see the response structure
+            #print(response.json())  # Debugging line to see the response structure
             return response.json().get("models", [])
     except httpx.RequestError as e:
         ui.notify(f"Error fetching available models: {e}", color='negative')
         # Return an empty list on error so the UI can handle it gracefully
         return []
+    
+async def submit_descr_gen_config():
+    """Handles the submission of the configuration."""
+    url = "http://back-end:8000/api/submit-description-gen-config"
+
+    hardware_info = {
+        "cpu_type": app.storage.client.get('cpu_type'),
+        "cpu_architecture": app.storage.client.get('cpu_architecture'),
+        "cpu_cores": app.storage.client.get('cpu_cores'),
+        "physical_ram_mb": app.storage.client.get('total_physical_ram_mb')
+    }
+    llm_params = {
+        "temperature": app.storage.client.get('temperature'),
+        "top_p": app.storage.client.get('top_p'),
+        "top_k": app.storage.client.get('top_k'),
+        "min_p": app.storage.client.get('min_p'),
+        "tfs_z": app.storage.client.get('tfs_z'),
+        "mirostat": app.storage.client.get('mirostat'),
+        "mirostat_tau": app.storage.client.get('mirostat_tau'),
+        "mirostat_eta": app.storage.client.get('mirostat_eta'), 
+        "repeat_penalty": app.storage.client.get('repeat_penalty'),
+        "repeat_last_n": app.storage.client.get('repeat_last_n'),
+        "num_predict": app.storage.client.get('num_predict'),
+        "num_ctx": app.storage.client.get('num_ctx'),
+        "seed": app.storage.client.get('seed'),
+        "stop" : app.storage.client.get('stop')
+    }
+    descr_gen_config = {
+        "model_name":  app.storage.client.get('model_name'),
+        "prompt_id": app.storage.client.get('selected_prompt_id'),
+        "hardware_info": hardware_info,
+        "llm_params": llm_params
+    }
+    logger.info(f"Submitting description generation config: {descr_gen_config}")
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(url, json=descr_gen_config,timeout=10.0)
+            response.raise_for_status()
+            #print(response.json())  # Debugging line to see the response structure
+            return response.json().get("descr_gen_config_id", -1)
+    except httpx.RequestError as e:
+        ui.notify(f"Error submitting descr config: {e}", color='negative')
+        return -1
+    ui.notify("Configuration submitted!", color='positive')
+    # Here you would add the logic to send the configuration to your backend or process it as needed.

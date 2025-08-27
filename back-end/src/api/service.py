@@ -8,11 +8,16 @@ import requests
 from prompts_and_queries.sql_gen_prompts import SQL_GEN_PROMPT
 
 from metrics_db.models import TargetTable, TargetColumn, TableDescription, ColumnDescription, NLQ
-from metrics_db.metrics_collector import MetricsCollector
+from repositories import metrics_collector
 
 from string import Template
 
 from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from metrics_db.models import *
+
+from api.pydantic_models import DescriptionGenConfig
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -116,5 +121,18 @@ def collect_sql_metrics(metrics_collector,sql,nlq_id,sql_gen_config_id, run_id, 
     )
     logger.info("SQL metrics collected successfully.")
 
-def get_descr_gen_prompts():
+def get_descr_gen_prompts(db: Session):
+    query = select(DescrGenPrompt)
+    rows = db.execute(query).scalars().all()
+    result = {}
+    for row in rows:
+        logger.info(f"Prompt ID: {row.id}")
+        result[row.id] = row.prompt
+    return result
+    
+
+def process_description_gen_config(config: DescriptionGenConfig, db: Session):
+    logger.info("Processing description generation configuration...")
     pass
+
+    
