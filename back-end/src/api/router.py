@@ -53,6 +53,7 @@ def get_descr_gen_prompts(db: Session = Depends(get_db)):
 @router.post("/submit-description-gen-config")
 def submit_description_gen_config(config: DescriptionGenConfig, db: Session = Depends(get_db)):
     logger.info(f"Received description generation config: {config}")
-    process_description_gen_config(config, db)
+    id = process_description_gen_config(config, db)
 
-    return {"descr_gen_config_id": 7}  
+    db.commit()  # Commit the transaction to save changes
+    return {"descr_gen_config_id": id}  

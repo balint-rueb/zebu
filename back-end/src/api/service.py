@@ -19,6 +19,8 @@ from metrics_db.models import *
 
 from api.pydantic_models import DescriptionGenConfig
 
+from repositories import metrics_collector
+
 # Set up logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -131,8 +133,38 @@ def get_descr_gen_prompts(db: Session):
     return result
     
 
-def process_description_gen_config(config: DescriptionGenConfig, db: Session):
+def process_description_gen_config(config: DescriptionGenConfig, db: Session) -> int:
     logger.info("Processing description generation configuration...")
-    pass
+    #extract individual components from config
+    hw_info = config.hardware_info
+    model_params = config.model_params
+    model_name = config.model_name
+    prompt_id = config.prompt_id
+    #Check if an existing config with the same values exist which is done in several steps:
+    #1. Check if the hardware configuration exists. If not, create it.
+    hw_id,new_hw = metrics_collector.get_or_create_hardware_info(
+        db=db,
+        **hw_info.model_dump()
+    )
+    #2. Check if the model params exist. If not, create it.
+    model_params_id,new_model_params = metrics_collector.get_or_create_model_params(
+        db=db,
+        model_params= model_params.model_dump()
+    )
+    #3. Check if the LLM exists. If not, create it.
+    llm_id = metrics_collector.get_or_create_llm(
+        db=db,
+        model_name=config.model_name
+    )
+    #4. The prompt always exists as it is selected from existing prompts.
+    #5. Check if the description generation configuration exists. If not, create it.
+    descr_gen_config_id = metrics_collector.get_or_create_descr_gen_config(
+        db=db,
+        hw_id=hw_id,
+        prompt_id=prompt_id,
+        llm_id=llm_id,
+        model_params_id=model_params_id
+    )
+    return descr_gen_config_id
 
     

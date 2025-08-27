@@ -55,7 +55,7 @@ async def submit_descr_gen_config():
         "cpu_cores": app.storage.client.get('cpu_cores'),
         "physical_ram_mb": app.storage.client.get('total_physical_ram_mb')
     }
-    llm_params = {
+    model_params = {
         "temperature": app.storage.client.get('temperature'),
         "top_p": app.storage.client.get('top_p'),
         "top_k": app.storage.client.get('top_k'),
@@ -75,7 +75,7 @@ async def submit_descr_gen_config():
         "model_name":  app.storage.client.get('model_name'),
         "prompt_id": app.storage.client.get('selected_prompt_id'),
         "hardware_info": hardware_info,
-        "llm_params": llm_params
+        "model_params": model_params
     }
     logger.info(f"Submitting description generation config: {descr_gen_config}")
     try:

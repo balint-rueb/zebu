@@ -164,8 +164,17 @@ async def main_page():
                     ui.button('Previous', on_click=stepper.previous)
 
             with ui.step('Submit Description Generation Configuration'):
-                ui.label('This is where the generation process and results will be shown.')
-                ui.button('Submit Configuration', on_click=submit_descr_gen_config).classes('mt-4 bg-blue-600 text-white')
+                async def handle_submit():
+                    result_label.set_text('Submitting configuration...')
+                    config_id = await submit_descr_gen_config()
+                    if config_id is not None and config_id != -1:
+                        result_label.set_text(f'✅ Success! Configuration ID: {config_id}')
+                        app.storage.client['descr_gen_config_id'] = config_id
+                    else:
+                        result_label.set_text('❌ Submission failed. Please check the logs.')
+
+                ui.button('Submit Configuration', on_click=handle_submit).classes('mt-4 bg-blue-600 text-white')
+                result_label = ui.label('Submission result will appear here.').classes('mt-2')
 
                 with ui.stepper_navigation():
                     ui.button('Next', on_click=stepper.next)

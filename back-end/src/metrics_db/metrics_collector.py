@@ -35,14 +35,35 @@ class MetricsCollector:
             db.flush()
         return table.id
 
-    def get_or_create_hardware_info(self, db: Session, hardware_data=get_current_hardware_info()) -> int:
+    def get_or_create_hardware_info(self, db: Session, cpu_type : str, cpu_cores: int, cpu_architecture: str, physical_ram_mb: int) -> tuple[int,bool]:
         """Get or create a hardware configuration using the provided session."""
-        hardware = db.query(Hardware).filter_by(**hardware_data).first()
+        new = False
+        hardware = db.query(Hardware).filter_by(
+            cpu_type=cpu_type,
+            cpu_cores=cpu_cores,
+            cpu_architecture=cpu_architecture,
+            physical_ram_mb=physical_ram_mb).first()
         if not hardware:
-            hardware = Hardware(**hardware_data)
+            new = True
+            hardware = Hardware( 
+            cpu_type=cpu_type,
+            cpu_cores=cpu_cores,
+            cpu_architecture=cpu_architecture,
+            physical_ram_mb=physical_ram_mb)
             db.add(hardware)
             db.flush()
-        return hardware.id
+        return hardware.id,new
+    
+    def get_or_create_model_params(self, db: Session, model_params: dict) -> tuple[int,bool]:
+        """Get or create model parameters using the provided session."""
+        new = False
+        model_params_entry = db.query(ModelParameters).filter_by(**model_params).first()
+        if not model_params_entry:
+            new = True
+            model_params_entry = ModelParameters(**model_params)
+            db.add(model_params_entry)
+            db.flush()
+        return model_params_entry.id,new
 
     def get_or_create_llm(self, db: Session, model_name: str) -> int:
         """Get or create an LLM entry by model name."""
@@ -116,16 +137,16 @@ class MetricsCollector:
             db.flush()
         return target_column.id
 
-    def get_or_create_descr_gen_config(self, db: Session, hw_id: int, prompt_id: int, llm_id: int, model_params: dict = llm_config, ollama_config: dict = ollama_config) -> int:
+    def get_or_create_descr_gen_config(self, db: Session, hw_id: int, prompt_id: int, llm_id: int, model_params_id: int) -> int:
         """Get or create a description generation configuration."""
         descr_gen_config = db.query(DescrGenConfig).filter_by(
             hw_id=hw_id, prompt_id=prompt_id, llm_id=llm_id,
-            model_params=model_params, ollama_config=ollama_config
+            model_params_id=model_params_id
         ).first()
         if not descr_gen_config:
             descr_gen_config = DescrGenConfig(
                 hw_id=hw_id, prompt_id=prompt_id, llm_id=llm_id,
-                model_params=model_params, ollama_config=ollama_config
+                model_params_id=model_params_id
             )
             db.add(descr_gen_config)
             db.flush()

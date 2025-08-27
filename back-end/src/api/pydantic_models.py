@@ -6,7 +6,7 @@ class HardwareInfo(BaseModel):
     cpu_cores: int
     physical_ram_mb: int
 
-class ModelParams(BaseModel):
+class ModelParameters(BaseModel):
     temperature: float
     top_p: float
     top_k: int
@@ -26,6 +26,6 @@ class DescriptionGenConfig(BaseModel):
     model_name: str
     prompt_id: int
     hardware_info: HardwareInfo
-    llm_params: ModelParams
+    model_params: ModelParameters
 
 
