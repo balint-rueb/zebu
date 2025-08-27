@@ -79,10 +79,12 @@ class DescrGenConfigUI:
                 with ui.card_section():
                     ui.label('Miscellaneous').classes('text-lg font-semibold')
                     with ui.row().classes('w-full items-center'):
-                        seed = ui.number(label='Seed', min=0, step=1).props('dense').classes('w-1/2').bind_value(app.storage.client, 'seed')
+                        seed = ui.number(label='Seed',value = 42, min=0, step=1).props('dense').classes('w-1/2').bind_value(app.storage.client, 'seed')
                         with seed:
                             ui.tooltip('Set a seed for reproducible results.')
 
-                        stop = ui.input(label='Stop Sequences', value='').props('dense outlined').classes('w-1/2').bind_value(app.storage.client, 'stop')
+                        stop = ui.input(label='Stop Sequences', value='').props('dense outlined').classes('w-1/2')
+                        app.storage.client['stop'] = [""]
+                        stop.on_value_change(lambda e: app.storage.client.update({'stop': [s.strip() for s in e.value.split(',')] if e.value else [""]}))
                         with stop:
                             ui.tooltip('Comma-separated sequences to stop generation.')

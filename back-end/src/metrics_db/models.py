@@ -247,7 +247,7 @@ class ModelParameters(Base):
 
     # Relationships to the config tables that use these parameters
     sql_gen_config = relationship("SQLGenConfig", back_populates="model_parameters")
-    descr_gen_config = relationship("DescGenConfig", back_populates="model_parameters")
+    descr_gen_config = relationship("DescrGenConfig", back_populates="model_parameters")
 
     # This constraint is the key: it prevents duplicate parameter sets.
     __table_args__ = (
@@ -276,7 +276,7 @@ class DescrGenConfig(Base):
     prompt = relationship("DescrGenPrompt", back_populates="descr_gen_configs")
     llm = relationship("LLM", back_populates="descr_gen_configs")
     description_runs = relationship("DescriptionRun", back_populates="descr_gen_config")
-    model_paramters = relationship("ModelParameters", back_populates="descr_gen_config")
+    model_parameters = relationship("ModelParameters", back_populates="descr_gen_config")
 
 # Table: description_run
 class DescriptionRun(Base):
@@ -441,7 +441,7 @@ class SQLGenConfig(Base):
     prompt = relationship("SQLGenPrompt", back_populates="sql_gen_configs")
     llm = relationship("LLM", back_populates="sql_gen_configs")
     sql_gen_metrics = relationship("SQLGenMetrics", back_populates="sql_gen_config")
-    model_paramters = relationship("ModelParemters",back_populates="sql_gen_config")
+    model_parameters = relationship("ModelParameters",back_populates="sql_gen_config")
 
 # Table: sql_gen_metrics
 class SQLGenMetrics(Base):
