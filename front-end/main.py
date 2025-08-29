@@ -1,82 +1,100 @@
 from nicegui import ui, app
-from api_calls import get_hardware_info, get_available_models
+from typing import Callable
 import asyncio
 
-# --- Import Components ---
-# Make sure you have an empty __init__.py file in the components directory
-from components.model_selection_step import ModelSelectionStep
-from components.descr_prompt_selector import DescrPromptSelector
-from components.descr_config_submission_step import DescrConfigSubmissionStep
+# Import the high-level stage components
+from components.stage_one_descr_config import StageOne
+from components.stage_two_generate_descr import StageTwo
+from components.stage_three_embedding import StageThree
+from components.stage_four_sql_config import StageFour
+from components.chat_interface import ChatInterface
 
 # --- Main UI Page ---
 @ui.page('/')
 async def main_page():
-    # Wait for the client to connect to initialize storage.
+    """
+    Sets up the main page with a multi-stage workflow UI using expansion panels.
+    """
     await ui.context.client.connected()
 
-    # --- UI Layout ---
+    # --- STATE MANAGEMENT ---
+    if 'workflow_complete' not in app.storage.client:
+        app.storage.client['workflow_complete'] = False
+
+    # --- UI LAYOUT ---
     ui.page_title('SQL Weaver')
     with ui.header().classes('bg-slate-800 text-white items-center'):
         ui.label('SQL Weaver').classes('text-2xl font-bold')
 
-    with ui.column().classes('w-full max-w-4xl mx-auto p-4 items-center'):
-        with ui.stepper().props('vertical').classes('w-full') as stepper:
+    # --- Wrapper for the workflow columns with a minimum height ---
+    with ui.column().classes('w-full min-h-[50vh]'):
+        with ui.row().classes('w-full no-wrap gap-2 p-2'):
+            with ui.column().classes('w-1/4'):
             
-            # --- Step 1: Model Selection ---
-            with ui.step('Choose Model'):
-                # This container will be populated by the load_page_data function
-                model_selection_container = ui.column().classes('w-full')
-                with ui.stepper_navigation():
-                    # Get a reference to the 'Next' button to pass to the component
-                    step1_next_button = ui.button('Next', on_click=stepper.next)
+                # --- Expander for Stage 1 ---
+                with ui.expansion(value=True, group="group") as stage1_expander:
+                    stage1_expander.classes('w-full')
 
-            # --- Step 2: Prompt Selection ---
-            with ui.step('Description Generation Prompt'):
-                ui.label('Select a prompt for description generation.').classes('text-lg font-semibold')
-                ui.label().bind_text_from(
-                    app.storage.client, 'selected_prompt_id',
-                    lambda id: f'Currently Selected ID: {id if id is not None else "None"}'
-                ).classes('mt-4 text-lg font-bold')
-                await DescrPromptSelector.create()
-                with ui.stepper_navigation():
-                    ui.button('Next', on_click=stepper.next)
-                    ui.button('Previous', on_click=stepper.previous)
+                    # Use the 'header' slot to define custom content for the header
+                    with stage1_expander.add_slot('header'):
+                        ui.icon(name = 'source',size='md').classes('mr-2')
+                        # Place a label inside the slot and apply your desired text styles
+                        ui.label('Stage 1: Description Generation Setup').classes('text-xl font-semibold text-black-800')
+                    # The on_complete callback will open the next expander
+                    stage_one = StageOne(on_complete=lambda: stage2_expander.open())
+                    await stage_one.load_and_build()
 
-            # --- Step 3: Submission ---
-            with ui.step('Submit Description Generation Configuration'):
-                DescrConfigSubmissionStep() 
-                with ui.stepper_navigation():
-                    # The 'Next' button here might lead to a final summary page or just be removed
-                    # ui.button('Next', on_click=stepper.next) 
-                    ui.button('Previous', on_click=stepper.previous)
+            with ui.column().classes('w-1/4'):
+                # --- Expander for Stage 2 ---
+                with ui.expansion(group="group") as stage2_expander:
+                    stage2_expander.classes('w-full')
+                    with stage2_expander.add_slot('header'):
+                        ui.icon(name = 'auto_awesome',size='md').classes('mr-2')
+                        # Place a label inside the slot and apply your desired text styles
+                        ui.label('Stage 2: Generate Descriptions').classes('text-xl font-semibold text-black-800')
+                    # The on_back callback closes the current expander and opens the previous one
+                    StageTwo(
+                        on_complete=lambda: stage3_expander.open(),
+                        on_back=lambda: (stage2_expander.close(), stage1_expander.open())
+                    )
+            with ui.column().classes('w-1/4'):
+                # --- Expander for Stage 3 ---
+                with ui.expansion(group="group") as stage3_expander:
+                    stage3_expander.classes('w-full')
+                    with stage3_expander.add_slot('header'):
+                        ui.icon(name = 'hub',size='md').classes('mr-2')
+                        # Place a label inside the slot and apply your desired text styles
+                        ui.label('Stage 3: Embedding').classes('text-xl font-semibold text-black-800')
+                    StageThree(
+                        on_complete=lambda: stage4_expander.open(),
+                        on_back=lambda: (stage3_expander.close(), stage2_expander.open())
+                    )
 
-    # --- Data Loading Function ---
-    async def load_page_data():
-        """Fetches data and populates the model selection step."""
-        with model_selection_container:
-            with ui.row().classes('items-center'):
-                ui.spinner(size='lg', color='gray-600')
-                ui.label("Loading models and hardware info...")
-        
-        # Fetch all data concurrently
-        hw_limits, models = await asyncio.gather(
-            get_hardware_info(),
-            get_available_models()
-        )
-        
-        # Store hardware info
-        app.storage.client.update(hw_limits)
+            with ui.column().classes('w-1/4'):
+                # --- Expander for Stage 4 ---
+                with ui.expansion(group="group") as stage4_expander:
+                    stage4_expander.classes('w-full')
+                    with stage4_expander.add_slot('header'):
+                        ui.icon(name = 'model_training',size='md').classes('mr-2')
+                        # Place a label inside the slot and apply your desired text styles
+                        ui.label('Stage 4: SQL Generation Setup').classes('text-xl font-semibold text-black-800')
+                    def finalize_workflow():
+                        """Marks the workflow as complete and enables the chat."""
+                        app.storage.client['workflow_complete'] = True
+                        ui.notify('Setup Complete! You can now chat with the database.', color='positive')
 
-        # Clear the spinner and instantiate the component with the fetched data
-        model_selection_container.clear()
-        with model_selection_container:
-            ModelSelectionStep(
-                hw_info=hw_limits, 
-                available_models=models,
-                next_button=step1_next_button 
-            )
+                    StageFour(
+                        on_complete=finalize_workflow,
+                        on_back=lambda: (stage4_expander.close(), stage3_expander.open())
+                    )
+# --- Row for the Chat Interface, placed below the main workflow row ---
+    with ui.row().classes('w-full justify-center pt-8'):
+        with ui.column().classes('w-3/4 items-center gap-4') as chat_wrapper:
+            ui.label('SQL Weaver Chat').classes('text-4xl font-bold text-gray-600')
+            ui.input(placeholder='Complete the setup above to enable chat...') \
+                .classes('w-full').props('outlined readonly size=xl')
 
-    # Load the dynamic data when the page is ready.
-    await load_page_data()
+            # Bind the 'disable' prop of this wrapper column.
+            #chat_wrapper.bind_props([('disable', app.storage.client, 'workflow_complete', lambda val: not val)])
 
 ui.run()

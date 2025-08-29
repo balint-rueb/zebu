@@ -48,6 +48,20 @@ async def get_available_models():
 async def submit_descr_gen_config():
     """Handles the submission of the configuration."""
     url = "http://back-end:8000/api/submit-description-gen-config"
+    
+    required_keys = [
+        'cpu_type', 'cpu_architecture', 'cpu_cores', 'total_physical_ram_mb',
+        'temperature', 'top_p', 'top_k', 'min_p', 'tfs_z', 'mirostat', 
+        'mirostat_tau', 'mirostat_eta', 'repeat_penalty', 'repeat_last_n', 
+        'num_predict', 'num_ctx', 'seed', 'stop', 'model_name', 'selected_prompt_id'
+    ]
+
+    for key in required_keys:
+        if app.storage.client.get(key) is None:
+            error_msg = f"Configuration is incomplete. Missing value for: '{key}'"
+            logger.error(error_msg)
+            ui.notify(error_msg, color='negative')
+            return -2 # Return -2 for missing values
 
     hardware_info = {
         "cpu_type": app.storage.client.get('cpu_type'),
