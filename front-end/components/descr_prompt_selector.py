@@ -1,7 +1,7 @@
 import httpx
 from nicegui import ui, app
 
-class PromptSelector:
+class DescrPromptSelector:
     """
     A UI component that fetches, displays, and allows selection of prompts.
     The selected prompt's ID is saved to app.storage.client.

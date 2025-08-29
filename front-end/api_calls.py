@@ -82,10 +82,28 @@ async def submit_descr_gen_config():
         async with httpx.AsyncClient() as client:
             response = await client.post(url, json=descr_gen_config,timeout=10.0)
             response.raise_for_status()
-            #print(response.json())  # Debugging line to see the response structure
             return response.json().get("descr_gen_config_id", -1)
     except httpx.RequestError as e:
         ui.notify(f"Error submitting descr config: {e}", color='negative')
         return -1
     ui.notify("Configuration submitted!", color='positive')
-    # Here you would add the logic to send the configuration to your backend or process it as needed.
+
+async def pull_model(model_name: str) -> dict:
+    OLLAMA_API_URL = "http://ollama:11434/api/pull" 
+    """
+    Sends a request to the Ollama server to pull a model.
+    The stream is disabled for a single JSON response.
+    """
+    payload = {
+        "name": model_name,
+        "stream": False
+    }
+    try:
+        async with httpx.AsyncClient(timeout=None) as client: # Timeout=None for long downloads
+            response = await client.post(OLLAMA_API_URL, json=payload)
+            #response.raise_for_status() 
+            return response.json()
+    except httpx.RequestError as e:
+        return {"error": f"API request failed: {e}"}
+    except Exception as e:
+        return {"error": f"An unexpected error occurred: {e}"}
