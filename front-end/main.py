@@ -22,9 +22,9 @@ async def main_page():
         app.storage.client['workflow_complete'] = False
 
     # --- UI LAYOUT ---
-    ui.page_title('SQL Weaver')
+    ui.page_title('Project Zebu')
     with ui.header().classes('bg-slate-800 text-white items-center'):
-        ui.label('SQL Weaver').classes('text-2xl font-bold')
+        ui.label('Project Zebu').classes('text-2xl font-bold')
 
     # --- Wrapper for the workflow columns with a minimum height ---
     with ui.column().classes('w-full min-h-[50vh]'):
@@ -38,7 +38,6 @@ async def main_page():
                     # Use the 'header' slot to define custom content for the header
                     with stage1_expander.add_slot('header'):
                         ui.icon(name = 'source',size='md').classes('mr-2')
-                        # Place a label inside the slot and apply your desired text styles
                         ui.label('Stage 1: Description Generation Setup').classes('text-xl font-semibold text-black-800')
                     # The on_complete callback will open the next expander
                     stage_one = StageOne(on_complete=lambda: stage2_expander.open())
@@ -50,7 +49,6 @@ async def main_page():
                     stage2_expander.classes('w-full')
                     with stage2_expander.add_slot('header'):
                         ui.icon(name = 'auto_awesome',size='md').classes('mr-2')
-                        # Place a label inside the slot and apply your desired text styles
                         ui.label('Stage 2: Generate Descriptions').classes('text-xl font-semibold text-black-800')
                     # The on_back callback closes the current expander and opens the previous one
                     StageTwo(
@@ -90,7 +88,7 @@ async def main_page():
 # --- Row for the Chat Interface, placed below the main workflow row ---
     with ui.row().classes('w-full justify-center pt-8'):
         with ui.column().classes('w-3/4 items-center gap-4') as chat_wrapper:
-            ui.label('SQL Weaver Chat').classes('text-4xl font-bold text-gray-600')
+            ui.label('Project Zebu Chat').classes('text-4xl font-bold text-gray-600')
             ui.input(placeholder='Complete the setup above to enable chat...') \
                 .classes('w-full').props('outlined readonly size=xl')
 
