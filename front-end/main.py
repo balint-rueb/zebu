@@ -3,11 +3,11 @@ from typing import Callable
 import asyncio
 
 # Import the high-level stage components
-from components.stage_one_descr_config import StageOne
-from components.stage_two_generate_descr import StageTwo
-from components.stage_three_embedding import StageThree
-from components.stage_four_sql_config import StageFour
-from components.chat_interface import ChatInterface
+from ui_components.stage_one_descr_config import StageOne
+from ui_components.stage_two_generate_descr import StageTwo
+from ui_components.stage_three_embedding import StageThree
+from ui_components.stage_four_sql_config import StageFour
+from ui_components.chat_interface import ChatInterface
 
 # --- Main UI Page ---
 @ui.page('/')
@@ -47,6 +47,7 @@ async def main_page():
                 # --- Expander for Stage 2 ---
                 with ui.expansion(group="group") as stage2_expander:
                     stage2_expander.classes('w-full')
+                    stage2_expander.on_value_change(check_for_descr_run)
                     with stage2_expander.add_slot('header'):
                         ui.icon(name = 'auto_awesome',size='md').classes('mr-2')
                         ui.label('Stage 2: Generate Descriptions').classes('text-xl font-semibold text-black-800')

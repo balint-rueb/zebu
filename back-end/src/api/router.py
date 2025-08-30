@@ -6,7 +6,7 @@ from repositories import metrics_collector
 from chroma_db_client import chroma_client
 from api.service import get_descr_gen_prompts as gdgp
 
-from api.service import process_description_gen_config
+from api.service import process_description_gen_config,check_runs
 
 from api.pydantic_models import DescriptionGenConfig
 
@@ -57,3 +57,9 @@ def submit_description_gen_config(config: DescriptionGenConfig, db: Session = De
 
     db.commit()  # Commit the transaction to save changes
     return {"descr_gen_config_id": id}  
+
+#FastAPI uses type hints to convert string URL variables to what you type hint, pretty neat
+@router.get("/check-descr-run/{id}")
+def check_descr_run(id: int, db: Session = Depends(get_db))-> dict:
+    logger.info("Checking for existing description generation runs...")
+    return check_runs(id,db)

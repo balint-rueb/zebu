@@ -1,7 +1,7 @@
-# file: components/model_selection.py
+# file: ui_components/model_selection.py
 
 from nicegui import ui, app
-from components.descr_gen_config import DescrGenConfigUI 
+from ui_components.descr_gen_config import DescrGenConfigUI 
 from api_calls import pull_model
 
 class ModelSelectionStep:

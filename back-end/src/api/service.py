@@ -1,5 +1,5 @@
-# src/app_logic.py
-# This file contains the logic for the Streamlit app, including generating SQL queries from natural language
+#contains functionality so that endpoints defined in router.py dont contain any heavy logic or import database/model modules
+
 import logging
 import json
 from utils.env import LLM
@@ -7,7 +7,7 @@ import requests
 
 from prompts_and_queries.sql_gen_prompts import SQL_GEN_PROMPT
 
-from metrics_db.models import TargetTable, TargetColumn, TableDescription, ColumnDescription, NLQ
+from metrics_db.models import *
 from repositories import metrics_collector
 
 from string import Template
@@ -15,11 +15,9 @@ from string import Template
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from metrics_db.models import *
-
 from api.pydantic_models import DescriptionGenConfig
 
-from repositories import metrics_collector
+import os
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -167,4 +165,47 @@ def process_description_gen_config(config: DescriptionGenConfig, db: Session) ->
     )
     return descr_gen_config_id
 
+
+def check_runs(id: int,db: Session) -> dict:
+
+    #context of back-end container are the contents of the file, so back-end itsself is not included
+    #app is root of container, then we have all the sub directories within back-end next (e.g src)
+    DESCR_PATH = '../app/src/generated_descriptions'
+    available_files = set()
+    try:
+        for _, _, files in os.walk(DESCR_PATH):
+            for filename in files :
+                logger.info(filename)
+                if filename.endswith('.json'):
+                    available_files.add(filename)
+    except FileNotFoundError:
+        logger.error(f"Directory not found: {DESCR_PATH}")
+        return {} # Can't proceed if the directory doesn't exist
+
+    query = select(DescriptionRun).where(DescriptionRun.descr_gen_config_id == id)
+    rows = db.execute(query).scalars().all()
+
+    logger.info(f"Avail. files {available_files}")
     
+    result = {}
+    
+    # For each database row, perform a fast check against the set of filenames.
+    for row in rows:
+        config_id = row.descr_gen_config_id
+        run_id = row.run
+        
+        expected_filename = f"descr_config_id_{config_id}_run_{run_id}.json"
+        
+        if expected_filename in available_files:
+            logger.info(f"Match found for run {run_id}: {expected_filename}")
+            try:
+                full_path = os.path.join(DESCR_PATH, expected_filename)
+                with open(full_path) as f:
+                    result[run_id] = json.load(f)
+            except Exception as e:
+                logger.error(f"Could not read or parse file {expected_filename}: {e}")
+        else:
+            logger.debug(f"File not found on disk for run {run_id}: {expected_filename}")
+
+    logger.info(f"Final combined result: {result}")
+    return result

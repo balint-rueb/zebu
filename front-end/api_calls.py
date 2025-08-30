@@ -121,3 +121,17 @@ async def pull_model(model_name: str) -> dict:
         return {"error": f"API request failed: {e}"}
     except Exception as e:
         return {"error": f"An unexpected error occurred: {e}"}
+    
+#will return either an empty JSON for no existing runs or will return 
+async def check_for_descr_run(id: int):
+    url = f"http://back-end:8080/api/check-descr-run/{id}"
+    
+    try:
+        async with httpx.AsyncClient(timeout=None) as client: # Timeout=None for long downloads
+            response = await client.get(url)
+            #response.raise_for_status() 
+            return response.json()
+    except httpx.RequestError as e:
+        return {"error": f"API request failed: {e}"}
+    except Exception as e:
+        return {"error": f"An unexpected error occurred: {e}"}
