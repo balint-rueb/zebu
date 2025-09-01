@@ -6,7 +6,6 @@ from nicegui import ui,app
 import logging
 
 # Set up logging
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 async def get_hardware_info():
@@ -124,14 +123,38 @@ async def pull_model(model_name: str) -> dict:
     
 #will return either an empty JSON for no existing runs or will return 
 async def check_for_descr_run(id: int):
-    url = f"http://back-end:8080/api/check-descr-run/{id}"
-    
+    logger.info(f"Checking for description run with config id: {id}")
+    url = f"http://back-end:8000/api/check-descr-run/{id}"
+
     try:
         async with httpx.AsyncClient(timeout=None) as client: # Timeout=None for long downloads
             response = await client.get(url)
             #response.raise_for_status() 
-            return response.json()
+            r = response.json()
+            logger.info(f"Desription runs: {r}")
+            return r
     except httpx.RequestError as e:
+        logger.info(e)
         return {"error": f"API request failed: {e}"}
     except Exception as e:
+        logger.info(e)
+        return {"error": f"An unexpected error occurred: {e}"}
+    
+
+async def generate_descriptions(config_id: int) -> dict:
+    logger.info(f"Generating descriptions for conifg id {id}")
+    url = f"http://back-end:8000/api/generate_descriptions"
+    try:
+        async with httpx.AsyncClient(timeout=None) as client: # Timeout=None for long downloads
+            payload = {"id": config_id}
+            response = await client.post(url,json=payload)
+            #response.raise_for_status() 
+            r = response.json()
+            logger.info(f"Generated description: {r}")
+            return r
+    except httpx.RequestError as e:
+        logger.info(e)
+        return {"error": f"API request failed: {e}"}
+    except Exception as e:
+        logger.info(e)
         return {"error": f"An unexpected error occurred: {e}"}

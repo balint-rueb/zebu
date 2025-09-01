@@ -47,7 +47,6 @@ async def main_page():
                 # --- Expander for Stage 2 ---
                 with ui.expansion(group="group") as stage2_expander:
                     stage2_expander.classes('w-full')
-                    stage2_expander.on_value_change(check_for_descr_run)
                     with stage2_expander.add_slot('header'):
                         ui.icon(name = 'auto_awesome',size='md').classes('mr-2')
                         ui.label('Stage 2: Generate Descriptions').classes('text-xl font-semibold text-black-800')

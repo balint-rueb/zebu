@@ -2,7 +2,6 @@
 
 import logging
 import json
-from utils.env import LLM
 import requests
 
 from prompts_and_queries.sql_gen_prompts import SQL_GEN_PROMPT
@@ -19,8 +18,6 @@ from api.pydantic_models import DescriptionGenConfig
 
 import os
 
-# Set up logging
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
@@ -152,7 +149,7 @@ def process_description_gen_config(config: DescriptionGenConfig, db: Session) ->
     #3. Check if the LLM exists. If not, create it.
     llm_id = metrics_collector.get_or_create_llm(
         db=db,
-        model_name=config.model_name
+        model_name=model_name
     )
     #4. The prompt always exists as it is selected from existing prompts.
     #5. Check if the description generation configuration exists. If not, create it.
@@ -170,18 +167,18 @@ def check_runs(id: int,db: Session) -> dict:
 
     #context of back-end container are the contents of the file, so back-end itsself is not included
     #app is root of container, then we have all the sub directories within back-end next (e.g src)
-    DESCR_PATH = '../app/src/generated_descriptions'
+    DESCR_PATH = './src/generated_descriptions/'
     available_files = set()
     try:
         for _, _, files in os.walk(DESCR_PATH):
             for filename in files :
-                logger.info(filename)
                 if filename.endswith('.json'):
                     available_files.add(filename)
     except FileNotFoundError:
         logger.error(f"Directory not found: {DESCR_PATH}")
         return {} # Can't proceed if the directory doesn't exist
 
+    logger.info(f"Identifying description runs for config ID: {id}")
     query = select(DescriptionRun).where(DescriptionRun.descr_gen_config_id == id)
     rows = db.execute(query).scalars().all()
 
@@ -195,11 +192,16 @@ def check_runs(id: int,db: Session) -> dict:
         run_id = row.run
         
         expected_filename = f"descr_config_id_{config_id}_run_{run_id}.json"
+        logger.info(f"Expected filename: {expected_filename}")
+        logger.info(f"Config id: {id}")
+        logger.info(f"Run id: {run_id}")
+
         
         if expected_filename in available_files:
             logger.info(f"Match found for run {run_id}: {expected_filename}")
             try:
                 full_path = os.path.join(DESCR_PATH, expected_filename)
+                logger.info(f"Full path to file: {full_path}")
                 with open(full_path) as f:
                     result[run_id] = json.load(f)
             except Exception as e:
@@ -209,3 +211,129 @@ def check_runs(id: int,db: Session) -> dict:
 
     logger.info(f"Final combined result: {result}")
     return result
+
+def generate_descriptions(id: int, db: Session):
+    """
+    Generates descriptions and logs them atomically by creating a run first,
+    then updating it with final counts.
+    """
+    logger.info("Starting description generation process...")
+
+    json_schema = {}
+    with open("./src/json_schema.json") as f:
+        json_schema = json.load(f)
+
+    DESCR_GEN_PROMPT = ""
+
+    query = select(DescrGenConfig).where(DescrGenConfig.id == id)
+    
+    # 2. Execute the query to get the single configuration object.
+    config_object = db.execute(query).scalar_one_or_none()
+    
+
+    # The prompt object is available at config_object.prompt
+    # The actual prompt text is at config_object.prompt.prompt
+    if config_object is None:
+        logger.error(f"No DescriptionGenConfig found with ID {id}")
+        raise ValueError(f"No DescriptionGenConfig found with ID {id}")
+    DESCR_GEN_PROMPT = config_object.prompt.prompt
+    logger.info(f"Using prompt ID {config_object.prompt_id}: {DESCR_GEN_PROMPT}")
+    model = config_object.llm.model_name
+    model_params = config_object.model_parameters.to_dict()
+
+        
+    
+    # 1. Start a single database session to manage the entire transaction.
+   
+    # 2. Create the DescriptionRun record FIRST with initial counts of 0.
+    new_run = DescriptionRun(
+        descr_gen_config_id=id,
+        hallucinated_tables=0,  # Placeholder
+        hallucinated_columns=0 # Placeholder
+    )
+    db.add(new_run)
+    
+    # VERY IMPORTANT: Flush the session to send the INSERT to the DB and get the new ID.
+    # This does NOT commit the transaction yet.
+    db.flush()
+    run_id = new_run.id
+    run_num = new_run.run 
+    logger.info(f"Created new DescriptionRun with temporary ID: {run_id}")
+    logger.info(f"Run number: {new_run.run}")
+
+    hallucinated_columns_count = 0
+
+    # Iterate over each table in the schema
+    for table_name, table_data in json_schema.items():
+        # Pass the session to prevent creating new transactions
+        table_id = metrics_collector.get_or_create_target_table(db,table_name )
+        table_data["table_name"] = table_name
+        prompt = Template(DESCR_GEN_PROMPT).substitute(TABLE_SCHEMA=json.dumps(table_data, indent=4))
+        logger.info(f"Generating description for table: {table_name}")
+        payload={
+            "model": model,
+            "prompt": prompt,
+            "stream": False,
+            "options":model_params
+        }
+        try:
+            response = requests.post(
+                "http://ollama:11434/api/generate",
+                json=payload,
+                timeout=60
+            )
+            response.raise_for_status()
+            logger.debug(response.text)
+            llm_output_str = response.json().get("response", "{}")
+            logger.info(f"LLM output for table '{table_name}': {llm_output_str}")
+            description = json.loads(llm_output_str)
+            print("lol)")
+
+            # 3. Use the new 'run_id' from the record we just created.
+            table_desc = description.get("table_description", "")
+            json_schema[table_name]["description"] = table_desc
+            logger.info(f"Table description for '{table_name}': {table_desc}")
+            # 4. Pass the 'session' object to the collector method.
+            metrics_collector.get_or_create_table_description(db,run_id, table_id, table_desc)
+
+            for col_data in description.get("columns", []):
+                if not isinstance(col_data, dict) or "column_name" not in col_data:
+                    continue
+                col_name = col_data["column_name"]
+                logger.info(f"Processing column '{col_name}' for table '{table_name}'")
+
+                #checks if the column exists in the original schema
+                if col_name in json_schema[table_name]["columns"]:
+                    col_id = metrics_collector.get_or_create_target_column(db,table_id, col_name)
+                    col_desc = col_data.get("column_description", "")
+                    col_desc = col_desc if col_desc is not None else ""
+                    logger.info(f"Column '{col_name}' has description '{col_desc}'")
+                    metrics_collector.get_or_create_column_description(db,run_id, col_id, col_desc)
+                    
+                    # Update local schema object
+                    json_schema[table_name]["columns"][col_name]["description"] = col_desc
+                    json_schema[table_name]["columns"][col_name]["foreign_key_info"] = col_data.get("foreign_key_description", "")
+                else:
+                    #column doesnt exist in original schema, count as hallucinated column
+                    logger.warning(f"LLM hallucinated column '{col_name}' for table '{table_name}'.")
+                    hallucinated_columns_count += 1
+        except requests.exceptions.RequestException as e:
+            logger.error(f"API request failed for table '{table_name}': {e}")
+            continue
+        except json.JSONDecodeError:
+            logger.error(f"Failed to decode JSON from LLM response for table '{table_name}'.")
+            continue
+
+    # 5. After the loop, update the hallucination count on the original object.
+    logger.info(f"Final hallucinated columns detected: {hallucinated_columns_count}")
+    new_run.hallucinated_columns = hallucinated_columns_count
+
+    logger.info(f"Updating run {run_num} with final counts and committing transaction.")
+
+    logger.info("Description generation process completed successfully.")
+    with open(f'./src/generated_descriptions/descr_config_id_{id}_run_{run_num}.json', 'w') as f:
+        json.dump(json_schema, f, indent=2)
+        logger.info("JSON schema with descriptions written to disk.")
+    r = {run_num: json_schema}
+    return r
+

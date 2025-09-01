@@ -12,3 +12,4 @@ llm_config = {}
 #stores ollama specific configurations
 ollama_config={}
 
+LOG_LEVEL = "INFO"  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL

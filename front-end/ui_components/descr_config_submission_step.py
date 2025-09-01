@@ -4,7 +4,6 @@ from api_calls import submit_descr_gen_config
 import logging
 
 # Set up logging
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class DescrConfigSubmissionStep:

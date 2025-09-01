@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Body, Response, status
 from sqlalchemy.orm import Session
 from db_engine import get_db
 from repositories import metrics_collector
@@ -7,12 +7,13 @@ from chroma_db_client import chroma_client
 from api.service import get_descr_gen_prompts as gdgp
 
 from api.service import process_description_gen_config,check_runs
+from api.service import generate_descriptions as gen_descr
 
 from api.pydantic_models import DescriptionGenConfig
 
+from typing import Annotated
+
 import logging
-# Set up logging
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
@@ -63,3 +64,19 @@ def submit_description_gen_config(config: DescriptionGenConfig, db: Session = De
 def check_descr_run(id: int, db: Session = Depends(get_db))-> dict:
     logger.info("Checking for existing description generation runs...")
     return check_runs(id,db)
+
+
+@router.post("/generate-descriptions")
+def generate_descriptions(id: Annotated[int, Body(embed=True)], response: Response, db: Session = Depends(get_db)):
+    try:
+        r = gen_descr(id,db)
+        db.commit()
+        return r
+    except ValueError as ve:
+        logger.error(f"ValueError: {ve}")
+        response.status_code = status.HTTP_400_BAD_REQUEST
+        return {"error": str(ve)}
+    except Exception as e:
+        logger.error(f"Unexpected error: {e}")
+        response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        return {"error": "An unexpected error occurred."}

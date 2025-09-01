@@ -2,7 +2,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from db_engine import engine  # Import the engine for lifecycle management
 from api.router import router # Import the main API router
+import logging
 
+#set log config for all loggers
+logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
