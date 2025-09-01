@@ -143,7 +143,7 @@ async def check_for_descr_run(id: int):
 
 async def generate_descriptions(config_id: int) -> dict:
     logger.info(f"Generating descriptions for conifg id {id}")
-    url = f"http://back-end:8000/api/generate_descriptions"
+    url = f"http://back-end:8000/api/generate-descriptions"
     try:
         async with httpx.AsyncClient(timeout=None) as client: # Timeout=None for long downloads
             payload = {"id": config_id}

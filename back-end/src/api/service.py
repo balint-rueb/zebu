@@ -209,7 +209,6 @@ def check_runs(id: int,db: Session) -> dict:
         else:
             logger.debug(f"File not found on disk for run {run_id}: {expected_filename}")
 
-    logger.info(f"Final combined result: {result}")
     return result
 
 def generate_descriptions(id: int, db: Session):
