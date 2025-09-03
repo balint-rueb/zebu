@@ -14,9 +14,15 @@ from string import Template
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from api.pydantic_models import DescriptionGenConfig
+from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig
+
+from chromadb.utils import embedding_functions
+
+from repositories import chroma_client
 
 import os
+
+from utils.configs import chroma_db_config
 
 logger = logging.getLogger(__name__)
 
@@ -336,3 +342,82 @@ def generate_descriptions(id: int, db: Session):
     r = {run_num: json_schema}
     return r
 
+
+def generate_embeddings(embedding_config: EmbeddingConfig) -> dict:
+    # 1. Define the embedding function
+    # This will download and use the 'all-MiniLM-L6-v2' model
+    model_name = embedding_config.model_name
+    config_id = embedding_config.config_id
+    run = embedding_config.run
+    json_schema_name = f"descr_config_id_{config_id}_run_{run}.json"
+    sentence_transformer_ef = embedding_functions.SentenceTransformerEmbeddingFunction(
+        model_name=model_name,
+        normalize_embeddings=True
+    )
+
+    collection_name = "description_emebddings"
+    logger.info(f"Recreating ChromaDB collection: '{collection_name}'...")
+
+    try:
+        # First, try to delete the collection if it already exists.
+        chroma_client.delete_collection(name=collection_name)
+        logger.info(f"Successfully deleted existing collection: '{collection_name}'.")
+    except Exception:
+        # This is expected if the collection doesn't exist on the first run.
+        # We can safely ignore this error.
+        logger.info(f"Collection '{collection_name}' did not exist, so no deletion was needed.")
+
+    # Now, create a new, empty collection with the same name.
+    collection = chroma_client.create_collection(
+         embedding_function=sentence_transformer_ef,
+         name=collection_name,
+         configuration=chroma_db_config)
+    #currently use default embedding function
+    documents, metadatas, ids = process_json_schema(json_schema_name)
+    # not specifying embedding function means default embedding function is used
+    collection.add(
+        documents=documents,
+        metadatas=metadatas,
+        ids=ids
+    )
+    return {"message": "success"}
+
+
+
+#----------------------------------Helpers-----------------------------------------------------------------
+#These are helper functions that are not directly called by the API endpoints but are used by the main functions above.
+def process_json_schema(json_schema_name: str):
+    """Processes the JSON schema to extract documents, metadatas, and ids for embedding."""
+    path_to_json_schema = f"./src/generated_descriptions/{json_schema_name}"
+    logger.info(f"Processing JSON schema from: {path_to_json_schema}")
+    with open(path_to_json_schema) as f:
+        schema = json.load(f)
+
+    documents = []
+    metadatas = []
+    ids = []
+    for table_name, table_data in schema.items():
+        doc = f"table:{table_name};description:{table_data.get('description', '')}"
+        documents.append(doc)
+        ids.append(f"{table_name}")
+        metadatas.append({
+             "type": "table",
+             "table_name": table_name
+        })
+        for col_name, col_data in table_data["columns"].items():
+            doc = f"column:{col_name};description:{col_data.get('description', '')};foreign_key_info: {col_data.get('foreign_key_info', '') or ''}"
+            documents.append(doc)
+            ids.append(f"{table_name}_{col_name}")
+            metadatas.append({
+                 "type": "column",
+                 "table_name": table_name,
+                 "column_name": col_name
+            })
+    # Save to file for inspection
+    logger.info("Storing processed json schema...")
+    output_data = {"documents": documents, "metadatas": metadatas, "ids": ids}
+    with open("./src/generated_descriptions/processed_json_schema.json", "w") as f:
+        json.dump(output_data, f, indent=2)
+    logger.info("Processed JSON schema stored successfully.")
+    
+    return documents, metadatas, ids

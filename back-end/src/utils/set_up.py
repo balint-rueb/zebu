@@ -149,16 +149,4 @@ def get_json_schema():
     #3. format schema to JSON
     return format_schema_to_json(schema) 
 
-def get_chroma_client(vector_db=VECTOR_DB):
-    try:
-        logger.info("Connecting to ChromaDB...")
-        return chromadb.PersistentClient(path=vector_db)
-    except Exception as e:
-        logger.error(f"ChromaDB connection failed: {e}")
-        raise
-
-
-def get_metrics_collector():
-    db_engine = get_metrics_db_enigne()
-    return MetricsCollector(db_engine)
         

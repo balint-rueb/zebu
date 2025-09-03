@@ -123,7 +123,8 @@ class StageTwo:
         }
         
         # Store the final choice in client storage for the next stage
-        app.storage.client['final_description_run'] = final_run_data
+        app.storage.client['description'] = final_run_data['description']
+        app.storage.client['run_id'] = final_run_data['run_id']
         ui.notify(f'Run {self.selected_run_id} confirmed.', color='positive')
         self.on_complete()
 

@@ -8,8 +8,9 @@ from api.service import get_descr_gen_prompts as gdgp
 
 from api.service import process_description_gen_config,check_runs
 from api.service import generate_descriptions as gen_descr
+from api.service import generate_embeddings as gen_embeddings
 
-from api.pydantic_models import DescriptionGenConfig
+from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig
 
 from typing import Annotated
 
@@ -71,6 +72,21 @@ def generate_descriptions(id: Annotated[int, Body(embed=True)], response: Respon
     try:
         r = gen_descr(id,db)
         db.commit()
+        return r
+    except ValueError as ve:
+        logger.error(f"ValueError: {ve}")
+        response.status_code = status.HTTP_400_BAD_REQUEST
+        return {"error": str(ve)}
+    except Exception as e:
+        logger.error(f"Unexpected error: {e}")
+        response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        return {"error": "An unexpected error occurred."}
+    
+
+@router.post("/generate-embeddings")
+def generate_embeddings(embedding_config: EmbeddingConfig, response: Response):
+    try:
+        r = gen_embeddings(embedding_config)
         return r
     except ValueError as ve:
         logger.error(f"ValueError: {ve}")

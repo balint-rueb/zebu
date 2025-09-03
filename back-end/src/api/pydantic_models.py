@@ -28,4 +28,9 @@ class DescriptionGenConfig(BaseModel):
     hardware_info: HardwareInfo
     model_params: ModelParameters
 
+class EmbeddingConfig(BaseModel):
+    model_name: str
+    config_id: int
+    run: int
+
 

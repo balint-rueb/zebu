@@ -158,3 +158,46 @@ async def generate_descriptions(config_id: int) -> dict:
     except Exception as e:
         logger.info(e)
         return {"error": f"An unexpected error occurred: {e}"}
+    
+async def generate_embeddings(model_name: str, config_id: int, run: int) -> dict:
+    print("trigger reload")
+    """
+    Generates embeddings by calling the backend.
+    
+    Returns:
+        A dictionary with the result on success.
+        
+    Raises:
+        Exception: If the API call fails due to connection issues,
+                   a server-side error (like 404 or 500), or other problems.
+    """
+    logger.info(f"Generating embeddings using model {model_name}")
+    url = "http://back-end:8000/api/generate-embeddings"
+    payload = {"model_name": model_name,"config_id": config_id,"run": run}
+
+    try:
+        # Use a longer timeout for potentially slow model loading on the backend
+        async with httpx.AsyncClient(timeout=300.0) as client:
+            response = await client.post(url, json=payload)
+            
+            # This is the key change: It will automatically raise an HTTPStatusError
+            # for 4xx (e.g., 404 model not found) and 5xx (server error) responses.
+            response.raise_for_status() 
+            
+            r = response.json()
+            logger.info(f"Successfully generated embeddings.")
+            return r
+            
+    # Catch specific network/connection errors
+    except httpx.RequestError as e:
+        error_message = f"API connection failed: {e}"
+        logger.error(error_message)
+        raise Exception(error_message) from e
+        
+    # Catch errors from raise_for_status() (e.g., 404, 500)
+    except httpx.HTTPStatusError as e:
+        # Try to get a more specific error from the backend response
+        server_error = e.response.json().get('detail', e.response.text)
+        error_message = f"Backend error: {server_error}"
+        logger.error(error_message)
+        raise Exception(error_message) from e
