@@ -1,0 +1,98 @@
+
+from fastapi import APIRouter, Depends, Body, Response, status
+from sqlalchemy.orm import Session
+from db_engine import get_db
+from repositories import metrics_collector
+from chroma_db_client import chroma_client
+from api.service import get_descr_gen_prompts as gdgp
+
+from api.service import process_description_gen_config,check_runs
+from api.service import generate_descriptions as gen_descr
+from api.service import generate_embeddings as gen_embeddings
+
+from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig
+
+from typing import Annotated
+
+import logging
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+
+@router.post("/llms/{model_name}")
+def create_llm_endpoint(model_name: str, db: Session = Depends(get_db)):
+    """
+    Endpoint to create or get an LLM.
+    FastAPI provides the 'db' session automatically.
+    """
+    # Use the shared metrics_collector instance, passing in the session
+    llm_id = metrics_collector.get_or_create_llm(db=db, model_name=model_name)
+    return {"message": "LLM created or found", "llm_id": llm_id}
+
+@router.get("/search")
+def search_chroma(query: str):
+    """
+    Endpoint to perform a search with the shared ChromaDB client.
+    """
+    # The chroma_client is directly available and ready to use
+    collection = chroma_client.get_or_create_collection("my_collection")
+    results = collection.query(query_texts=[query], n_results=5)
+    return results
+
+@router.get("/available-models",tags=["test"])
+def get_available_models():
+    return [{"test":"test"}]
+
+
+@router.get("/test",tags=["test"])
+def test_api():
+    return "API is alive"
+
+@router.get("/descr-gen-prompts")
+def get_descr_gen_prompts(db: Session = Depends(get_db)):
+    return gdgp(db) 
+
+@router.post("/submit-description-gen-config")
+def submit_description_gen_config(config: DescriptionGenConfig, db: Session = Depends(get_db)):
+    logger.info(f"Received description generation config: {config}")
+    id = process_description_gen_config(config, db)
+
+    db.commit()  # Commit the transaction to save changes
+    return {"descr_gen_config_id": id}  
+
+#FastAPI uses type hints to convert string URL variables to what you type hint, pretty neat
+@router.get("/check-descr-run/{id}")
+def check_descr_run(id: int, db: Session = Depends(get_db))-> dict:
+    logger.info("Checking for existing description generation runs...")
+    return check_runs(id,db)
+
+
+@router.post("/generate-descriptions")
+def generate_descriptions(id: Annotated[int, Body(embed=True)], response: Response, db: Session = Depends(get_db)):
+    try:
+        r = gen_descr(id,db)
+        db.commit()
+        return r
+    except ValueError as ve:
+        logger.error(f"ValueError: {ve}")
+        response.status_code = status.HTTP_400_BAD_REQUEST
+        return {"error": str(ve)}
+    except Exception as e:
+        logger.error(f"Unexpected error: {e}")
+        response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        return {"error": "An unexpected error occurred."}
+    
+
+@router.post("/generate-embeddings")
+def generate_embeddings(embedding_config: EmbeddingConfig, response: Response):
+    try:
+        r = gen_embeddings(embedding_config)
+        return r
+    except ValueError as ve:
+        logger.error(f"ValueError: {ve}")
+        response.status_code = status.HTTP_400_BAD_REQUEST
+        return {"error": str(ve)}
+    except Exception as e:
+        logger.error(f"Unexpected error: {e}")
+        response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        return {"error": "An unexpected error occurred."}

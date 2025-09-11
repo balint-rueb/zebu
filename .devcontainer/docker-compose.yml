@@ -1,8 +1,27 @@
 
 services:
-  app:
+  devcontainer:
     build:
       context: ..
+      dockerfile: Dockerfile
+    volumes:
+      - ..:/app #mounts project root dir to /app directory inside devcontainer
+    env_file:
+      - ../env/back-end.env
+      - ../env/ollama.env
+      - ../env/postgres.env
+      - ../env/pgadmin.env
+  front-end:
+    build:
+      context: ../front-end
+      dockerfile: Dockerfile
+    volumes:
+      - ../front-end:/app #mounts front-end folder into /app of container
+    ports:
+      - 8080:8080 # Matches your frontend port
+  back-end:
+    build:
+      context: ../back-end
       dockerfile: Dockerfile
     depends_on:
       db:
@@ -10,13 +29,12 @@ services:
       ollama:
         condition: service_started
     env_file: 
-      - ../env/app.env
+      - ../env/back-end.env
       - ../env/postgres.env
     volumes:
-      - ..:/app #mounts project root dir to /app directory inside app container
+      - ../back-end:/app #mounts project root dir to /app directory inside app container
     ports:
-      - "8080:8080" # Matches your Streamlit port
-
+      - 8000:8000 # expose back-end on localhost for testing
   db:
     image: postgres:latest
     env_file:
@@ -32,15 +50,16 @@ services:
       - "5432:5432" # Optional, remove if not needed on localhost
 
   ollama:
-    image: ollama/ollama:latest
+    build:
+      context: ../ollama
+      dockerfile: Dockerfile
     ports:
-      - "11434:11434" # Matches your Ollama port
+      - 9090:9090 # Matches fast API port
+      - 11434:11434 # Matches your Ollama API port
     volumes:
       - ollama-cache:/root/.ollama # Matches your devcontainer.json mount
-      - ./entrypoint.sh:/entrypoint.sh #binds the entrypoint.sh script into the container so that it can be run later
     env_file:
       - ../env/ollama.env
-    entrypoint: ["/bin/sh", "/entrypoint.sh"]
     restart: unless-stopped
 
   pgadmin:

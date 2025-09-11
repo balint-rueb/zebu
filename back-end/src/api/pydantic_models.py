@@ -1,0 +1,36 @@
+from pydantic import BaseModel
+
+class HardwareInfo(BaseModel):
+    cpu_type: str
+    cpu_architecture: str
+    cpu_cores: int
+    physical_ram_mb: int
+
+class ModelParameters(BaseModel):
+    temperature: float
+    top_p: float
+    top_k: int
+    min_p: float
+    tfs_z: float
+    mirostat: int
+    mirostat_tau: float
+    mirostat_eta: float
+    repeat_penalty: float
+    repeat_last_n: int
+    num_predict: int
+    num_ctx: int
+    seed: int
+    stop: list[str] | None = None
+
+class DescriptionGenConfig(BaseModel):
+    model_name: str
+    prompt_id: int
+    hardware_info: HardwareInfo
+    model_params: ModelParameters
+
+class EmbeddingConfig(BaseModel):
+    model_name: str
+    config_id: int
+    run: int
+
+

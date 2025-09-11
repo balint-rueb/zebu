@@ -3,7 +3,7 @@
 {
 	"name": "Text-to-SQL with Postgres DB",
 	"dockerComposeFile" : "docker-compose.yml",
-	"service" : "app", // Name of the service in docker-compose.yml to use as the dev container
+	"service" : "devcontainer", // Name of the service in docker-compose.yml to use as the dev container
 	"workspaceFolder": "/app", //synced with WORKDIR of Dockerfile
 	"shutdownAction": "stopCompose", // Stop the docker-compose service when the dev container is closed
 

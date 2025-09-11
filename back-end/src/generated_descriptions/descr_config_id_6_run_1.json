@@ -1,0 +1,1491 @@
+{
+  "aggregated_data_villages": {
+    "columns": {
+      "area_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "areas",
+          "column": "id"
+        }
+      },
+      "b_age_group_0_5": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_13_19": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_20_29": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_30_49": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_50_59": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_60_on": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_6_12": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_female": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_male": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_treated": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "beneficiaries": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "claims_settled": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "demanded_amount_settled": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the amount requested by households for which a claim was made but not settled.",
+        "foreign_key_info": ""
+      },
+      "entry_date": {
+        "type": "date",
+        "nullable": true,
+        "constraints": []
+      },
+      "households": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the number of households in each village",
+        "foreign_key_info": "References the 'households' column in the `areas` table"
+      },
+      "payer_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "health_care_providers_payers",
+          "column": "id"
+        },
+        "description": "Stores the unique ID of the payer (e.g., health care provider) who issued the claim.",
+        "foreign_key_info": "References the 'id' column in the `health_care_providers_payers` table"
+      },
+      "payer_name": {
+        "type": "text",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the name of the person who received the claim or service.",
+        "foreign_key_info": ""
+      },
+      "total_claims": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the total number of claims settled for each village.",
+        "foreign_key_info": ""
+      },
+      "village": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the unique identifier for each village",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "aggregated_data_villages",
+    "description": "The `aggregated_data_villages` table stores aggregated data for villages, including demographic information, household records, and vendor details."
+  },
+  "applied_treatments": {
+    "columns": {
+      "accepted_amount_cents": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "accepted_amount_currency": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "authorization_state": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "claim_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "claims",
+          "column": "id"
+        }
+      },
+      "coverage_scheme_config_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores configuration information related to a specific coverage scheme, such as premium tiers or deductible levels.",
+        "foreign_key_info": ""
+      },
+      "coverage_scheme_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "coverage_schemes",
+          "column": "id"
+        },
+        "description": "Identifies the underlying coverage scheme that governs this applied treatment instance.",
+        "foreign_key_info": ""
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "health_care_provider_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "health_care_providers",
+          "column": "id"
+        },
+        "description": "Records information about the healthcare provider who performed or authorized this applied treatment instance.",
+        "foreign_key_info": "References the 'id' column in the 'health_care_providers' table."
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "paid": {
+        "type": "boolean",
+        "nullable": true,
+        "constraints": []
+      },
+      "payer_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "health_care_providers_payers",
+          "column": "id"
+        }
+      },
+      "quantity": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Indicates the number of items treated or provided in this applied treatment instance.",
+        "foreign_key_info": ""
+      },
+      "total_amount_cents": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the total cost for all applicable treatments in cents.",
+        "foreign_key_info": ""
+      },
+      "total_amount_currency": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the currency code associated with this applied treatment instance.",
+        "foreign_key_info": ""
+      },
+      "treatment_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "applied_treatments",
+          "column": "id"
+        },
+        "description": "Identifies a specific applied treatment record, such as an intervention or procedure.",
+        "foreign_key_info": "References the 'id' column in the 'applied_treatments' table."
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the timestamp of when this applied treatment instance was last updated.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "applied_treatments",
+    "description": "The `applied_treatments` table stores information about applied treatments for patients."
+  },
+  "ar_internal_metadata": {
+    "columns": {
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores timestamps for created dates in UTC time zone.",
+        "foreign_key_info": ""
+      },
+      "key": {
+        "type": "character varying",
+        "nullable": false,
+        "constraints": [],
+        "description": "Specifies a unique identifier for records, which is not explicitly stored but can be used to identify data points in the table.",
+        "foreign_key_info": ""
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores timestamps for updated dates in UTC time zone.",
+        "foreign_key_info": ""
+      },
+      "value": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the actual content of records, which is not explicitly stored but can be used to identify specific data points in the table.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "ar_internal_metadata",
+    "description": "The ar_internal_metadata table stores metadata about internal data structures."
+  },
+  "areas": {
+    "columns": {
+      "country_code": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores a unique country code for each area.",
+        "foreign_key_info": "References the 'country_code' column in the 'countries' table."
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the timestamp of when the area was created.",
+        "foreign_key_info": ""
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores a unique identifier for each area.",
+        "foreign_key_info": ""
+      },
+      "latitude": {
+        "type": "numeric",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the latitude of an area in decimal degrees.",
+        "foreign_key_info": ""
+      },
+      "level1": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores a character varying string describing the area's level.",
+        "foreign_key_info": ""
+      },
+      "level2": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores a character varying string describing the area's sub-level.",
+        "foreign_key_info": ""
+      },
+      "level3": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores a character varying string describing the area's lower-level details.",
+        "foreign_key_info": ""
+      },
+      "level4": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores a character varying string describing the area's top-level name.",
+        "foreign_key_info": ""
+      },
+      "level5": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores a character varying string describing the area's administrative division.",
+        "foreign_key_info": ""
+      },
+      "longitude": {
+        "type": "numeric",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the longitude of an area in decimal degrees.",
+        "foreign_key_info": ""
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the timestamp of when the area was last updated.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "areas",
+    "description": "The areas table stores geographical information about regions."
+  },
+  "beneficiaries": {
+    "columns": {
+      "age_group": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the age group of each beneficiary (e.g., young adults, seniors).",
+        "foreign_key_info": null
+      },
+      "area_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "areas",
+          "column": "id"
+        },
+        "description": "References the 'id' column in the 'areas' table and stores information about the geographic area where beneficiaries live.",
+        "foreign_key_info": "References the 'id' column in the 'users' table."
+      },
+      "coverage_scheme_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "coverage_schemes",
+          "column": "id"
+        },
+        "description": "Stores the unique identifier for each coverage scheme that a beneficiary is subscribed to.",
+        "foreign_key_info": null
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "has_received_treatment": {
+        "type": "boolean",
+        "nullable": true,
+        "constraints": [],
+        "description": "Indicates whether a beneficiary has received treatment or insurance benefits within a given period.",
+        "foreign_key_info": ""
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the unique identifier for each beneficiary.",
+        "foreign_key_info": null
+      },
+      "is_active": {
+        "type": "boolean",
+        "nullable": true,
+        "constraints": [],
+        "description": "Indicates whether a beneficiary is currently active or inactive.",
+        "foreign_key_info": ""
+      },
+      "policy_role": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the role or designation held by each beneficiary (e.g., policyholder, subscriber).",
+        "foreign_key_info": null
+      },
+      "policy_status": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the current status of a beneficiary's insurance coverage (e.g., active, inactive).",
+        "foreign_key_info": ""
+      },
+      "sex": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the sex or gender designation for each beneficiary.",
+        "foreign_key_info": null
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the timestamp of when a beneficiary's information was last updated.",
+        "foreign_key_info": null
+      },
+      "verified_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the timestamp of when a beneficiary's insurance coverage was verified or approved.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "beneficiaries",
+    "description": "The 'beneficiaries' table stores information about individuals who have received treatment or insurance benefits."
+  },
+  "beneficiaries_amounts_per_years": {
+    "columns": {
+      "accepted_amount_cents": {
+        "type": "integer",
+        "nullable": false,
+        "constraints": []
+      },
+      "accepted_amount_cents_eur": {
+        "type": "integer",
+        "nullable": false,
+        "constraints": []
+      },
+      "accepted_amount_currency": {
+        "type": "character varying",
+        "nullable": false,
+        "constraints": []
+      },
+      "beneficiary_area_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "beneficiary_hashed_id": {
+        "type": "character varying",
+        "nullable": false,
+        "constraints": [],
+        "description": "Records a hashed version of the beneficiary's identity information.",
+        "foreign_key_info": ""
+      },
+      "coverage_scheme_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "foreign_key": {
+          "table": "coverage_schemes",
+          "column": "id"
+        },
+        "description": "Stores the ID of the coverage scheme used by the beneficiaries.",
+        "foreign_key_info": "References the 'id' column in the 'coverage_schemes' table."
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the unique identifier for each entry in the table.",
+        "foreign_key_info": "References the 'id' column in the 'health_care_providers_payers' table."
+      },
+      "payer_contribution_cents": {
+        "type": "integer",
+        "nullable": false,
+        "constraints": []
+      },
+      "payer_contribution_cents_eur": {
+        "type": "integer",
+        "nullable": false,
+        "constraints": [],
+        "description": "Records the European Union equivalent of the amount contributed by the payer.",
+        "foreign_key_info": ""
+      },
+      "payer_contribution_currency": {
+        "type": "character varying",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the currency used to pay contributions (either 'EUR' or 'Cents').",
+        "foreign_key_info": ""
+      },
+      "payer_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "foreign_key": {
+          "table": "health_care_providers_payers",
+          "column": "id"
+        },
+        "description": "Represents the unique identifier for the payer.",
+        "foreign_key_info": "References the 'id' column in the 'health_care_providers_payers' table."
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "year": {
+        "type": "character varying",
+        "nullable": false,
+        "constraints": [],
+        "description": "Records the year for which the data is being tracked.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "beneficiaries_amounts_per_years",
+    "description": "The 'beneficiaries_amounts_per_years' table stores data related to beneficiary amounts for each year, helping track how much is paid out or received by those in need."
+  },
+  "claims": {
+    "columns": {
+      "accepted_amount_cents": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "accepted_amount_cents_eur": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "accepted_amount_currency": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "authorization_state": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "beneficiary_age_group": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "beneficiary_area_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "beneficiary_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "beneficiary_sex": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "care_type": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "coverage_scheme_config_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "coverage_scheme_config_name": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "coverage_scheme_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "coverage_schemes",
+          "column": "id"
+        },
+        "description": "Identifies a coverage scheme associated with a claim, linking it to relevant insurance plans.",
+        "foreign_key_info": "References the 'id' column in the 'coverage_schemes' table."
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "currencies_exchange_rate_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "currencies_exchange_rates",
+          "column": "id"
+        }
+      },
+      "health_care_provider_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "health_care_providers",
+          "column": "id"
+        }
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "A unique identifier for each row in the table.",
+        "foreign_key_info": "References the 'id' column in the 'users' table."
+      },
+      "paid": {
+        "type": "boolean",
+        "nullable": true,
+        "constraints": []
+      },
+      "paid_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "payer_contribution_cents": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the amount contributed by a payer towards a healthcare provider's claim, stored as cents.",
+        "foreign_key_info": ""
+      },
+      "payer_contribution_cents_eur": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "payer_contribution_currency": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "payer_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "health_care_providers_payers",
+          "column": "id"
+        }
+      },
+      "payer_name": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "policy_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "settled_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "submitted_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "transcribed_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      }
+    },
+    "table_name": "claims",
+    "description": "The claims table stores information about user accounts, orders, and inventory, as well as tracks contributions to healthcare providers."
+  },
+  "claims_medical_conditions": {
+    "columns": {
+      "claim_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "claims",
+          "column": "id"
+        },
+        "description": "Unique identifier for each claim, referencing the 'id' column in the Claims table.",
+        "foreign_key_info": "References the 'id' column in the 'Claims' table."
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Timestamp of when the information was created.",
+        "foreign_key_info": ""
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "Unique identifier for each medical condition, referencing the 'id' column in the Claims table.",
+        "foreign_key_info": ""
+      },
+      "medical_condition_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "claims_medical_conditions",
+          "column": "id"
+        },
+        "description": "Unique identifier for each medical condition, referencing the 'id' column in the Claims_Medical_Conditions table.",
+        "foreign_key_info": "References the 'id' column in the Claims_Medical_Conditions table."
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Timestamp of when the information was last updated.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "claims_medical_conditions",
+    "description": "The Claims_Medical_Conditions table stores information about medical conditions associated with a patient."
+  },
+  "coverage_schemes": {
+    "columns": {
+      "country_code": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "A unique two-letter code representing a country where the coverage scheme is effective.",
+        "foreign_key_info": "References the 'country_code' column in the 'countries' table"
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": [],
+        "description": "A timestamp representing when the record was created in UTC time zone.",
+        "foreign_key_info": ""
+      },
+      "external_payer_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "description": "A unique identifier for an external payer, used to identify a specific payer.",
+        "foreign_key_info": "References the 'id' column in the 'health_care_providers_payers' table"
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "A universally unique identifier for each record, representing a single entity in the table.",
+        "foreign_key_info": ""
+      },
+      "name": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "The name of the coverage scheme.",
+        "foreign_key_info": ""
+      },
+      "payer_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "health_care_providers_payers",
+          "column": "id"
+        },
+        "description": "A unique identifier for a payer, used to identify a specific payer.",
+        "foreign_key_info": "References the 'id' column in the 'health_care_providers_payers' table"
+      },
+      "short_code": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "A shortened version of the country code, often used for text representation.",
+        "foreign_key_info": ""
+      },
+      "short_id": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "An integer representing a unique identifier for each record.",
+        "foreign_key_info": ""
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": [],
+        "description": "A timestamp representing when the record was last updated in UTC time zone.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "coverage_schemes",
+    "description": "The 'coverage_schemes' table stores information about coverage schemes for health care providers."
+  },
+  "currencies_exchange_rates": {
+    "columns": {
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the timestamp of when an entry was added to the table.",
+        "foreign_key_info": ""
+      },
+      "date": {
+        "type": "date",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the date of when an entry was added to the table.",
+        "foreign_key_info": ""
+      },
+      "destination_currency": {
+        "type": "character varying",
+        "nullable": false,
+        "constraints": [],
+        "description": "Identifies the currency to which the exchange rate is for.",
+        "foreign_key_info": ""
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores a unique identifier for each entry in the table.",
+        "foreign_key_info": ""
+      },
+      "rate": {
+        "type": "numeric",
+        "nullable": false,
+        "constraints": [],
+        "description": "Records the exchange rate between two currencies.",
+        "foreign_key_info": ""
+      },
+      "source_currency": {
+        "type": "character varying",
+        "nullable": false,
+        "constraints": [],
+        "description": "Identifies the currency from which the exchange rate is derived.",
+        "foreign_key_info": ""
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the timestamp of when an entry was last updated in the table.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "currencies_exchange_rates",
+    "description": "The `currencies_exchange_rates` table stores information about currency exchange rates."
+  },
+  "data_collection_form_answers": {
+    "columns": {
+      "answer": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the unique identifier for each answer (question) in the form.",
+        "foreign_key_info": null
+      },
+      "answer_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "foreign_key": {
+          "table": "data_collection_form_answers",
+          "column": "id"
+        },
+        "description": "Stores the unique ID of each user's answer within the form.",
+        "foreign_key_info": "References the 'id' column in the users table."
+      },
+      "beneficiary_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "description": "",
+        "foreign_key_info": null
+      },
+      "coverage_scheme_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "coverage_schemes",
+          "column": "id"
+        },
+        "description": "Stores the unique ID of each coverage scheme used by the form.",
+        "foreign_key_info": "References the 'id' column in the coverage_schemes table."
+      },
+      "data_collection_form_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "data_collection_form_answers",
+          "column": "id"
+        },
+        "description": "",
+        "foreign_key_info": "References the 'id' column in the data_collection_form_answers table."
+      },
+      "human_readable_identifier": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores a human-readable identifier for the answer (question) within the form.",
+        "foreign_key_info": null
+      },
+      "question": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Contains the text of each question in the form.",
+        "foreign_key_info": null
+      },
+      "type": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the type of answer (e.g., yes/no, checkbox, radio) within the form.",
+        "foreign_key_info": null
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the timestamp when each user's answer was last updated in the form.",
+        "foreign_key_info": null
+      }
+    },
+    "table_name": "data_collection_form_answers",
+    "description": "The data_collection_form_answers table stores user account information related to a specific form."
+  },
+  "data_sources_data_points": {
+    "columns": {
+      "chart_type": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "A character varying column that stores the type of chart (e.g., line, bar, area).",
+        "foreign_key_info": ""
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "A timestamp without time zone representing the creation date of each data point.",
+        "foreign_key_info": ""
+      },
+      "data_source_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "foreign_key": {
+          "table": "data_sources_data_points",
+          "column": "id"
+        },
+        "description": "A unique identifier for each 'data_sources_data_points' record, referencing the 'id' column in the 'users' table.",
+        "foreign_key_info": "References the 'id' column in the 'users' table."
+      },
+      "document": {
+        "type": "jsonb",
+        "nullable": true,
+        "constraints": [],
+        "description": "A JSONB column storing additional data related to each data point (e.g., document content, metadata).",
+        "foreign_key_info": ""
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "indicator_identifier": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "A character varying column containing an identifier for specific indicators or metrics.",
+        "foreign_key_info": ""
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "A timestamp without time zone representing the last update date of each data point.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "data_sources_data_points",
+    "description": "The 'data_sources_data_points' table stores data related to user accounts, tracking orders, managing inventory."
+  },
+  "health_care_providers": {
+    "columns": {
+      "category": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "deleted_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the unique identifier for each healthcare provider.",
+        "foreign_key_info": "References the 'id' column in the 'healthcare_providers' table, establishing a one-to-one relationship."
+      },
+      "latitude": {
+        "type": "numeric",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the geographic coordinates of a healthcare provider's location.",
+        "foreign_key_info": null
+      },
+      "longitude": {
+        "type": "numeric",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the geographic coordinates of a healthcare provider's location.",
+        "foreign_key_info": null
+      },
+      "name": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the unique identifier for each healthcare provider.",
+        "foreign_key_info": null
+      },
+      "reference_hospital_id": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "References the 'id' column in the 'healthcare_hospitals' table, representing the hospital where each healthcare provider works.",
+        "foreign_key_info": null
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      }
+    },
+    "table_name": "health_care_providers",
+    "description": "The health_care_providers table stores information about healthcare providers, including their names, hospital references, and dates of operation."
+  },
+  "health_care_providers_payers": {
+    "columns": {
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Timestamps of when the data was created.",
+        "foreign_key_info": null
+      },
+      "health_care_provider_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "foreign_key": {
+          "table": "health_care_providers",
+          "column": "id"
+        },
+        "description": "Unique identifier for each health care provider.",
+        "foreign_key_info": {
+          "table": "health_care_providers",
+          "column": "id"
+        }
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "payer_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "foreign_key": {
+          "table": "health_care_providers_payers",
+          "column": "id"
+        },
+        "description": "Unique identifier for each payer (e.g., insurance company).",
+        "foreign_key_info": null
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Timestamps of when the data was last updated.",
+        "foreign_key_info": null
+      }
+    },
+    "table_name": "health_care_providers_payers",
+    "description": "The `health_care_providers_payers` table stores information about health care providers who have paid for medical services."
+  },
+  "medical_conditions": {
+    "columns": {
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "icd_code": {
+        "type": "text",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the International Classification of Diseases code for a medical condition.",
+        "foreign_key_info": ""
+      },
+      "icd_id": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores an arbitrary identifier for a medical condition (currently not used in the table)",
+        "foreign_key_info": ""
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the unique identifier for each record in the table.",
+        "foreign_key_info": ""
+      },
+      "is_deprecated_by_icd": {
+        "type": "boolean",
+        "nullable": true,
+        "constraints": [],
+        "description": "Indicates whether a condition is deprecated by the ICD (International Classification of Diseases) system.",
+        "foreign_key_info": ""
+      },
+      "name_en": {
+        "type": "text",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the name of a medical condition in English.",
+        "foreign_key_info": ""
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the timestamp when the record was last updated.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "medical_conditions",
+    "description": "The medical_conditions table stores information about various conditions and their characteristics."
+  },
+  "payers": {
+    "columns": {
+      "country": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "name": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      }
+    },
+    "table_name": "payers"
+  },
+  "personal_data_beneficiaries": {
+    "columns": {
+      "beneficiary_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "A unique identifier for each individual in the database.",
+        "foreign_key_info": "References the 'id' column in the 'users' table."
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "The timestamp when an entry was added to the table.",
+        "foreign_key_info": ""
+      },
+      "date_of_birth": {
+        "type": "date",
+        "nullable": true,
+        "constraints": [],
+        "description": "The date on which an individual's birth is recorded.",
+        "foreign_key_info": ""
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "A unique identifier for each individual in the database.",
+        "foreign_key_info": ""
+      },
+      "membership_number": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "A unique number assigned to an individual's membership status.",
+        "foreign_key_info": ""
+      },
+      "policy_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "description": "The identifier for the policy associated with an individual.",
+        "foreign_key_info": ""
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "The timestamp when an entry was last updated in the table.",
+        "foreign_key_info": ""
+      },
+      "uploaded_by_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "description": "A unique identifier for the individual who uploaded information to the database.",
+        "foreign_key_info": ""
+      },
+      "uploaded_by_type": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "The type of user or organization that uploaded information.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "personal_data_beneficiaries",
+    "description": "The 'personal_data_beneficiaries' table stores information about individuals who have received benefits."
+  },
+  "schema_migrations": {
+    "columns": {
+      "version": {
+        "type": "character varying",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores a unique identifier for each record in the table, indicating its version number.",
+        "foreign_key_info": "References the 'id' column in the 'users' table, ensuring consistency between user accounts and orders."
+      }
+    },
+    "table_name": "schema_migrations",
+    "description": "The `schema_migrations` table stores version information for database schema updates."
+  },
+  "snomed_terms": {
+    "columns": {
+      "concept_id": {
+        "type": "bigint",
+        "nullable": true,
+        "constraints": [],
+        "description": "A unique identifier for each concept in the table.",
+        "foreign_key_info": null
+      },
+      "concept_name": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "The name of a medical concept.",
+        "foreign_key_info": null
+      },
+      "id": {
+        "type": "bigint",
+        "nullable": false,
+        "constraints": [],
+        "description": "A unique identifier for each entry in the table.",
+        "foreign_key_info": null
+      },
+      "sub_id_1": {
+        "type": "bigint",
+        "nullable": true,
+        "constraints": [],
+        "description": "A unique identifier for a related concept.",
+        "foreign_key_info": null
+      },
+      "sub_id_2": {
+        "type": "bigint",
+        "nullable": true,
+        "constraints": [],
+        "description": "A unique identifier for another related concept.",
+        "foreign_key_info": null
+      },
+      "sub_id_3": {
+        "type": "bigint",
+        "nullable": true,
+        "constraints": [],
+        "description": "A unique identifier for yet another related concept.",
+        "foreign_key_info": null
+      },
+      "sub_id_4": {
+        "type": "bigint",
+        "nullable": true,
+        "constraints": [],
+        "description": "A unique identifier for the last related concept.",
+        "foreign_key_info": null
+      }
+    },
+    "table_name": "snomed_terms",
+    "description": "The Snomed Terms table stores information about medical concepts."
+  },
+  "treatment_categories": {
+    "columns": {
+      "snomed_id_1": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "treatment_category": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the selected treatment category for a given patient or treatment plan.",
+        "foreign_key_info": ""
+      },
+      "treatment_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "applied_treatments",
+          "column": "id"
+        },
+        "description": "Stores the ID of the specific treatment record in the `applied_treatments` table.",
+        "foreign_key_info": "References the 'id' column in the 'applied_treatments' table."
+      }
+    },
+    "table_name": "treatment_categories",
+    "description": "The `treatment_categories` table stores information about different treatment categories for a given user or patient. It provides a structured way to organize and query this data."
+  },
+  "treatment_definitions": {
+    "columns": {
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "dist_q_en": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores a unique identifier for each user or specific treatment definition, linked to its corresponding treatment definitions in the 'treatment_definitions' table.",
+        "foreign_key_info": ""
+      },
+      "dose_specific_info": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records detailed information about the specific dosage and administration instructions for this treatment definition.",
+        "foreign_key_info": ""
+      },
+      "form_en": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Represents the English name of the treatment being provided.",
+        "foreign_key_info": ""
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "description": "A unique identifier for each user or specific treatment definition.",
+        "foreign_key_info": "References the 'id' column in the 'users' table."
+      },
+      "name_en": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the English name of the condition being treated with this treatment definition.",
+        "foreign_key_info": ""
+      },
+      "sd_en": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "snomed_id_1": {
+        "type": "bigint",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores a unique identifier for the first SNOMED-CT category associated with this condition.",
+        "foreign_key_info": ""
+      },
+      "snomed_id_2": {
+        "type": "bigint",
+        "nullable": true,
+        "constraints": []
+      },
+      "snomed_id_3": {
+        "type": "bigint",
+        "nullable": true,
+        "constraints": []
+      },
+      "sub_type": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "type": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Indicates the type of treatment defined (e.g., medication, surgery, etc.).",
+        "foreign_key_info": ""
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": [],
+        "description": "Stores the timestamp of when the data was last updated.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "treatment_definitions",
+    "description": "The 'treatment_definitions' table stores information about treatment definitions for various conditions."
+  }
+}
