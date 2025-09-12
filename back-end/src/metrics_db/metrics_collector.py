@@ -225,13 +225,13 @@ class MetricsCollector:
             db.flush()
         return column_sim_score.id
 
-    def get_or_create_sql_gen_config(self, db: Session, prompt_id: int, llm_id: int, model_params: dict = llm_config) -> int:
+    def get_or_create_sql_gen_config(self, db: Session, prompt_id: int, llm_id: int, model_params_id: int) -> int:
         """Get or create an SQL generation configuration."""
         sql_gen_config = db.query(SQLGenConfig).filter_by(
-            prompt_id=prompt_id, llm_id=llm_id, model_params=model_params
+            prompt_id=prompt_id, llm_id=llm_id, model_params_id=model_params_id
         ).first()
         if not sql_gen_config:
-            sql_gen_config = SQLGenConfig(prompt_id=prompt_id, llm_id=llm_id, model_params=model_params)
+            sql_gen_config = SQLGenConfig(prompt_id=prompt_id, llm_id=llm_id, model_params_id=model_params_id)
             db.add(sql_gen_config)
             db.flush()
         return sql_gen_config.id

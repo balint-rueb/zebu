@@ -201,3 +201,53 @@ async def generate_embeddings(model_name: str, config_id: int, run: int) -> dict
         error_message = f"Backend error: {server_error}"
         logger.error(error_message)
         raise Exception(error_message) from e
+    
+
+async def submit_sql_gen_config():
+    """Handles the submission of the SQL generation configuration."""
+    url = "http://back-end:8000/api/submit-sql-gen-config"
+    
+    required_keys = [
+        'temperature', 'top_p', 'top_k', 'min_p', 'tfs_z', 'mirostat', 
+        'mirostat_tau', 'mirostat_eta', 'repeat_penalty', 'repeat_last_n', 
+        'num_predict', 'num_ctx', 'seed', 'stop', 'model_name', 'selected_sql_prompt_id' # IMPORTANT: new storage key
+    ]
+
+    for key in required_keys:
+        if app.storage.client.get(key) is None:
+            error_msg = f"Configuration is incomplete. Missing value for: '{key}'"
+            logger.error(error_msg)
+            ui.notify(error_msg, color='negative')
+            return -2 # Return -2 for missing values
+
+    model_params = {
+        "temperature": app.storage.client.get('temperature'),
+        "top_p": app.storage.client.get('top_p'),
+        "top_k": app.storage.client.get('top_k'),
+        "min_p": app.storage.client.get('min_p'),
+        "tfs_z": app.storage.client.get('tfs_z'),
+        "mirostat": app.storage.client.get('mirostat'),
+        "mirostat_tau": app.storage.client.get('mirostat_tau'),
+        "mirostat_eta": app.storage.client.get('mirostat_eta'), 
+        "repeat_penalty": app.storage.client.get('repeat_penalty'),
+        "repeat_last_n": app.storage.client.get('repeat_last_n'),
+        "num_predict": app.storage.client.get('num_predict'),
+        "num_ctx": app.storage.client.get('num_ctx'),
+        "seed": app.storage.client.get('seed'),
+        "stop" : app.storage.client.get('stop')
+    }
+    sql_gen_config = {
+        "model_name":  app.storage.client.get('model_name'),
+        "prompt_id": app.storage.client.get('selected_sql_prompt_id'), # IMPORTANT: new storage key
+        "model_params": model_params
+    }
+    logger.info(f"Submitting SQL generation config: {sql_gen_config}")
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(url, json=sql_gen_config,timeout=10.0)
+            response.raise_for_status()
+            return response.json().get("sql_gen_config_id", -1) # IMPORTANT: new return key
+    except httpx.RequestError as e:
+        ui.notify(f"Error submitting SQL config: {e}", color='negative')
+        return -1
+    ui.notify("Configuration submitted!", color='positive')
