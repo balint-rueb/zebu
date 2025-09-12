@@ -34,3 +34,8 @@ class EmbeddingConfig(BaseModel):
     run: int
 
 
+class SQLGenConfig(BaseModel):
+    model_name: str
+    prompt_id: int
+    model_params: ModelParameters
+
