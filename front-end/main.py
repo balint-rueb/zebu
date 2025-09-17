@@ -88,6 +88,7 @@ async def main_page():
                         on_back=lambda: (stage4_expander.close(), stage3_expander.open())
                     )
                     await stage_four.load_and_build()
+
 # --- Row for the Chat Interface, placed below the main workflow row ---
     with ui.row().classes('w-full justify-center pt-8'):
         with ui.column().classes('w-3/4 items-center gap-4'):

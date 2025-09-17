@@ -251,3 +251,17 @@ async def submit_sql_gen_config():
         ui.notify(f"Error submitting SQL config: {e}", color='negative')
         return -1
     ui.notify("Configuration submitted!", color='positive')
+
+async def fetch_questions():
+    url = "http://back-end:8000/api/predefined-quetions"
+    logger.info(f"Fetching predefined questions")
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(url)
+            response.raise_for_status()
+            logger.info(f"Fetched questions: {response.json()}")
+            return response.json() 
+    except httpx.RequestError as e:
+        ui.notify(f"Error submitting SQL config: {e}", color='negative')
+        return {}
+    ui.notify("Configuration submitted!", color='positive')

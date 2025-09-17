@@ -6,6 +6,7 @@ from repositories import metrics_collector
 from chroma_db_client import chroma_client
 from api.service import get_descr_gen_prompts as gdgp
 from api.service import get_sql_gen_prompts as gsgp
+from api.service import get_predefined_questions as get_questions
 
 from api.service import process_description_gen_config,check_runs, process_sql_gen_config
 from api.service import generate_descriptions as gen_descr
@@ -102,9 +103,17 @@ def generate_embeddings(embedding_config: EmbeddingConfig, response: Response):
 def submit_sql_gen_config(config: SQLGenConfig, db: Session = Depends(get_db)):
     logger.info(f"Received SQL generation config: {config}")
     id = process_sql_gen_config(config, db)
+    logger.info(f"Type of id: {type(id)}")
+    logger.info(f"Processed SQL generation config with ID: {id}")
     db.commit()  # Commit the transaction to save changes
     return {"sql_gen_config_id": id}
 
 @router.get("/sql-gen-prompts")
 def get_sql_gen_prompts(db: Session = Depends(get_db)):
+    logger.info(f"Fetching SQL generation prompts")
     return gsgp(db)
+
+@router.get("/predefined-quetions")
+def get_predefined_questions(db: Session = Depends(get_db)):
+    logger.info(f"Fetching predefined questions")
+    return get_questions(db)

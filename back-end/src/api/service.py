@@ -19,7 +19,7 @@ from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig, SQLGenCon
 from chromadb.utils import embedding_functions
 
 from repositories import chroma_client
-
+from typing import List, Dict
 import os
 
 from utils.configs import chroma_db_config
@@ -420,6 +420,17 @@ def process_sql_gen_config(config: SQLGenConfig, db: Session) -> int:
     )
     return sql_gen_config_id
 
+def get_predefined_questions(db: Session) -> Dict[int,str]:
+    query = select(NLQ)
+    rows = db.execute(query).scalars().all()
+    result = {}
+    for row in rows:
+        logger.info(f"Question ID: {row.id}")
+        logger.info(f"Question Query: {row.query}")
+        result[row.id] = row.query
+    return result
+    return {}
+
 #----------------------------------Helpers-----------------------------------------------------------------
 #These are helper functions that are not directly called by the API endpoints but are used by the main functions above.
 def process_json_schema(json_schema_name: str):
@@ -457,3 +468,7 @@ def process_json_schema(json_schema_name: str):
     logger.info("Processed JSON schema stored successfully.")
     
     return documents, metadatas, ids
+
+
+
+   
