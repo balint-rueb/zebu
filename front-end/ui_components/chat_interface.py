@@ -1,7 +1,10 @@
-from nicegui import ui
+from nicegui import ui, app
 import asyncio
 from typing import List, Dict, Any
-from api_calls import fetch_questions
+from api_calls import fetch_questions, submit_user_question
+import logging
+logger = logging.getLogger(__name__)
+
 
 class ChatInterface:
     def __init__(self):
@@ -78,23 +81,23 @@ class ChatInterface:
     async def send_message(self):
         """Handles sending a single message, whether typed or selected."""
         query = self.text_input.value
+        logger.info(f"User query: {query}")
         if not query or self.is_evaluating:
             return
 
         ui.chat_message(query, sent=True, name='You').move(self.messages)
         self.text_input.set_value('')
         
-        # Simulate thinking and getting a response
         with self.messages:
             with ui.chat_message(sent=False, name='Zebu') as msg:
                 with ui.row().classes('items-center'):
                     ui.spinner(size='sm')
                     ui.label('Thinking...')
         
-        await asyncio.sleep(1.5) # Simulate API call/processing
+        result = await submit_user_question(query, app.storage.client.get('sql_gen_config_id'))
         msg.clear()
         with msg:
-            ui.markdown(f"Here are the results for: **{query}**")
+            ui.markdown(f"Here are the results for: **{query}**\n\n{result}")
 
 
     async def run_all_evaluations(self):

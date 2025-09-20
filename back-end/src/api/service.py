@@ -14,7 +14,7 @@ from string import Template
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig, SQLGenConfig
+from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig, SQLGenerationConfig
 
 from chromadb.utils import embedding_functions
 
@@ -281,6 +281,7 @@ def generate_descriptions(id: int, db: Session):
             "stream": False,
             "options":model_params
         }
+        logger.info(f"Sending request to LLM with payload: {payload}")
         try:
             response = requests.post(
                 "http://ollama:11434/api/generate",
@@ -292,8 +293,7 @@ def generate_descriptions(id: int, db: Session):
             llm_output_str = response.json().get("response", "{}")
             logger.info(f"LLM output for table '{table_name}': {llm_output_str}")
             description = json.loads(llm_output_str)
-            print("lol)")
-
+        
             # 3. Use the new 'run_id' from the record we just created.
             table_desc = description.get("table_description", "")
             json_schema[table_name]["description"] = table_desc
@@ -369,8 +369,8 @@ def generate_embeddings(embedding_config: EmbeddingConfig) -> dict:
 
     # Now, create a new, empty collection with the same name.
     collection = chroma_client.create_collection(
-         embedding_function=sentence_transformer_ef,
          name=collection_name,
+         embedding_function=sentence_transformer_ef,
          configuration=chroma_db_config)
     #currently use default embedding function
     documents, metadatas, ids = process_json_schema(json_schema_name)
@@ -391,7 +391,7 @@ def get_sql_gen_prompts(db: Session):
         result[row.id] = row.prompt
     return result
 
-def process_sql_gen_config(config: SQLGenConfig, db: Session) -> int:
+def process_sql_gen_config(config: SQLGenerationConfig, db: Session) -> int:
     logger.info("Processing SQL generation configuration...")
     #extract individual components from config
     model_params = config.model_params
@@ -429,8 +429,61 @@ def get_predefined_questions(db: Session) -> Dict[int,str]:
         logger.info(f"Question Query: {row.query}")
         result[row.id] = row.query
     return result
-    return {}
 
+def fetch_embeddings(question: str) ->  Dict:
+    collection_name = "description_emebddings"
+    try:
+        collection = chroma_client.get_collection(name=collection_name)
+        query_result = collection.query(query_texts=[question], n_results=15) #TODO: configure n_results
+
+        logger.info(f"Successfully fetched collection: '{collection_name}'.")
+        return query_result
+    except Exception as e:
+        logger.error(f"Error fetching collection '{collection_name}': {e}")
+        raise e
+    
+def choose_best_embeddings(results: Dict, question: str) -> Dict:
+    # currently does nothing but will be expanded in the future
+    return results
+
+def generate_sql(results: Dict, sql_gen_config_id: int,question: str, db: Session) -> str:
+    # 1. Retrieve the SQLGenConfig from the database using the provided ID.
+    query = select(SQLGenConfig).where(SQLGenConfig.id == sql_gen_config_id)
+    config_object = db.execute(query).scalar_one_or_none()
+    if config_object is None:
+        logger.error(f"No SQLGenConfig found with ID {sql_gen_config_id}")
+        raise ValueError(f"No SQLGenConfig found with ID {sql_gen_config_id}")
+    
+    model_name = config_object.llm.model_name
+    model_params = config_object.model_parameters.to_dict()
+    SQL_GEN_PROMPT = config_object.prompt.prompt
+    logger.info(f"Using SQL Gen prompt ID {config_object.prompt_id}: {SQL_GEN_PROMPT}")
+
+    prompt = Template(SQL_GEN_PROMPT).substitute(QUERY=question,TOP_MATCH="Test")
+    logger.info(f"Final SQL generation prompt: {prompt}")
+    payload={
+        "model": model_name,
+        "prompt": prompt,
+        "stream": False,
+        "options":model_params
+    }
+    logger.info(f"Sending request to LLM with payload: {payload}")
+    try:
+        response = requests.post(
+            "http://ollama:11434/api/generate",
+            json=payload,
+            timeout=120
+        )
+        logger.info(f"Ollama response status code: {response.status_code}")
+        logger.info(f"Ollama raw response body: {response.text}")
+        response.raise_for_status()
+        logger.debug(response.text)
+        sql = response.json().get("response", "{}")
+    except Exception as e:
+            logger.error(f"API request failed: {e}")
+            return ""
+            
+    return sql
 #----------------------------------Helpers-----------------------------------------------------------------
 #These are helper functions that are not directly called by the API endpoints but are used by the main functions above.
 def process_json_schema(json_schema_name: str):

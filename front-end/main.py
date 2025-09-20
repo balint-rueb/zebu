@@ -8,6 +8,10 @@ from ui_components.stage_two_generate_descr import StageTwo
 from ui_components.stage_three_embedding import StageThree
 from ui_components.stage_four_sql_config import StageFour
 from ui_components.chat_interface import ChatInterface
+import logging
+
+#set log config for all loggers
+logging.basicConfig(level=logging.INFO)
 
 # --- Main UI Page ---
 @ui.page('/')

@@ -69,7 +69,7 @@ class StageFour:
                 
                 with ui.stepper_navigation():
                     ui.button('Next', on_click=stepper.next)
-                    ui.button('Previous', on_click=self.on_back).props('flat')
+                    ui.button('Previous', on_click=stepper.previous).props('flat')
 
 
             with ui.step('Submit Configuration'):

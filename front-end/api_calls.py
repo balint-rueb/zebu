@@ -2,7 +2,6 @@
 
 import httpx
 from nicegui import ui,app
-
 import logging
 
 # Set up logging
@@ -265,3 +264,22 @@ async def fetch_questions():
         ui.notify(f"Error submitting SQL config: {e}", color='negative')
         return {}
     ui.notify("Configuration submitted!", color='positive')
+
+async def submit_user_question(question: str, sql_gen_config_id: int) -> dict:
+    url = "http://back-end:8000/api/submit-user-question"
+    payload = {"question": question,
+               "sql_gen_config_id": sql_gen_config_id}
+    logger.info(f"Submitting user question: {question}")
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(url,json=payload)
+            response.raise_for_status()
+            r = response.json()
+            logger.info(f"Received answer: {r}")
+            return r
+    except httpx.RequestError as e:
+        logger.info(e)
+        return {"error": f"API request failed: {e}"}
+    except Exception as e:
+        logger.info(e)
+        return {"error": f"An unexpected error occurred: {e}"}

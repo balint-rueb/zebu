@@ -20,10 +20,10 @@ class SqlConfigSubmissionStep:
     async def handle_submit(self):
         """Handles the API call and updates the UI."""
         self.result_label.set_text('Submitting configuration...')
-        config_id = await submit_sql_gen_config() # IMPORTANT: new API call
+        config_id = await submit_sql_gen_config() 
         if config_id is not None and config_id >= 0:
             self.result_label.set_text(f'✅ Success! Configuration ID: {config_id}')
-            app.storage.client['sql_gen_config_id'] = config_id # IMPORTANT: new storage key
+            app.storage.client['sql_gen_config_id'] = config_id 
             self.on_success()
         elif config_id == -1:
             self.result_label.set_text('❌ Submission failed due to a request error.')
