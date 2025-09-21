@@ -1,28 +1,33 @@
 #contains functionality so that endpoints defined in router.py dont contain any heavy logic or import database/model modules
 
+#misc imports
 import logging
 import json
 import requests
+from string import Template
+from typing import List, Dict
+import os
+import pandas as pd
+import psycopg2
 
-from prompts_and_queries.sql_gen_prompts import SQL_GEN_PROMPT
-
+#import metrics database related modules
 from metrics_db.models import *
 from repositories import metrics_collector
 
-from string import Template
-
+#import sqlachlemy related modules
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+#import pydantic models to handle request bodies
 from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig, SQLGenerationConfig
 
+#import chromadb related modules
 from chromadb.utils import embedding_functions
-
-from repositories import chroma_client
-from typing import List, Dict
-import os
-
 from utils.configs import chroma_db_config
+
+#import singletons from repositories to ensure only one instance is used across the app
+from repositories import chroma_client, target_connection_pool
+
 
 logger = logging.getLogger(__name__)
 
@@ -77,36 +82,6 @@ def select_top_match(results,selection_process_id):
             top_match = results["documents"][0][0]
             logger.info(f"Top match selected: {top_match}")
             return top_match
-    
-                        
-def generate_sql(query,collection,metrics_collector,nlq_id,sim_metric_id,selection_process_id):
-    results = collection.query(
-        query_texts=[query],
-        n_results=10, #large number to store most results
-        include=["documents", "metadatas", "distances"]
-    )
-    #To-Do: collect similarity scores
-    collect_similarity_metrics(metrics_collector,results,nlq_id,sim_metric_id)
-    
-    for doc, metadata, distance in zip(results["documents"][0], results["metadatas"][0], results["distances"][0]):
-        print(f"Match: {doc}")
-        print(f"Metadata: {metadata}")
-        print(f"Distance: {distance:.4f}")
-        print(f"Similarity Score: {1 - distance:.4f}\n")
-    
-    top_match = select_top_match(results,selection_process_id)
-    prompt = Template(SQL_GEN_PROMPT).substitute(QUERY=query, TOP_MATCH=top_match)
-    
-    response = requests.post(
-        "http://ollama:11434/api/generate",
-        json={"model": LLM, "prompt": prompt, "stream": True},
-    )
-    response.raise_for_status() # Check for HTTP errors
-
-    for line in response.iter_lines():
-        if line:
-            data = json.loads(line.decode("utf-8"))
-            yield data.get("response", "")
 
 def collect_sql_metrics(metrics_collector,sql,nlq_id,sql_gen_config_id, run_id, selection_process_id):
     # To-Do: Collect SQL metrics
@@ -484,6 +459,30 @@ def generate_sql(results: Dict, sql_gen_config_id: int,question: str, db: Sessio
             return ""
             
     return sql
+
+def query_db(sql: str):
+    with target_connection_pool.get_db_connection() as conn:
+        try:
+            cs = conn.cursor()
+            cs.execute(sql)
+            results = cs.fetchall()
+            logger
+            # Create a pandas dataframe from the results
+            df = pd.DataFrame(results, columns=[desc[0] for desc in cs.description])
+            cs.close()
+            d = df.to_dict(orient='records')
+            logger.info(type(d))
+            logger.info(f"Query results: {d}")
+            return d 
+        except psycopg2.Error as e:
+            conn.rollback()
+            logger.error(f"Database query failed: {e}")
+            raise e
+        except Exception as e:
+            conn.rollback()
+            logger.error(f"Unexpected error during database query: {e}")
+            raise e
+
 #----------------------------------Helpers-----------------------------------------------------------------
 #These are helper functions that are not directly called by the API endpoints but are used by the main functions above.
 def process_json_schema(json_schema_name: str):

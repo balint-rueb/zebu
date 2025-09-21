@@ -8,7 +8,7 @@ from api.service import get_descr_gen_prompts as gdgp
 from api.service import get_sql_gen_prompts as gsgp
 from api.service import get_predefined_questions as get_questions
 
-from api.service import process_description_gen_config,check_runs, process_sql_gen_config, fetch_embeddings, choose_best_embeddings, generate_sql
+from api.service import process_description_gen_config,check_runs, process_sql_gen_config, fetch_embeddings, choose_best_embeddings, generate_sql, query_db
 from api.service import generate_descriptions as gen_descr
 from api.service import generate_embeddings as gen_embeddings
 
@@ -130,9 +130,13 @@ def submit_user_question(body: UserQuestion, db: Session = Depends(get_db)):
     result = choose_best_embeddings(result, question)
     logger.info(f"Chosen best embeddings result: {result}")
     sql = generate_sql(result, sql_gen_config_id,question, db)
+    logger.info(f"Generated SQL: {sql}")
+    # 3. execute the SQL against the DB and return the results
+    result = query_db(sql)
+    logger.info(f"Query DB result: {result}")
     # 2. use the embeddings to generate an answer with the LLM
     answer = f"This is a placeholder answer for the question: '{question}'"
-    return {"answer": sql}
+    return {"answer": result[0], "sql": sql}
 
 @router.post("/fetch-embeddings")
 def fetch_embeddings_endpoint(body: UserQuestion):

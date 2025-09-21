@@ -1,16 +1,8 @@
-#this class is responsilbe for setting up db connections and generating the json schema from the target DB.
-
-#import env constants
-from utils.env import TARGET_DB,VECTOR_DB
-from utils.configs import *
+#this class is responsilbe for generating the json schema from the target DB.
+import psycopg2
 
 #database related imports
-import psycopg2.pool
-import chromadb
-from metrics_db.utils import get_metrics_db_enigne
 from utils.db_schema_query import DATABASE_SCHEMA_QUERY
-from metrics_db.metrics_collector import MetricsCollector
-
 
 #data management imports
 import pandas as pd
@@ -19,6 +11,9 @@ import json
 #miscellaneous imports
 import logging
 import os
+
+#repository imports
+from repositories import target_connection_pool
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -29,22 +24,6 @@ script_dir = os.path.dirname(__file__)
 # Construct the path by going up one level from the script's location
 file_path = os.path.join(script_dir, '..', 'json_schema.json')
 
-def init_connection_pool(db_url=TARGET_DB):
-    """
-    Initializes and caches a psycopg2 connection pool.
-    This function is run only once per application lifecycle.
-    """
-    try:
-        logger.info("Creating new psycopg2 connection pool...")
-        connection_pool = psycopg2.pool.SimpleConnectionPool(
-            minconn=1,
-            maxconn=10,  # Adjust max connections based on your app's needs
-            dsn=db_url
-        )
-        return connection_pool
-    except Exception as e:
-        logger.error(f"Database connection pool creation failed: {e}")
-        raise
 
 def extract_db_information(_conn,query = DATABASE_SCHEMA_QUERY):
     logger.info("extracting database schema information...")
@@ -130,21 +109,11 @@ def format_schema_to_json(df):
     return json_schema
 
 def get_json_schema():
-    db_pool = init_connection_pool()
-
-    #1. Get DB info
-    # Use a temporary connection from the pool just for the setup process
-    conn = None
-    try:
-        conn = db_pool.getconn() # Get a connection
+    with target_connection_pool.get_db_connection() as conn:
         #1. Get DB info
         db_info = extract_db_information(conn)
         #2. Build schema
         schema = build_db_schema(db_info)
-    finally:
-        # IMPORTANT: Always return the connection to the pool when done
-        if conn:
-            db_pool.putconn(conn)
 
     #3. format schema to JSON
     return format_schema_to_json(schema) 
