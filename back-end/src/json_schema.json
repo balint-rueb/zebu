@@ -314,6 +314,16 @@
           "column": "id"
         }
       },
+      "card_distributed_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "card_status": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
       "coverage_scheme_id": {
         "type": "uuid",
         "nullable": true,
@@ -852,6 +862,11 @@
         "nullable": true,
         "constraints": []
       },
+      "category_name": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
       "created_at": {
         "type": "timestamp without time zone",
         "nullable": true,
@@ -1092,6 +1107,49 @@
       "sub_id_4": {
         "type": "bigint",
         "nullable": true,
+        "constraints": []
+      }
+    }
+  },
+  "survey_responses": {
+    "columns": {
+      "answers": {
+        "type": "jsonb",
+        "nullable": true,
+        "constraints": []
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "form_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": [],
+        "foreign_key": {
+          "table": "data_collection_form_answers",
+          "column": "id"
+        }
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "metadata": {
+        "type": "jsonb",
+        "nullable": true,
+        "constraints": []
+      },
+      "root_form_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
         "constraints": []
       }
     }
