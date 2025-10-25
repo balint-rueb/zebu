@@ -2,7 +2,21 @@
 
 from nicegui import ui, app
 import asyncio
+# file: stage_two.py
+
+from nicegui import ui, app
+import asyncio
 from typing import Callable
+
+# Import the shared/reused step components
+from ui_components.model_selection_step import ModelSelectionStep
+
+# Import the NEW step components specific to this stage
+from ui_components.sql_prompt_selector import SqlPromptSelector
+from ui_components.sql_config_submission_step import SqlConfigSubmissionStep
+
+# Import API calls needed for this stage
+from api_calls import get_hardware_info, get_available_models
 
 # Import the shared/reused step components
 from ui_components.model_selection_step import ModelSelectionStep
