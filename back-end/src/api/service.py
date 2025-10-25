@@ -14,7 +14,7 @@ from string import Template
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig
+from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig, SQLGenConfig
 
 from chromadb.utils import embedding_functions
 
@@ -382,7 +382,43 @@ def generate_embeddings(embedding_config: EmbeddingConfig) -> dict:
     )
     return {"message": "success"}
 
+def get_sql_gen_prompts(db: Session):
+    query = select(SQLGenPrompt)
+    rows = db.execute(query).scalars().all()
+    result = {}
+    for row in rows:
+        logger.info(f"Prompt ID: {row.id}")
+        result[row.id] = row.prompt
+    return result
 
+def process_sql_gen_config(config: SQLGenConfig, db: Session) -> int:
+    logger.info("Processing SQL generation configuration...")
+    #extract individual components from config
+    model_params = config.model_params
+    model_name = config.model_name
+    prompt_id = config.prompt_id
+    #Check if an existing config with the same values exist which is done in several steps:
+    #1. Check if the model params exist. If not, create it.
+    model_params_id,new_model_params = metrics_collector.get_or_create_model_params(
+        db=db,
+        model_params= model_params.model_dump()
+    )
+    logger.info(f"Model params ID: {model_params_id}, New: {new_model_params}")
+    #2. Check if the LLM exists. If not, create it.
+    llm_id = metrics_collector.get_or_create_llm(
+        db=db,
+        model_name=model_name
+    )
+    logger.info(f"LLM ID: {llm_id}")
+    #3. The prompt always exists as it is selected from existing prompts.
+    #4. Check if the SQL generation configuration exists. If not, create it.
+    sql_gen_config_id = metrics_collector.get_or_create_sql_gen_config(
+        db=db,
+        prompt_id=prompt_id,
+        llm_id=llm_id,
+        model_params_id=model_params_id
+    )
+    return sql_gen_config_id
 
 #----------------------------------Helpers-----------------------------------------------------------------
 #These are helper functions that are not directly called by the API endpoints but are used by the main functions above.

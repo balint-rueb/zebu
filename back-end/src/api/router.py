@@ -5,12 +5,13 @@ from db_engine import get_db
 from repositories import metrics_collector
 from chroma_db_client import chroma_client
 from api.service import get_descr_gen_prompts as gdgp
+from api.service import get_sql_gen_prompts as gsgp
 
-from api.service import process_description_gen_config,check_runs
+from api.service import process_description_gen_config,check_runs, process_sql_gen_config
 from api.service import generate_descriptions as gen_descr
 from api.service import generate_embeddings as gen_embeddings
 
-from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig
+from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig, SQLGenConfig
 
 from typing import Annotated
 
@@ -96,3 +97,14 @@ def generate_embeddings(embedding_config: EmbeddingConfig, response: Response):
         logger.error(f"Unexpected error: {e}")
         response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
         return {"error": "An unexpected error occurred."}
+    
+@router.post("/submit-sql-gen-config")
+def submit_sql_gen_config(config: SQLGenConfig, db: Session = Depends(get_db)):
+    logger.info(f"Received SQL generation config: {config}")
+    id = process_sql_gen_config(config, db)
+    db.commit()  # Commit the transaction to save changes
+    return {"sql_gen_config_id": id}
+
+@router.get("/sql-gen-prompts")
+def get_sql_gen_prompts(db: Session = Depends(get_db)):
+    return gsgp(db)
