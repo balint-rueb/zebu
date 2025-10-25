@@ -1014,6 +1014,55 @@
       }
     }
   },
+  "personal_data_admins": {
+    "columns": {
+      "aasm_state": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "country": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "deleted_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "first_name": {
+        "type": "text",
+        "nullable": true,
+        "constraints": []
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "last_name": {
+        "type": "text",
+        "nullable": true,
+        "constraints": []
+      },
+      "msisdn": {
+        "type": "text",
+        "nullable": true,
+        "constraints": []
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      }
+    }
+  },
   "personal_data_beneficiaries": {
     "columns": {
       "beneficiary_id": {
@@ -1059,6 +1108,173 @@
       "uploaded_by_type": {
         "type": "character varying",
         "nullable": true,
+        "constraints": []
+      }
+    }
+  },
+  "personal_data_claims": {
+    "columns": {
+      "approved_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "approved_by_admin_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "beneficiary_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "created_by_generic_agent_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "declined_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "declined_by_admin_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "marked_as_paid_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "marked_as_paid_by_admin_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "policy_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "settled_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "settled_by_admin_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "transcribed_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "transcribed_by_admin_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": []
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      }
+    }
+  },
+  "personal_data_generic_agents": {
+    "columns": {
+      "aasm_state": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "country": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "deleted_at": {
+        "type": "timestamp without time zone",
+        "nullable": true,
+        "constraints": []
+      },
+      "first_name": {
+        "type": "text",
+        "nullable": true,
+        "constraints": []
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "last_name": {
+        "type": "text",
+        "nullable": true,
+        "constraints": []
+      },
+      "msisdn": {
+        "type": "text",
+        "nullable": true,
+        "constraints": []
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      }
+    }
+  },
+  "personal_data_ghana_nhis_beneficiaries_datas": {
+    "columns": {
+      "beneficiary_id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "created_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
+        "constraints": []
+      },
+      "end_date": {
+        "type": "date",
+        "nullable": true,
+        "constraints": []
+      },
+      "id": {
+        "type": "uuid",
+        "nullable": false,
+        "constraints": []
+      },
+      "start_date": {
+        "type": "date",
+        "nullable": true,
+        "constraints": []
+      },
+      "updated_at": {
+        "type": "timestamp without time zone",
+        "nullable": false,
         "constraints": []
       }
     }

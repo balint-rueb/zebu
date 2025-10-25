@@ -84,13 +84,10 @@ async def main_page():
                     
                     def finalize_workflow():
                         """Marks the workflow as complete, closes the expander, and enables the chat."""
-                        """Marks the workflow as complete, closes the expander, and enables the chat."""
                         app.storage.client['workflow_complete'] = True
-                        stage4_expander.close()  # Collapse the stage 4 expander
                         stage4_expander.close()  # Collapse the stage 4 expander
                         ui.notify('Setup Complete! You can now chat with the database.', color='positive')
 
-                    stage_four = StageFour(
                     stage_four = StageFour(
                         on_complete=finalize_workflow,
                         on_back=lambda: (stage4_expander.close(), stage3_expander.open())
@@ -100,7 +97,6 @@ async def main_page():
 # --- Row for the Chat Interface, placed below the main workflow row ---
     with ui.row().classes('w-full justify-center pt-8'):
         with ui.column().classes('w-3/4 items-center gap-4'):
-        with ui.column().classes('w-3/4 items-center gap-4'):
             ui.label('Project Zebu Chat').classes('text-4xl font-bold text-gray-600')
 
             # This container shows the placeholder when the workflow is not complete.
@@ -108,16 +104,7 @@ async def main_page():
                 ui.input(placeholder='Complete the setup above to enable chat...') \
                     .classes('w-full').props('outlined readonly size=xl')
 
-            # This container shows the placeholder when the workflow is not complete.
-            with ui.column().classes('w-full').bind_visibility_from(app.storage.client, 'workflow_complete', value=False):
-                ui.input(placeholder='Complete the setup above to enable chat...') \
-                    .classes('w-full').props('outlined readonly size=xl')
-
             # This container shows the actual ChatInterface when the workflow is complete.
             with ui.column().classes('w-full').bind_visibility_from(app.storage.client, 'workflow_complete'):
                 ChatInterface()
-            # This container shows the actual ChatInterface when the workflow is complete.
-            with ui.column().classes('w-full').bind_visibility_from(app.storage.client, 'workflow_complete'):
-                ChatInterface()
-
 ui.run()

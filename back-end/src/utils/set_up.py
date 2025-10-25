@@ -4,6 +4,9 @@ import psycopg2
 #database related imports
 from utils.db_schema_query import DATABASE_SCHEMA_QUERY
 
+#config imports
+from utils.configs import TABLES_TO_EXCLUDE, FK_MAPPINGS_PATH
+
 #data management imports
 import pandas as pd
 import json
@@ -42,7 +45,7 @@ def extract_db_information(_conn,query = DATABASE_SCHEMA_QUERY):
                         _conn.rollback()
                         raise e
 
-# Infer foreign keys based on naming conventions (e.g., columns ending in '_id')
+# Infer foreign keys based on mappings defined in utils json files. These files are maintained manually.
 def infer_foreign_keys(df):
     inferred_fks = []
     tables = df['table_name'].unique()
@@ -65,12 +68,45 @@ def infer_foreign_keys(df):
                 })
     return pd.DataFrame(inferred_fks)
 
-def build_db_schema(db_info):
+def build_db_schema(db_info, fk_mapping=FK_MAPPINGS_PATH):
     # Infer foreign keys
-    inferred_fks = infer_foreign_keys(db_info)
+    #Checks if the db_info already has foreign key information, Elucid currently does not
+    if db_info['foreign_table_name'].notnull().any():
+        logger.info("Database schema contains foreign key information. Skipping inference.")
+        return db_info
+    
+
+    logger.info(f"Loading manual foreign keys from {fk_mapping}...")
+    
+    # Define expected columns for safety
+    expected_cols = ['table_name', 'column_name', 'foreign_table_name', 'foreign_column_name']
+    
+    try:
+        # Load the manual JSON file directly
+        with open(fk_mapping, 'r') as f:
+            manual_fks_list = json.load(f)
+        
+        # Convert the list of dictionaries into a DataFrame
+        manual_fks_df = pd.DataFrame(manual_fks_list)
+        
+        if manual_fks_df.empty:
+            logger.warning(f"{fk_mapping} is empty. No foreign keys will be applied.")
+            return db_info
+        
+        # Ensure the DataFrame has the columns we expect
+        if not all(col in manual_fks_df.columns for col in expected_cols):
+            logger.error(f"{fk_mapping} is missing one of the expected columns: {expected_cols}")
+            return db_info # Return original df
+
+    except FileNotFoundError:
+        logger.error(f"Error: JSON file not found at {fk_mapping}. Returning original schema.")
+        return db_info
+    except Exception as e:
+        logger.error(f"Error reading {fk_mapping}: {e}. Returning original schema.")
+        return db_info
     
     # Merge inferred foreign keys with original dataframe
-    db_info = pd.merge(db_info, inferred_fks, on=['table_name', 'column_name'], how='left', suffixes=('', '_inferred'))
+    db_info = pd.merge(db_info, manual_fks_df, on=['table_name', 'column_name'], how='left', suffixes=('', '_inferred')) #merge requires a suffix if there are overlapping columns
     
     # Combine inferred and original foreign keys
     db_info['foreign_table_name'] = db_info['foreign_table_name_inferred'].combine_first(db_info['foreign_table_name'])
@@ -78,7 +114,8 @@ def build_db_schema(db_info):
     
     # Drop unnecessary columns
     db_info = db_info.drop(columns=['foreign_table_name_inferred', 'foreign_column_name_inferred'])
-    
+    logger.info("Foreign keys applied from manual mappings.")
+    logger.info(db_info.to_string())
     return db_info
 
 def format_schema_to_json(df):
@@ -112,6 +149,8 @@ def get_json_schema():
     with target_connection_pool.get_db_connection() as conn:
         #1. Get DB info
         db_info = extract_db_information(conn)
+        #2. Exclude specified tables
+        db_info = db_info[~db_info['table_name'].isin(TABLES_TO_EXCLUDE)]
         #2. Build schema
         schema = build_db_schema(db_info)
 

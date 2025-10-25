@@ -35,10 +35,15 @@ def extract_db_information(_conn,query = DATABASE_SCHEMA_QUERY):
                 cs = _conn.cursor()
                 cs.execute(query)
                 results = cs.fetchall()
+                logger.info("Database schema extraction results:")
+                logger.info(results)
 
                 # Create a pandas dataframe from the results
                 cs.close()
-                return pd.DataFrame(results, columns=[desc[0] for desc in cs.description])
+                df = pd.DataFrame(results, columns=[desc[0] for desc in cs.description])
+                logger.info("Database schema DataFrame:")
+                logger.info(df)
+                return df
     except psycopg2.Error as e:
                     _conn.rollback()
                     raise e
@@ -122,7 +127,7 @@ def get_json_schema() -> Dict[str, Dict]:
     #3. format schema to JSON
     return format_schema_to_json(schema) 
 
-def populate_target_tables(json_schema):
+def populate_target_tables_and_columns(json_schema):
     logger.info("Populating target tables with initial data...")
     with SessionLocal() as db:
         try:
@@ -146,7 +151,7 @@ def run_startup_tasks():
 
         # Task 2: Populate our database using the schema (blocking call)
         if db_schema:
-            populate_target_tables(db_schema)
+            populate_target_tables_and_columns(db_schema)
         else:
             logger.warning("DB Schema was empty, skipping database population.")
 
