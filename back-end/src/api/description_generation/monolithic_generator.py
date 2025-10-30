@@ -1,4 +1,4 @@
-import BaseDescriptionGenerator
+from base_description_generator import BaseDescriptionGenerator
 from typing import Any, Dict
 import logging
 import json
@@ -54,6 +54,8 @@ class MonolithicGenerator(BaseDescriptionGenerator):
         logger.info(f"Run number: {new_run.run}")
 
         hallucinated_columns_count = 0
+        hallucinated_tables_count = 0
+        
         # Iterate over each table in the schema
         for table_name, table_data in json_schema.items():
             # Pass the session to prevent creating new transactions
