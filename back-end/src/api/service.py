@@ -243,6 +243,7 @@ def generate_descriptions(id: int, db: Session):
 
     hallucinated_columns_count = 0
 
+    #TODO: implement different description generation strategies
     # Iterate over each table in the schema
     for table_name, table_data in json_schema.items():
         # Pass the session to prevent creating new transactions
@@ -274,7 +275,9 @@ def generate_descriptions(id: int, db: Session):
             json_schema[table_name]["description"] = table_desc
             logger.info(f"Table description for '{table_name}': {table_desc}")
             # 4. Pass the 'session' object to the collector method.
-            metrics_collector.get_or_create_table_description(db,run_id, table_id, table_desc)
+
+            #TODO: save/collect table description id!
+            table_description_id = metrics_collector.get_or_create_table_description(db,run_id, table_id, table_desc)
 
             for col_data in description.get("columns", []):
                 if not isinstance(col_data, dict) or "column_name" not in col_data:
