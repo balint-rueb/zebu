@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, String, Text, JSON, ForeignKey, Float, Identity, UniqueConstraint, FetchedValue
+from sqlalchemy import create_engine, Table, Column, Integer, String, Text, JSON, ForeignKey, Float, Identity, UniqueConstraint, FetchedValue
 from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import OperationalError
@@ -18,6 +18,14 @@ between different entities in the database.
 
 # Base class for SQLAlchemy models
 Base = declarative_base()
+
+# This is an Association table that links Methods to their valid Prompts (Many-to-Many). Not all prompts can be used for every method.
+method_prompt_association = Table(
+    'method_prompt_association',
+    Base.metadata,
+    Column('method_id', Integer, ForeignKey('description_generation_method.id'), primary_key=True),
+    Column('prompt_id', Integer, ForeignKey('descr_gen_prompt.id'), primary_key=True)
+)
 
 # Table: target_tables
 class TargetTable(Base):
@@ -97,7 +105,7 @@ class Hardware(Base):
 
 
     # Relationships
-    descr_gen_configs = relationship("DescrGenConfig", back_populates="hardware")
+    descr_gen_config = relationship("DescrGenConfig", back_populates="hardware")
 
     __table_args__ = (
         Index('idx_hardware_unique_cpu_config',
@@ -120,7 +128,7 @@ class LLM(Base):
     model_name = Column(String(100), unique=True, nullable=False)
 
     # Relationships
-    descr_gen_configs = relationship("DescrGenConfig", back_populates="llm")
+    descr_gen_config = relationship("DescrGenConfig", back_populates="llm")
     sql_gen_configs = relationship("SQLGenConfig", back_populates="llm")
 
 # Table: embedding_model
@@ -135,7 +143,29 @@ class EmbeddingModel(Base):
     # model name (e.g., bert, sentence-transformer)
     model_name = Column(String(100), unique=True, nullable=False)
 
+# Table: description_generation_method
+class DescriptionGenerationMethod(Base):
+    """
+    Stores different methods used for description generation in the experiments.
+    This allows tracking and comparing various strategies for generating descriptions.
+    """
+    __tablename__ = 'description_generation_method'
+    # Unique identifier for description generation method
+    id = Column(Integer, primary_key=True)
+    # method name (e.g., simple, cot)
+    method_name = Column(String(100), unique=True, nullable=False)
+    # description of the method
+    description = Column(Text, nullable=True)
 
+    # Relationships
+    descr_gen_config = relationship("DescrGenConfig", back_populates="description_generation_method")
+
+    # This is the list of allowed prompts for this method.
+    prompts = relationship(
+        "DescrGenPrompt",
+        secondary=method_prompt_association,
+        back_populates="description_generation_methods"
+    )
 
 # Table: sim_metric
 class SimMetric(Base):
@@ -183,7 +213,14 @@ class DescrGenPrompt(Base):
     prompt = Column(Text, nullable=False)
 
     # Relationship
-    descr_gen_configs = relationship("DescrGenConfig", back_populates="prompt")
+    descr_gen_config = relationship("DescrGenConfig", back_populates="prompt")
+
+    # This is the list of methods that can use this prompt.
+    description_generation_methods = relationship(
+        "DescriptionGenerationMethod",
+        secondary=method_prompt_association,
+        back_populates="prompts"
+    )
 
 # Table: sql_gen_prompt
 class SQLGenPrompt(Base):
@@ -273,11 +310,14 @@ class DescrGenConfig(Base):
     llm_id = Column(Integer, ForeignKey('llm.id'), nullable=False)
     # model parameters (e.g., temperature, max_tokens)
     model_params_id = Column(Integer, ForeignKey('model_parameters.id'),nullable=False)
+    # Reference to description generation method
+    description_generation_method_id = Column(Integer, ForeignKey('description_generation_method.id'), nullable=True)
 
     # Relationships
-    hardware = relationship("Hardware", back_populates="descr_gen_configs")
-    prompt = relationship("DescrGenPrompt", back_populates="descr_gen_configs")
-    llm = relationship("LLM", back_populates="descr_gen_configs")
+    hardware = relationship("Hardware", back_populates="descr_gen_config")
+    prompt = relationship("DescrGenPrompt", back_populates="descr_gen_config")
+    llm = relationship("LLM", back_populates="descr_gen_config")
+    description_generation_method = relationship("DescriptionGenerationMethod", back_populates="descr_gen_config")
     description_runs = relationship("DescriptionRun", back_populates="descr_gen_config")
     model_parameters = relationship("ModelParameters", back_populates="descr_gen_config")
 
@@ -292,7 +332,7 @@ class DescriptionRun(Base):
    
     # The 'run' column is now an ordinary integer column
     # Its value will be set by a database trigger to allow for per-group incrementation
-    run = Column(Integer,server_default=FetchedValue())
+    run = Column(Integer,server_default=FetchedValue(), nullable=False)
     # Reference to description generation configuration used in this run
     descr_gen_config_id = Column(Integer, ForeignKey('descr_gen_config.id'), nullable=False)
     # count of hallucinated tables generated by the LLM
