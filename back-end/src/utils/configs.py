@@ -19,7 +19,7 @@ LOG_LEVEL = "INFO"  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
 TABLES_TO_EXCLUDE = [
     'ar_internal_metadata',
     'data_sources_data_points',
-    ' personal_data_admins',
+    'personal_data_admins',
     'personal_data_beneficiaries',
     'personal_data_claims',
     'personal_data_generic_agents',
