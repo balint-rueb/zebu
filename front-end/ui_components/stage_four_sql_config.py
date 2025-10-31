@@ -2,7 +2,21 @@
 
 from nicegui import ui, app
 import asyncio
+# file: stage_two.py
+
+from nicegui import ui, app
+import asyncio
 from typing import Callable
+
+# Import the shared/reused step components
+from ui_components.model_selection_step import ModelSelectionStep
+
+# Import the NEW step components specific to this stage
+from ui_components.sql_prompt_selector import SqlPromptSelector
+from ui_components.sql_config_submission_step import SqlConfigSubmissionStep
+
+# Import API calls needed for this stage
+from api_calls import get_hardware_info, get_available_models
 
 # Import the shared/reused step components
 from ui_components.model_selection_step import ModelSelectionStep
@@ -69,7 +83,7 @@ class StageFour:
                 
                 with ui.stepper_navigation():
                     ui.button('Next', on_click=stepper.next)
-                    ui.button('Previous', on_click=self.on_back).props('flat')
+                    ui.button('Previous', on_click=stepper.previous).props('flat')
 
 
             with ui.step('Submit Configuration'):

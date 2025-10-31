@@ -1,28 +1,33 @@
 #contains functionality so that endpoints defined in router.py dont contain any heavy logic or import database/model modules
 
+#misc imports
 import logging
 import json
 import requests
+from string import Template
+from typing import List, Dict
+import os
+import pandas as pd
+import psycopg2
 
-from prompts_and_queries.sql_gen_prompts import SQL_GEN_PROMPT
-
+#import metrics database related modules
 from metrics_db.models import *
 from repositories import metrics_collector
 
-from string import Template
-
+#import sqlachlemy related modules
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig, SQLGenConfig
+#import pydantic models to handle request bodies
+from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig, SQLGenerationConfig
 
+#import chromadb related modules
 from chromadb.utils import embedding_functions
-
-from repositories import chroma_client
-
-import os
-
 from utils.configs import chroma_db_config
+
+#import singletons from repositories to ensure only one instance is used across the app
+from repositories import chroma_client, target_connection_pool
+
 
 logger = logging.getLogger(__name__)
 
@@ -77,36 +82,6 @@ def select_top_match(results,selection_process_id):
             top_match = results["documents"][0][0]
             logger.info(f"Top match selected: {top_match}")
             return top_match
-    
-                        
-def generate_sql(query,collection,metrics_collector,nlq_id,sim_metric_id,selection_process_id):
-    results = collection.query(
-        query_texts=[query],
-        n_results=10, #large number to store most results
-        include=["documents", "metadatas", "distances"]
-    )
-    #To-Do: collect similarity scores
-    collect_similarity_metrics(metrics_collector,results,nlq_id,sim_metric_id)
-    
-    for doc, metadata, distance in zip(results["documents"][0], results["metadatas"][0], results["distances"][0]):
-        print(f"Match: {doc}")
-        print(f"Metadata: {metadata}")
-        print(f"Distance: {distance:.4f}")
-        print(f"Similarity Score: {1 - distance:.4f}\n")
-    
-    top_match = select_top_match(results,selection_process_id)
-    prompt = Template(SQL_GEN_PROMPT).substitute(QUERY=query, TOP_MATCH=top_match)
-    
-    response = requests.post(
-        "http://ollama:11434/api/generate",
-        json={"model": LLM, "prompt": prompt, "stream": True},
-    )
-    response.raise_for_status() # Check for HTTP errors
-
-    for line in response.iter_lines():
-        if line:
-            data = json.loads(line.decode("utf-8"))
-            yield data.get("response", "")
 
 def collect_sql_metrics(metrics_collector,sql,nlq_id,sql_gen_config_id, run_id, selection_process_id):
     # To-Do: Collect SQL metrics
@@ -124,8 +99,8 @@ def collect_sql_metrics(metrics_collector,sql,nlq_id,sql_gen_config_id, run_id, 
     )
     logger.info("SQL metrics collected successfully.")
 
-def get_descr_gen_prompts(db: Session):
-    query = select(DescrGenPrompt)
+def get_description_generation_prompts(db: Session):
+    query = select(DescriptionGenerationPrompt)
     rows = db.execute(query).scalars().all()
     result = {}
     for row in rows:
@@ -159,14 +134,14 @@ def process_description_gen_config(config: DescriptionGenConfig, db: Session) ->
     )
     #4. The prompt always exists as it is selected from existing prompts.
     #5. Check if the description generation configuration exists. If not, create it.
-    descr_gen_config_id = metrics_collector.get_or_create_descr_gen_config(
+    description_generation_config_id = metrics_collector.get_or_create_description_generation_config(
         db=db,
         hw_id=hw_id,
         prompt_id=prompt_id,
         llm_id=llm_id,
         model_params_id=model_params_id
     )
-    return descr_gen_config_id
+    return description_generation_config_id
 
 
 def check_runs(id: int,db: Session) -> dict:
@@ -185,7 +160,7 @@ def check_runs(id: int,db: Session) -> dict:
         return {} # Can't proceed if the directory doesn't exist
 
     logger.info(f"Identifying description runs for config ID: {id}")
-    query = select(DescriptionRun).where(DescriptionRun.descr_gen_config_id == id)
+    query = select(DescriptionRun).where(DescriptionRun.description_generation_config_id == id)
     rows = db.execute(query).scalars().all()
 
     logger.info(f"Avail. files {available_files}")
@@ -194,7 +169,7 @@ def check_runs(id: int,db: Session) -> dict:
     
     # For each database row, perform a fast check against the set of filenames.
     for row in rows:
-        config_id = row.descr_gen_config_id
+        config_id = row.description_generation_config_id
         run_id = row.run
         
         expected_filename = f"descr_config_id_{config_id}_run_{run_id}.json"
@@ -228,9 +203,9 @@ def generate_descriptions(id: int, db: Session):
     with open("./src/json_schema.json") as f:
         json_schema = json.load(f)
 
-    DESCR_GEN_PROMPT = ""
+    DESCRIPTION_GENERATION_PROMPT = ""
 
-    query = select(DescrGenConfig).where(DescrGenConfig.id == id)
+    query = select(DescriptionGenerationConfig).where(DescriptionGenerationConfig.id == id)
     
     # 2. Execute the query to get the single configuration object.
     config_object = db.execute(query).scalar_one_or_none()
@@ -241,8 +216,8 @@ def generate_descriptions(id: int, db: Session):
     if config_object is None:
         logger.error(f"No DescriptionGenConfig found with ID {id}")
         raise ValueError(f"No DescriptionGenConfig found with ID {id}")
-    DESCR_GEN_PROMPT = config_object.prompt.prompt
-    logger.info(f"Using prompt ID {config_object.prompt_id}: {DESCR_GEN_PROMPT}")
+    DESCRIPTION_GENERATION_PROMPT = config_object.prompt.prompt
+    logger.info(f"Using prompt ID {config_object.prompt_id}: {DESCRIPTION_GENERATION_PROMPT}")
     model = config_object.llm.model_name
     model_params = config_object.model_parameters.to_dict()
 
@@ -252,7 +227,7 @@ def generate_descriptions(id: int, db: Session):
    
     # 2. Create the DescriptionRun record FIRST with initial counts of 0.
     new_run = DescriptionRun(
-        descr_gen_config_id=id,
+        description_generation_config_id=id,
         hallucinated_tables=0,  # Placeholder
         hallucinated_columns=0 # Placeholder
     )
@@ -268,12 +243,13 @@ def generate_descriptions(id: int, db: Session):
 
     hallucinated_columns_count = 0
 
+    #TODO: implement different description generation strategies
     # Iterate over each table in the schema
     for table_name, table_data in json_schema.items():
         # Pass the session to prevent creating new transactions
         table_id = metrics_collector.get_or_create_target_table(db,table_name )
         table_data["table_name"] = table_name
-        prompt = Template(DESCR_GEN_PROMPT).substitute(TABLE_SCHEMA=json.dumps(table_data, indent=4))
+        prompt = Template(DESCRIPTION_GENERATION_PROMPT).substitute(TABLE_SCHEMA=json.dumps(table_data, indent=4))
         logger.info(f"Generating description for table: {table_name}")
         payload={
             "model": model,
@@ -281,6 +257,7 @@ def generate_descriptions(id: int, db: Session):
             "stream": False,
             "options":model_params
         }
+        logger.info(f"Sending request to LLM with payload: {payload}")
         try:
             response = requests.post(
                 "http://ollama:11434/api/generate",
@@ -292,14 +269,15 @@ def generate_descriptions(id: int, db: Session):
             llm_output_str = response.json().get("response", "{}")
             logger.info(f"LLM output for table '{table_name}': {llm_output_str}")
             description = json.loads(llm_output_str)
-            print("lol)")
-
+        
             # 3. Use the new 'run_id' from the record we just created.
             table_desc = description.get("table_description", "")
             json_schema[table_name]["description"] = table_desc
             logger.info(f"Table description for '{table_name}': {table_desc}")
             # 4. Pass the 'session' object to the collector method.
-            metrics_collector.get_or_create_table_description(db,run_id, table_id, table_desc)
+
+            #TODO: save/collect table description id!
+            table_description_id = metrics_collector.get_or_create_table_description(db,run_id, table_id, table_desc)
 
             for col_data in description.get("columns", []):
                 if not isinstance(col_data, dict) or "column_name" not in col_data:
@@ -369,8 +347,8 @@ def generate_embeddings(embedding_config: EmbeddingConfig) -> dict:
 
     # Now, create a new, empty collection with the same name.
     collection = chroma_client.create_collection(
-         embedding_function=sentence_transformer_ef,
          name=collection_name,
+         embedding_function=sentence_transformer_ef,
          configuration=chroma_db_config)
     #currently use default embedding function
     documents, metadatas, ids = process_json_schema(json_schema_name)
@@ -391,7 +369,7 @@ def get_sql_gen_prompts(db: Session):
         result[row.id] = row.prompt
     return result
 
-def process_sql_gen_config(config: SQLGenConfig, db: Session) -> int:
+def process_sql_gen_config(config: SQLGenerationConfig, db: Session) -> int:
     logger.info("Processing SQL generation configuration...")
     #extract individual components from config
     model_params = config.model_params
@@ -419,6 +397,94 @@ def process_sql_gen_config(config: SQLGenConfig, db: Session) -> int:
         model_params_id=model_params_id
     )
     return sql_gen_config_id
+
+def get_predefined_questions(db: Session) -> Dict[int,str]:
+    query = select(NLQ)
+    rows = db.execute(query).scalars().all()
+    result = {}
+    for row in rows:
+        logger.info(f"Question ID: {row.id}")
+        logger.info(f"Question Query: {row.query}")
+        result[row.id] = row.query
+    return result
+
+def fetch_embeddings(question: str) ->  Dict:
+    collection_name = "description_emebddings"
+    try:
+        collection = chroma_client.get_collection(name=collection_name)
+        query_result = collection.query(query_texts=[question], n_results=15) #TODO: configure n_results
+
+        logger.info(f"Successfully fetched collection: '{collection_name}'.")
+        return query_result
+    except Exception as e:
+        logger.error(f"Error fetching collection '{collection_name}': {e}")
+        raise e
+    
+def choose_best_embeddings(results: Dict, question: str) -> Dict:
+    # currently does nothing but will be expanded in the future
+    return results
+
+def generate_sql(results: Dict, sql_gen_config_id: int,question: str, db: Session) -> str:
+    # 1. Retrieve the SQLGenConfig from the database using the provided ID.
+    query = select(SQLGenConfig).where(SQLGenConfig.id == sql_gen_config_id)
+    config_object = db.execute(query).scalar_one_or_none()
+    if config_object is None:
+        logger.error(f"No SQLGenConfig found with ID {sql_gen_config_id}")
+        raise ValueError(f"No SQLGenConfig found with ID {sql_gen_config_id}")
+    
+    model_name = config_object.llm.model_name
+    model_params = config_object.model_parameters.to_dict()
+    SQL_GEN_PROMPT = config_object.prompt.prompt
+    logger.info(f"Using SQL Gen prompt ID {config_object.prompt_id}: {SQL_GEN_PROMPT}")
+
+    prompt = Template(SQL_GEN_PROMPT).substitute(QUERY=question,TOP_MATCH="Test")
+    logger.info(f"Final SQL generation prompt: {prompt}")
+    payload={
+        "model": model_name,
+        "prompt": prompt,
+        "stream": False,
+        "options":model_params
+    }
+    logger.info(f"Sending request to LLM with payload: {payload}")
+    try:
+        response = requests.post(
+            "http://ollama:11434/api/generate",
+            json=payload,
+            timeout=120
+        )
+        logger.info(f"Ollama response status code: {response.status_code}")
+        logger.info(f"Ollama raw response body: {response.text}")
+        response.raise_for_status()
+        logger.debug(response.text)
+        sql = response.json().get("response", "{}")
+    except Exception as e:
+            logger.error(f"API request failed: {e}")
+            return ""
+            
+    return sql
+
+def query_db(sql: str):
+    with target_connection_pool.get_db_connection() as conn:
+        try:
+            cs = conn.cursor()
+            cs.execute(sql)
+            results = cs.fetchall()
+            logger
+            # Create a pandas dataframe from the results
+            df = pd.DataFrame(results, columns=[desc[0] for desc in cs.description])
+            cs.close()
+            d = df.to_dict(orient='records')
+            logger.info(type(d))
+            logger.info(f"Query results: {d}")
+            return d 
+        except psycopg2.Error as e:
+            conn.rollback()
+            logger.error(f"Database query failed: {e}")
+            raise e
+        except Exception as e:
+            conn.rollback()
+            logger.error(f"Unexpected error during database query: {e}")
+            raise e
 
 #----------------------------------Helpers-----------------------------------------------------------------
 #These are helper functions that are not directly called by the API endpoints but are used by the main functions above.
@@ -457,3 +523,7 @@ def process_json_schema(json_schema_name: str):
     logger.info("Processed JSON schema stored successfully.")
     
     return documents, metadatas, ids
+
+
+
+   

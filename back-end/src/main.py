@@ -1,8 +1,10 @@
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from db_engine import engine  # Import the engine for lifecycle management
 from api.router import router # Import the main API router
 import logging
+from startup import run_startup_tasks
 
 #set log config for all loggers
 logging.basicConfig(level=logging.INFO)
@@ -14,7 +16,7 @@ async def lifespan(app: FastAPI):
     print("Application startup: The database engine is being managed.")
     # The engine and other services are already created via module imports.
     # You can add startup checks here if needed (e.g., check db connection).
-    
+    await asyncio.to_thread(run_startup_tasks)
     yield
     
     # --- On Shutdown ---

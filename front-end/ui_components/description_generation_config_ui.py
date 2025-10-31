@@ -1,9 +1,9 @@
 from nicegui import ui,app
 
-class DescrGenConfigUI:
+class DescriptionGenerationConfigUI:
     """A class to create and manage the advanced configuration UI panel."""
     def __init__(self):
-        """Initializes the DescrGenConfigUI component and builds the UI."""
+        """Initializes the DescriptionGenerationConfigUI component and builds the UI."""
         self.create_ui()
 
     def create_ui(self):

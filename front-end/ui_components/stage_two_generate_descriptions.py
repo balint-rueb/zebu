@@ -33,7 +33,7 @@ class StageTwo:
 
     async def fetch_and_display(self):
         """Fetches existing runs from the backend."""
-        descr_config_id = app.storage.client.get('descr_gen_config_id')
+        descr_config_id = app.storage.client.get('description_generation_config_id')
         if descr_config_id is None:
             ui.notify('Please complete Stage 1 first.', color='warning')
             return
@@ -49,7 +49,7 @@ class StageTwo:
 
     async def generate_and_display(self):
         """Generates a new run, which is a long-running task."""
-        descr_config_id = app.storage.client.get('descr_gen_config_id')
+        descr_config_id = app.storage.client.get('description_generation_config_id')
         
         # Disable buttons to prevent multiple clicks
         self.generate_button.disable()

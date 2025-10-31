@@ -2,7 +2,6 @@
 
 import httpx
 from nicegui import ui,app
-
 import logging
 
 # Set up logging
@@ -44,7 +43,7 @@ async def get_available_models():
         # Return an empty list on error so the UI can handle it gracefully
         return []
     
-async def submit_descr_gen_config():
+async def submit_description_generation_config():
     """Handles the submission of the configuration."""
     url = "http://back-end:8000/api/submit-description-gen-config"
     
@@ -84,18 +83,18 @@ async def submit_descr_gen_config():
         "seed": app.storage.client.get('seed'),
         "stop" : app.storage.client.get('stop')
     }
-    descr_gen_config = {
+    description_generation_config = {
         "model_name":  app.storage.client.get('model_name'),
         "prompt_id": app.storage.client.get('selected_prompt_id'),
         "hardware_info": hardware_info,
         "model_params": model_params
     }
-    logger.info(f"Submitting description generation config: {descr_gen_config}")
+    logger.info(f"Submitting description generation config: {description_generation_config}")
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.post(url, json=descr_gen_config,timeout=10.0)
+            response = await client.post(url, json=description_generation_config,timeout=10.0)
             response.raise_for_status()
-            return response.json().get("descr_gen_config_id", -1)
+            return response.json().get("description_generation_config_id", -1)
     except httpx.RequestError as e:
         ui.notify(f"Error submitting descr config: {e}", color='negative')
         return -1
@@ -251,3 +250,36 @@ async def submit_sql_gen_config():
         ui.notify(f"Error submitting SQL config: {e}", color='negative')
         return -1
     ui.notify("Configuration submitted!", color='positive')
+
+async def fetch_questions():
+    url = "http://back-end:8000/api/predefined-quetions"
+    logger.info(f"Fetching predefined questions")
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(url)
+            response.raise_for_status()
+            logger.info(f"Fetched questions: {response.json()}")
+            return response.json() 
+    except httpx.RequestError as e:
+        ui.notify(f"Error submitting SQL config: {e}", color='negative')
+        return {}
+    ui.notify("Configuration submitted!", color='positive')
+
+async def submit_user_question(question: str, sql_gen_config_id: int) -> dict:
+    url = "http://back-end:8000/api/submit-user-question"
+    payload = {"question": question,
+               "sql_gen_config_id": sql_gen_config_id}
+    logger.info(f"Submitting user question: {question}")
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(url,json=payload)
+            response.raise_for_status()
+            r = response.json()
+            logger.info(f"Received answer: {r}")
+            return r
+    except httpx.RequestError as e:
+        logger.info(e)
+        return {"error": f"API request failed: {e}"}
+    except Exception as e:
+        logger.info(e)
+        return {"error": f"An unexpected error occurred: {e}"}

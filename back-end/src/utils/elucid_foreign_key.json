@@ -1,0 +1,176 @@
+[
+  {
+    "table_name": "aggregated_data_villages",
+    "column_name": "area_id",
+    "foreign_table_name": "areas",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "aggregated_data_villages",
+    "column_name": "payer_id",
+    "foreign_table_name": "payers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "applied_treatments",
+    "column_name": "claim_id",
+    "foreign_table_name": "claims",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "applied_treatments",
+    "column_name": "coverage_scheme_id",
+    "foreign_table_name": "coverage_schemes",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "applied_treatments",
+    "column_name": "health_care_provider_id",
+    "foreign_table_name": "health_care_providers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "applied_treatments",
+    "column_name": "payer_id",
+    "foreign_table_name": "payers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "applied_treatments",
+    "column_name": "treatment_id",
+    "foreign_table_name": "treatment_definitions",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "beneficiaries",
+    "column_name": "area_id",
+    "foreign_table_name": "areas",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "beneficiaries",
+    "column_name": "coverage_scheme_id",
+    "foreign_table_name": "coverage_schemes",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "beneficiaries_amounts_per_years",
+    "column_name": "beneficiary_area_id",
+    "foreign_table_name": "areas",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "beneficiaries_amounts_per_years",
+    "column_name": "coverage_scheme_id",
+    "foreign_table_name": "coverage_schemes",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "beneficiaries_amounts_per_years",
+    "column_name": "payer_id",
+    "foreign_table_name": "payers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "claims",
+    "column_name": "beneficiary_area_id",
+    "foreign_table_name": "areas",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "claims",
+    "column_name": "beneficiary_id",
+    "foreign_table_name": "beneficiaries",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "claims",
+    "column_name": "coverage_scheme_id",
+    "foreign_table_name": "coverage_schemes",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "claims",
+    "column_name": "currencies_exchange_rate_id",
+    "foreign_table_name": "currencies_exchange_rates",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "claims",
+    "column_name": "health_care_provider_id",
+    "foreign_table_name": "health_care_providers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "claims",
+    "column_name": "payer_id",
+    "foreign_table_name": "payers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "claims_medical_conditions",
+    "column_name": "claim_id",
+    "foreign_table_name": "claims",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "claims_medical_conditions",
+    "column_name": "medical_condition_id",
+    "foreign_table_name": "medical_conditions",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "coverage_schemes",
+    "column_name": "external_payer_id",
+    "foreign_table_name": "payers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "coverage_schemes",
+    "column_name": "payer_id",
+    "foreign_table_name": "payers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "data_collection_form_answers",
+    "column_name": "beneficiary_id",
+    "foreign_table_name": "beneficiaries",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "data_collection_form_answers",
+    "column_name": "coverage_scheme_id",
+    "foreign_table_name": "coverage_schemes",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "health_care_providers_payers",
+    "column_name": "health_care_provider_id",
+    "foreign_table_name": "health_care_providers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "health_care_providers_payers",
+    "column_name": "payer_id",
+    "foreign_table_name": "payers",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "treatment_categories",
+    "column_name": "treatment_id",
+    "foreign_table_name": "treatment_definitions",
+    "foreign_column_name": "id"
+  },
+  {
+    "table_name": "treatment_categories",
+    "column_name": "snomed_id_1",
+    "foreign_table_name": "snomed_terms",
+    "foreign_column_name": "concept_id"
+  },
+  {
+    "table_name": "treatment_definitions",
+    "column_name": "snomed_id_1",
+    "foreign_table_name": "snomed_terms",
+    "foreign_column_name": "concept_id"
+  }
+]

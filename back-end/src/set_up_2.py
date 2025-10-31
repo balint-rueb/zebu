@@ -9,7 +9,7 @@ from utils.prompts_and_queries import DATABASE_SCHEMA_QUERY
 
 #llm related imports
 from string import Template
-from utils.prompts_and_queries import DESCR_GEN_PROMPT
+from utils.prompts_and_queries import DESCRIPTION_GENERATION_PROMPT
 
 from sentence_transformers import SentenceTransformer
 
@@ -55,7 +55,7 @@ def generate_descriptions(json_schema, metrics_collector: MetricsCollector, desc
     with metrics_collector.get_session() as session:
         # 2. Create the DescriptionRun record FIRST with initial counts of 0.
         new_run = DescriptionRun(
-            descr_gen_config_id=desc_gen_config_id,
+            description_generation_config_id=desc_gen_config_id,
             hallucinated_tables=0,  # Placeholder
             hallucinated_columns=0 # Placeholder
         )
@@ -74,7 +74,7 @@ def generate_descriptions(json_schema, metrics_collector: MetricsCollector, desc
             # Pass the session to prevent creating new transactions
             table_id = metrics_collector.get_or_create_target_table(table_name, session=session)
             table_data["table_name"] = table_name
-            prompt = Template(DESCR_GEN_PROMPT).substitute(TABLE_SCHEMA=json.dumps(table_data, indent=4))
+            prompt = Template(DESCRIPTION_GENERATION_PROMPT).substitute(TABLE_SCHEMA=json.dumps(table_data, indent=4))
             logger.info(f"Generating description for table: {table_name}")
             try:
                 response = requests.post(
@@ -214,13 +214,13 @@ def collect_run_independent_tables(collector: MetricsCollector,json_schema: dict
     hw_info_id= collector.get_or_create_hardware_info()
     llm_id = collector.get_or_create_llm(LLM)
     sim_metric_id = collector.get_or_create_sim_metric()
-    descr_gen_prompt_id = collector.get_or_create_descr_gen_prompt(DESCR_GEN_PROMPT)
+    description_generation_prompt_id = collector.get_or_create_description_generation_prompt(description_generation_prompt)
     sql_gen_prompt_id = collector.get_or_create_sql_gen_prompt()
     sql_gen_config_id= collector.get_or_create_sql_gen_config(sql_gen_prompt_id, llm_id)
     selection_process_id = collector.get_or_create_selection_process("most_similar")
     collector.create_target_tables_and_columns(json_schema)
     collector.create_nlq_entries()
-    desc_gen_config_id = collector.get_or_create_descr_gen_config(hw_info_id, descr_gen_prompt_id, llm_id)
+    desc_gen_config_id = collector.get_or_create_description_generation_config(hw_info_id, description_generation_prompt_id, llm_id)
     return desc_gen_config_id,sim_metric_id,selection_process_id, embedding_model_id, sql_gen_config_id
 
 @st.cache_resource

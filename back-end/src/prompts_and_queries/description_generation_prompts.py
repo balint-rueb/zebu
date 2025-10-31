@@ -1,4 +1,4 @@
-DESCR_GEN_PROMPT = """You are a tool that extracts and describes information from a database schema. 
+DESCRIPTION_GENERATION_PROMPT = """You are a tool that extracts and describes information from a database schema. 
 Your task is to analyze the provided table schema and generate a raw JSON object containing descriptions for the table, its columns, and any foreign key relationships.
  The output must be a valid JSON object with no surrounding code fences (e.g., ```json), markup, comments, or additional text of any kind.
 

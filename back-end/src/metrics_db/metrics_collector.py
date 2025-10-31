@@ -8,7 +8,7 @@ from metrics_db.models import *
 from metrics_db.utils import get_current_hardware_info
 
 from utils.configs import chroma_db_config, llm_config, ollama_config
-from prompts_and_queries.descr_gen_prompts import DESCR_GEN_PROMPT
+from prompts_and_queries.description_generation_prompts import DESCRIPTION_GENERATION_PROMPT
 from prompts_and_queries.sql_gen_prompts import SQL_GEN_PROMPT
 from prompts_and_queries.nlq_and_gs import nlq_and_gold_standard_sql
 
@@ -19,7 +19,7 @@ class MetricsCollector:
     """
     MODEL_CLASSES = [
         TargetTable, TargetColumn, Hardware, LLM, EmbeddingModel, SimMetric, NLQ,
-        DescrGenPrompt, SQLGenPrompt, DescrGenConfig, DescriptionRun, TableDescription,
+        DescriptionGenerationPrompt, SQLGenPrompt, DescriptionGenerationConfig, DescriptionRun, TableDescription,
         ColumnDescription, TableSimScore, ColumnSimScore, SelectionProcess,
         SQLGenConfig, SQLGenMetrics
     ]
@@ -101,11 +101,11 @@ class MetricsCollector:
             db.flush()
         return nlq.id
 
-    def get_or_create_descr_gen_prompt(self, db: Session, prompt_text: str = DESCR_GEN_PROMPT) -> int:
+    def get_or_create_description_generation_prompt(self, db: Session, prompt_text: str = DESCRIPTION_GENERATION_PROMPT) -> int:
         """Get or create a description generation prompt."""
-        prompt = db.query(DescrGenPrompt).filter_by(prompt=prompt_text).first()
+        prompt = db.query(DescriptionGenerationPrompt).filter_by(prompt=prompt_text).first()
         if not prompt:
-            prompt = DescrGenPrompt(prompt=prompt_text)
+            prompt = DescriptionGenerationPrompt(prompt=prompt_text)
             db.add(prompt)
             db.flush()
         return prompt.id
@@ -137,29 +137,29 @@ class MetricsCollector:
             db.flush()
         return target_column.id
 
-    def get_or_create_descr_gen_config(self, db: Session, hw_id: int, prompt_id: int, llm_id: int, model_params_id: int) -> int:
+    def get_or_create_description_generation_config(self, db: Session, hw_id: int, prompt_id: int, llm_id: int, model_params_id: int) -> int:
         """Get or create a description generation configuration."""
-        descr_gen_config = db.query(DescrGenConfig).filter_by(
+        description_generation_config = db.query(DescriptionGenerationConfig).filter_by(
             hw_id=hw_id, prompt_id=prompt_id, llm_id=llm_id,
             model_params_id=model_params_id
         ).first()
-        if not descr_gen_config:
-            descr_gen_config = DescrGenConfig(
+        if not description_generation_config:
+            description_generation_config = DescriptionGenerationConfig(
                 hw_id=hw_id, prompt_id=prompt_id, llm_id=llm_id,
                 model_params_id=model_params_id
             )
-            db.add(descr_gen_config)
+            db.add(description_generation_config)
             db.flush()
-        return descr_gen_config.id
+        return description_generation_config.id
 
-    def get_or_create_description_run(self, db: Session, descr_gen_config_id: int,  hallucinated_columns: int, run_number: int = 1, hallucinated_tables: int = 0) -> int:
+    def get_or_create_description_run(self, db: Session, description_generation_config_id: int,  hallucinated_columns: int, run_number: int = 1, hallucinated_tables: int = 0) -> int:
         """Get or create a description run."""
         description_run = db.query(DescriptionRun).filter_by(
-            run=run_number, descr_gen_config_id=descr_gen_config_id
+            run=run_number, description_generation_config_id=description_generation_config_id
         ).first()
         if not description_run:
             description_run = DescriptionRun(
-                descr_gen_config_id=descr_gen_config_id,
+                description_generation_config_id=description_generation_config_id,
                 hallucinated_columns=hallucinated_columns,
                 hallucinated_tables=hallucinated_tables
             )

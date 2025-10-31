@@ -3,11 +3,15 @@ from typing import Callable
 import asyncio
 
 # Import the high-level stage components
-from ui_components.stage_one_descr_config import StageOne
-from ui_components.stage_two_generate_descr import StageTwo
+from ui_components.stage_one_description_config import StageOne
+from ui_components.stage_two_generate_descriptions import StageTwo
 from ui_components.stage_three_embedding import StageThree
 from ui_components.stage_four_sql_config import StageFour
 from ui_components.chat_interface import ChatInterface
+import logging
+
+#set log config for all loggers
+logging.basicConfig(level=logging.INFO)
 
 # --- Main UI Page ---
 @ui.page('/')
@@ -77,6 +81,7 @@ async def main_page():
                         # Place a label inside the slot and apply your desired text styles
                         ui.label('Stage 4: SQL Generation Setup').classes('text-xl font-semibold text-black-800')
                     
+                    
                     def finalize_workflow():
                         """Marks the workflow as complete, closes the expander, and enables the chat."""
                         app.storage.client['workflow_complete'] = True
@@ -88,6 +93,7 @@ async def main_page():
                         on_back=lambda: (stage4_expander.close(), stage3_expander.open())
                     )
                     await stage_four.load_and_build()
+
 # --- Row for the Chat Interface, placed below the main workflow row ---
     with ui.row().classes('w-full justify-center pt-8'):
         with ui.column().classes('w-3/4 items-center gap-4'):
@@ -101,5 +107,4 @@ async def main_page():
             # This container shows the actual ChatInterface when the workflow is complete.
             with ui.column().classes('w-full').bind_visibility_from(app.storage.client, 'workflow_complete'):
                 ChatInterface()
-
 ui.run()

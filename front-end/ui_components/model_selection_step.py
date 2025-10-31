@@ -1,7 +1,7 @@
 # file: ui_components/model_selection.py
 
 from nicegui import ui, app
-from ui_components.descr_gen_config import DescrGenConfigUI 
+from ui_components.description_generation_config_ui import DescriptionGenerationConfigUI 
 from api_calls import pull_model
 
 class ModelSelectionStep:
@@ -26,7 +26,7 @@ class ModelSelectionStep:
         self.selected_model_label = ui.label('No model selected.') \
             .classes('mt-4 text-center w-full font-semibold text-blue-700')
 
-        DescrGenConfigUI()
+        DescriptionGenerationConfigUI()
         
         # Restore selection after UI is built
         self._restore_selection()

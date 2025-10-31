@@ -5,7 +5,7 @@ from typing import Callable
 # Import the original step components that make up this stage
 from .model_selection_step import ModelSelectionStep
 from .descr_prompt_selector import DescrPromptSelector
-from .descr_config_submission_step import DescrConfigSubmissionStep
+from .description_generation_config_submission_step import DescriptionGenerationConfigSubmissionStep
 
 # Import API calls needed for this stage
 from api_calls import get_hardware_info, get_available_models
@@ -75,6 +75,6 @@ class StageOne:
             with ui.step('Submit Configuration'):
                 # We pass our on_complete callback to the submission step.
                 # It will be called upon successful submission.
-                DescrConfigSubmissionStep(on_success=self.on_complete)
+                DescriptionGenerationConfigSubmissionStep(on_success=self.on_complete)
                 with ui.stepper_navigation():
                     ui.button('Previous', on_click=stepper.previous).props('flat')

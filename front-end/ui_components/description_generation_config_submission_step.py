@@ -1,12 +1,12 @@
 from typing import Callable
 from nicegui import ui, app
-from api_calls import submit_descr_gen_config
+from api_calls import submit_description_generation_config
 import logging
 
 # Set up logging
 logger = logging.getLogger(__name__)
 
-class DescrConfigSubmissionStep:
+class DescriptionGenerationConfigSubmissionStep:
     def __init__(self, on_success: Callable):
         self.on_sucess = on_success
         self.build()
@@ -19,10 +19,10 @@ class DescrConfigSubmissionStep:
     async def handle_submit(self):
         """Handles the API call and updates the UI."""
         self.result_label.set_text('Submitting configuration...')
-        config_id = await submit_descr_gen_config()
+        config_id = await submit_description_generation_config()
         if config_id is not None and config_id >= 0:
             self.result_label.set_text(f'✅ Success! Configuration ID: {config_id}')
-            app.storage.client['descr_gen_config_id'] = config_id
+            app.storage.client['description_generation_config_id'] = config_id
             self.on_sucess()
         elif config_id == -1:
             self.result_label.set_text('❌ Submission failed due to a request error.')

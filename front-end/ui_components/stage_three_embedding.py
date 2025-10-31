@@ -49,7 +49,7 @@ class StageThree:
         )
 
         try:
-            self.config_id = app.storage.client.get('descr_gen_config_id', -1)
+            self.config_id = app.storage.client.get('description_generation_config_id', -1)
             self.run = app.storage.client.get('run_id',-1)
             await generate_embeddings(self.model_input.value, self.config_id, self.run)
 
