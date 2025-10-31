@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from db_engine import get_db
 from repositories import metrics_collector
 from chroma_db_client import chroma_client
-from api.service import get_descr_gen_prompts as gdgp
+from api.service import get_description_generation_prompts as gdgp
 from api.service import get_sql_gen_prompts as gsgp
 from api.service import get_predefined_questions as get_questions
 
@@ -51,7 +51,7 @@ def test_api():
     return "API is alive"
 
 @router.get("/descr-gen-prompts")
-def get_descr_gen_prompts(db: Session = Depends(get_db)):
+def get_description_generation_prompts(db: Session = Depends(get_db)):
     return gdgp(db) 
 
 @router.post("/submit-description-gen-config")
@@ -60,7 +60,7 @@ def submit_description_gen_config(config: DescriptionGenConfig, db: Session = De
     id = process_description_gen_config(config, db)
 
     db.commit()  # Commit the transaction to save changes
-    return {"descr_gen_config_id": id}  
+    return {"description_generation_config_id": id}  
 
 #FastAPI uses type hints to convert string URL variables to what you type hint, pretty neat
 @router.get("/check-descr-run/{id}")

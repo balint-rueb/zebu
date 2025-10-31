@@ -43,7 +43,7 @@ async def get_available_models():
         # Return an empty list on error so the UI can handle it gracefully
         return []
     
-async def submit_descr_gen_config():
+async def submit_description_generation_config():
     """Handles the submission of the configuration."""
     url = "http://back-end:8000/api/submit-description-gen-config"
     
@@ -83,18 +83,18 @@ async def submit_descr_gen_config():
         "seed": app.storage.client.get('seed'),
         "stop" : app.storage.client.get('stop')
     }
-    descr_gen_config = {
+    description_generation_config = {
         "model_name":  app.storage.client.get('model_name'),
         "prompt_id": app.storage.client.get('selected_prompt_id'),
         "hardware_info": hardware_info,
         "model_params": model_params
     }
-    logger.info(f"Submitting description generation config: {descr_gen_config}")
+    logger.info(f"Submitting description generation config: {description_generation_config}")
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.post(url, json=descr_gen_config,timeout=10.0)
+            response = await client.post(url, json=description_generation_config,timeout=10.0)
             response.raise_for_status()
-            return response.json().get("descr_gen_config_id", -1)
+            return response.json().get("description_generation_config_id", -1)
     except httpx.RequestError as e:
         ui.notify(f"Error submitting descr config: {e}", color='negative')
         return -1

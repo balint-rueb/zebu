@@ -3,8 +3,8 @@ from typing import Callable
 import asyncio
 
 # Import the high-level stage components
-from ui_components.stage_one_descr_config import StageOne
-from ui_components.stage_two_generate_descr import StageTwo
+from ui_components.stage_one_description_config import StageOne
+from ui_components.stage_two_generate_descriptions import StageTwo
 from ui_components.stage_three_embedding import StageThree
 from ui_components.stage_four_sql_config import StageFour
 from ui_components.chat_interface import ChatInterface

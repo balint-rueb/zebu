@@ -39,7 +39,7 @@ class MonolithicGenerator(BaseDescriptionGenerator):
         """
          # 1. Create the DescriptionRun record FIRST with initial counts of 0.
         new_run = DescriptionRun(
-            descr_gen_config_id=id,
+            description_generation_config_id=id,
             hallucinated_tables=0,  # Placeholder
             hallucinated_columns=0 # Placeholder
         )
@@ -55,7 +55,7 @@ class MonolithicGenerator(BaseDescriptionGenerator):
 
         hallucinated_columns_count = 0
         hallucinated_tables_count = 0
-        
+
         # Iterate over each table in the schema
         for table_name, table_data in json_schema.items():
             # Pass the session to prevent creating new transactions

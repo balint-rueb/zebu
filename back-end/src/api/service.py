@@ -99,8 +99,8 @@ def collect_sql_metrics(metrics_collector,sql,nlq_id,sql_gen_config_id, run_id, 
     )
     logger.info("SQL metrics collected successfully.")
 
-def get_descr_gen_prompts(db: Session):
-    query = select(DescrGenPrompt)
+def get_description_generation_prompts(db: Session):
+    query = select(DescriptionGenerationPrompt)
     rows = db.execute(query).scalars().all()
     result = {}
     for row in rows:
@@ -134,14 +134,14 @@ def process_description_gen_config(config: DescriptionGenConfig, db: Session) ->
     )
     #4. The prompt always exists as it is selected from existing prompts.
     #5. Check if the description generation configuration exists. If not, create it.
-    descr_gen_config_id = metrics_collector.get_or_create_descr_gen_config(
+    description_generation_config_id = metrics_collector.get_or_create_description_generation_config(
         db=db,
         hw_id=hw_id,
         prompt_id=prompt_id,
         llm_id=llm_id,
         model_params_id=model_params_id
     )
-    return descr_gen_config_id
+    return description_generation_config_id
 
 
 def check_runs(id: int,db: Session) -> dict:
@@ -160,7 +160,7 @@ def check_runs(id: int,db: Session) -> dict:
         return {} # Can't proceed if the directory doesn't exist
 
     logger.info(f"Identifying description runs for config ID: {id}")
-    query = select(DescriptionRun).where(DescriptionRun.descr_gen_config_id == id)
+    query = select(DescriptionRun).where(DescriptionRun.description_generation_config_id == id)
     rows = db.execute(query).scalars().all()
 
     logger.info(f"Avail. files {available_files}")
@@ -169,7 +169,7 @@ def check_runs(id: int,db: Session) -> dict:
     
     # For each database row, perform a fast check against the set of filenames.
     for row in rows:
-        config_id = row.descr_gen_config_id
+        config_id = row.description_generation_config_id
         run_id = row.run
         
         expected_filename = f"descr_config_id_{config_id}_run_{run_id}.json"
@@ -203,9 +203,9 @@ def generate_descriptions(id: int, db: Session):
     with open("./src/json_schema.json") as f:
         json_schema = json.load(f)
 
-    DESCR_GEN_PROMPT = ""
+    DESCRIPTION_GENERATION_PROMPT = ""
 
-    query = select(DescrGenConfig).where(DescrGenConfig.id == id)
+    query = select(DescriptionGenerationConfig).where(DescriptionGenerationConfig.id == id)
     
     # 2. Execute the query to get the single configuration object.
     config_object = db.execute(query).scalar_one_or_none()
@@ -216,8 +216,8 @@ def generate_descriptions(id: int, db: Session):
     if config_object is None:
         logger.error(f"No DescriptionGenConfig found with ID {id}")
         raise ValueError(f"No DescriptionGenConfig found with ID {id}")
-    DESCR_GEN_PROMPT = config_object.prompt.prompt
-    logger.info(f"Using prompt ID {config_object.prompt_id}: {DESCR_GEN_PROMPT}")
+    DESCRIPTION_GENERATION_PROMPT = config_object.prompt.prompt
+    logger.info(f"Using prompt ID {config_object.prompt_id}: {DESCRIPTION_GENERATION_PROMPT}")
     model = config_object.llm.model_name
     model_params = config_object.model_parameters.to_dict()
 
@@ -227,7 +227,7 @@ def generate_descriptions(id: int, db: Session):
    
     # 2. Create the DescriptionRun record FIRST with initial counts of 0.
     new_run = DescriptionRun(
-        descr_gen_config_id=id,
+        description_generation_config_id=id,
         hallucinated_tables=0,  # Placeholder
         hallucinated_columns=0 # Placeholder
     )
@@ -249,7 +249,7 @@ def generate_descriptions(id: int, db: Session):
         # Pass the session to prevent creating new transactions
         table_id = metrics_collector.get_or_create_target_table(db,table_name )
         table_data["table_name"] = table_name
-        prompt = Template(DESCR_GEN_PROMPT).substitute(TABLE_SCHEMA=json.dumps(table_data, indent=4))
+        prompt = Template(DESCRIPTION_GENERATION_PROMPT).substitute(TABLE_SCHEMA=json.dumps(table_data, indent=4))
         logger.info(f"Generating description for table: {table_name}")
         payload={
             "model": model,
