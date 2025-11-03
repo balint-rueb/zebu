@@ -26,7 +26,10 @@ from chromadb.utils import embedding_functions
 from utils.configs import chroma_db_config
 
 #import singletons from repositories to ensure only one instance is used across the app
-from repositories import chroma_client, target_connection_pool
+from repositories import chroma_client, target_connection_pool, description_generator_factory
+
+#import description generation methods
+from description_generation.description_generator_factory import GeneratorType, DescriptionGeneratorFactory
 
 
 logger = logging.getLogger(__name__)
@@ -197,127 +200,67 @@ def generate_descriptions(id: int, db: Session):
     Generates descriptions and logs them atomically by creating a run first,
     then updating it with final counts.
     """
+
+    # --- 1. SETUP PHASE ---
     logger.info("Starting description generation process...")
 
     json_schema = {}
     with open("./src/json_schema.json") as f:
         json_schema = json.load(f)
 
-    DESCRIPTION_GENERATION_PROMPT = ""
-
+    # 1. Retrieve the DescriptionGenConfig from the database using the provided ID.
     query = select(DescriptionGenerationConfig).where(DescriptionGenerationConfig.id == id)
     
-    # 2. Execute the query to get the single configuration object.
     config_object = db.execute(query).scalar_one_or_none()
     
-
-    # The prompt object is available at config_object.prompt
-    # The actual prompt text is at config_object.prompt.prompt
     if config_object is None:
         logger.error(f"No DescriptionGenConfig found with ID {id}")
         raise ValueError(f"No DescriptionGenConfig found with ID {id}")
-    DESCRIPTION_GENERATION_PROMPT = config_object.prompt.prompt
-    logger.info(f"Using prompt ID {config_object.prompt_id}: {DESCRIPTION_GENERATION_PROMPT}")
-    model = config_object.llm.model_name
-    model_params = config_object.model_parameters.to_dict()
-
-        
     
-    # 1. Start a single database session to manage the entire transaction.
-   
-    # 2. Create the DescriptionRun record FIRST with initial counts of 0.
-    new_run = DescriptionRun(
+   # 2. Create the DescriptionRun record (needed by every generation method) with initial counts of 0.
+    run = DescriptionRun(
         description_generation_config_id=id,
         hallucinated_tables=0,  # Placeholder
         hallucinated_columns=0 # Placeholder
     )
-    db.add(new_run)
+    db.add(run)
     
     # VERY IMPORTANT: Flush the session to send the INSERT to the DB and get the new ID.
     # This does NOT commit the transaction yet.
     db.flush()
-    run_id = new_run.id
-    run_num = new_run.run 
-    logger.info(f"Created new DescriptionRun with temporary ID: {run_id}")
-    logger.info(f"Run number: {new_run.run}")
+    logger.info(f"Created new DescriptionRun with temporary ID: {run.run_id}")
+    logger.info(f"Run number: {run.run}")
 
-    hallucinated_columns_count = 0
 
-    #TODO: implement different description generation strategies
-    # Iterate over each table in the schema
-    for table_name, table_data in json_schema.items():
-        # Pass the session to prevent creating new transactions
-        table_id = metrics_collector.get_or_create_target_table(db,table_name )
-        table_data["table_name"] = table_name
-        prompt = Template(DESCRIPTION_GENERATION_PROMPT).substitute(TABLE_SCHEMA=json.dumps(table_data, indent=4))
-        logger.info(f"Generating description for table: {table_name}")
-        payload={
-            "model": model,
-            "prompt": prompt,
-            "stream": False,
-            "options":model_params
-        }
-        logger.info(f"Sending request to LLM with payload: {payload}")
-        try:
-            response = requests.post(
-                "http://ollama:11434/api/generate",
-                json=payload,
-                timeout=60
-            )
-            response.raise_for_status()
-            logger.debug(response.text)
-            llm_output_str = response.json().get("response", "{}")
-            logger.info(f"LLM output for table '{table_name}': {llm_output_str}")
-            description = json.loads(llm_output_str)
-        
-            # 3. Use the new 'run_id' from the record we just created.
-            table_desc = description.get("table_description", "")
-            json_schema[table_name]["description"] = table_desc
-            logger.info(f"Table description for '{table_name}': {table_desc}")
-            # 4. Pass the 'session' object to the collector method.
+    # 3. Use the factory to create the appropriate generator.
+    try:
+        # Get the generation method ID from the config
+        generator_method_id = config_object.description_generation_method_id
+    
+        generator = description_generator_factory.create_generator(
+            generator_method_id=generator_method_id,
+            config=config_object
+        )
+        logger.info(f"Using generator: {type(generator).__name__}")
 
-            #TODO: save/collect table description id!
-            table_description_id = metrics_collector.get_or_create_table_description(db,run_id, table_id, table_desc)
+    except ValueError as e:
+        logger.error(f"Failed to create generator: {e}")
+        raise
 
-            for col_data in description.get("columns", []):
-                if not isinstance(col_data, dict) or "column_name" not in col_data:
-                    continue
-                col_name = col_data["column_name"]
-                logger.info(f"Processing column '{col_name}' for table '{table_name}'")
+    # --- 2. GENERATION PHASE --- 
+    json_schema, 
+    run = generator.generate(json_schema=json_schema, db_session=db, run=run)
 
-                #checks if the column exists in the original schema
-                if col_name in json_schema[table_name]["columns"]:
-                    col_id = metrics_collector.get_or_create_target_column(db,table_id, col_name)
-                    col_desc = col_data.get("column_description", "")
-                    col_desc = col_desc if col_desc is not None else ""
-                    logger.info(f"Column '{col_name}' has description '{col_desc}'")
-                    metrics_collector.get_or_create_column_description(db,run_id, col_id, col_desc)
-                    
-                    # Update local schema object
-                    json_schema[table_name]["columns"][col_name]["description"] = col_desc
-                    json_schema[table_name]["columns"][col_name]["foreign_key_info"] = col_data.get("foreign_key_description", "")
-                else:
-                    #column doesnt exist in original schema, count as hallucinated column
-                    logger.warning(f"LLM hallucinated column '{col_name}' for table '{table_name}'.")
-                    hallucinated_columns_count += 1
-        except requests.exceptions.RequestException as e:
-            logger.error(f"API request failed for table '{table_name}': {e}")
-            continue
-        except json.JSONDecodeError:
-            logger.error(f"Failed to decode JSON from LLM response for table '{table_name}'.")
-            continue
-
-    # 5. After the loop, update the hallucination count on the original object.
-    logger.info(f"Final hallucinated columns detected: {hallucinated_columns_count}")
-    new_run.hallucinated_columns = hallucinated_columns_count
-
-    logger.info(f"Updating run {run_num} with final counts and committing transaction.")
+    # --- 3. FINALIZATION PHASE ---
+    logger.info(f"Final hallucinated columns detected: {run.hallucinated_columns}")
+    logger.info(f"Final hallucinated tables detected: {run.hallucinated_tables}")
+    logger.info(f"Updating run {run.run_num} with final counts and committing transaction.")
 
     logger.info("Description generation process completed successfully.")
-    with open(f'./src/generated_descriptions/descr_config_id_{id}_run_{run_num}.json', 'w') as f:
+    with open(f'./src/generated_descriptions/descr_config_id_{id}_run_{run.run_num}.json', 'w') as f:
         json.dump(json_schema, f, indent=2)
         logger.info("JSON schema with descriptions written to disk.")
-    r = {run_num: json_schema}
+    r = {run.run_num: json_schema}
     return r
 
 
