@@ -90,7 +90,7 @@
         "nullable": true,
         "constraints": [],
         "foreign_key": {
-          "table": "health_care_providers_payers",
+          "table": "payers",
           "column": "id"
         }
       },
@@ -180,7 +180,7 @@
         "nullable": true,
         "constraints": [],
         "foreign_key": {
-          "table": "health_care_providers_payers",
+          "table": "payers",
           "column": "id"
         }
       },
@@ -204,36 +204,12 @@
         "nullable": true,
         "constraints": [],
         "foreign_key": {
-          "table": "applied_treatments",
+          "table": "treatment_definitions",
           "column": "id"
         }
       },
       "updated_at": {
         "type": "timestamp without time zone",
-        "nullable": true,
-        "constraints": []
-      }
-    }
-  },
-  "ar_internal_metadata": {
-    "columns": {
-      "created_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "key": {
-        "type": "character varying",
-        "nullable": false,
-        "constraints": []
-      },
-      "updated_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "value": {
-        "type": "character varying",
         "nullable": true,
         "constraints": []
       }
@@ -400,7 +376,11 @@
       "beneficiary_area_id": {
         "type": "uuid",
         "nullable": false,
-        "constraints": []
+        "constraints": [],
+        "foreign_key": {
+          "table": "areas",
+          "column": "id"
+        }
       },
       "beneficiary_hashed_id": {
         "type": "character varying",
@@ -446,7 +426,7 @@
         "nullable": false,
         "constraints": [],
         "foreign_key": {
-          "table": "health_care_providers_payers",
+          "table": "payers",
           "column": "id"
         }
       },
@@ -492,12 +472,20 @@
       "beneficiary_area_id": {
         "type": "uuid",
         "nullable": true,
-        "constraints": []
+        "constraints": [],
+        "foreign_key": {
+          "table": "areas",
+          "column": "id"
+        }
       },
       "beneficiary_id": {
         "type": "uuid",
         "nullable": true,
-        "constraints": []
+        "constraints": [],
+        "foreign_key": {
+          "table": "beneficiaries",
+          "column": "id"
+        }
       },
       "beneficiary_sex": {
         "type": "character varying",
@@ -586,7 +574,7 @@
         "nullable": true,
         "constraints": [],
         "foreign_key": {
-          "table": "health_care_providers_payers",
+          "table": "payers",
           "column": "id"
         }
       },
@@ -648,7 +636,7 @@
         "nullable": true,
         "constraints": [],
         "foreign_key": {
-          "table": "claims_medical_conditions",
+          "table": "medical_conditions",
           "column": "id"
         }
       },
@@ -674,7 +662,11 @@
       "external_payer_id": {
         "type": "uuid",
         "nullable": true,
-        "constraints": []
+        "constraints": [],
+        "foreign_key": {
+          "table": "payers",
+          "column": "id"
+        }
       },
       "id": {
         "type": "uuid",
@@ -691,7 +683,7 @@
         "nullable": true,
         "constraints": [],
         "foreign_key": {
-          "table": "health_care_providers_payers",
+          "table": "payers",
           "column": "id"
         }
       },
@@ -761,16 +753,16 @@
       "answer_id": {
         "type": "uuid",
         "nullable": false,
-        "constraints": [],
-        "foreign_key": {
-          "table": "data_collection_form_answers",
-          "column": "id"
-        }
+        "constraints": []
       },
       "beneficiary_id": {
         "type": "uuid",
         "nullable": true,
-        "constraints": []
+        "constraints": [],
+        "foreign_key": {
+          "table": "beneficiaries",
+          "column": "id"
+        }
       },
       "coverage_scheme_id": {
         "type": "uuid",
@@ -784,11 +776,7 @@
       "data_collection_form_id": {
         "type": "uuid",
         "nullable": true,
-        "constraints": [],
-        "foreign_key": {
-          "table": "data_collection_form_answers",
-          "column": "id"
-        }
+        "constraints": []
       },
       "human_readable_identifier": {
         "type": "character varying",
@@ -808,49 +796,6 @@
       "updated_at": {
         "type": "timestamp without time zone",
         "nullable": true,
-        "constraints": []
-      }
-    }
-  },
-  "data_sources_data_points": {
-    "columns": {
-      "chart_type": {
-        "type": "character varying",
-        "nullable": true,
-        "constraints": []
-      },
-      "created_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "data_source_id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": [],
-        "foreign_key": {
-          "table": "data_sources_data_points",
-          "column": "id"
-        }
-      },
-      "document": {
-        "type": "jsonb",
-        "nullable": true,
-        "constraints": []
-      },
-      "id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "indicator_identifier": {
-        "type": "character varying",
-        "nullable": true,
-        "constraints": []
-      },
-      "updated_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
         "constraints": []
       }
     }
@@ -935,7 +880,7 @@
         "nullable": false,
         "constraints": [],
         "foreign_key": {
-          "table": "health_care_providers_payers",
+          "table": "payers",
           "column": "id"
         }
       },
@@ -1014,280 +959,6 @@
       }
     }
   },
-  "personal_data_admins": {
-    "columns": {
-      "aasm_state": {
-        "type": "character varying",
-        "nullable": true,
-        "constraints": []
-      },
-      "country": {
-        "type": "character varying",
-        "nullable": true,
-        "constraints": []
-      },
-      "created_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "deleted_at": {
-        "type": "timestamp without time zone",
-        "nullable": true,
-        "constraints": []
-      },
-      "first_name": {
-        "type": "text",
-        "nullable": true,
-        "constraints": []
-      },
-      "id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "last_name": {
-        "type": "text",
-        "nullable": true,
-        "constraints": []
-      },
-      "msisdn": {
-        "type": "text",
-        "nullable": true,
-        "constraints": []
-      },
-      "updated_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      }
-    }
-  },
-  "personal_data_beneficiaries": {
-    "columns": {
-      "beneficiary_id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "created_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "date_of_birth": {
-        "type": "date",
-        "nullable": true,
-        "constraints": []
-      },
-      "id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "membership_number": {
-        "type": "character varying",
-        "nullable": true,
-        "constraints": []
-      },
-      "policy_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "updated_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "uploaded_by_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "uploaded_by_type": {
-        "type": "character varying",
-        "nullable": true,
-        "constraints": []
-      }
-    }
-  },
-  "personal_data_claims": {
-    "columns": {
-      "approved_at": {
-        "type": "timestamp without time zone",
-        "nullable": true,
-        "constraints": []
-      },
-      "approved_by_admin_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "beneficiary_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "created_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "created_by_generic_agent_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "declined_at": {
-        "type": "timestamp without time zone",
-        "nullable": true,
-        "constraints": []
-      },
-      "declined_by_admin_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "marked_as_paid_at": {
-        "type": "timestamp without time zone",
-        "nullable": true,
-        "constraints": []
-      },
-      "marked_as_paid_by_admin_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "policy_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "settled_at": {
-        "type": "timestamp without time zone",
-        "nullable": true,
-        "constraints": []
-      },
-      "settled_by_admin_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "transcribed_at": {
-        "type": "timestamp without time zone",
-        "nullable": true,
-        "constraints": []
-      },
-      "transcribed_by_admin_id": {
-        "type": "uuid",
-        "nullable": true,
-        "constraints": []
-      },
-      "updated_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      }
-    }
-  },
-  "personal_data_generic_agents": {
-    "columns": {
-      "aasm_state": {
-        "type": "character varying",
-        "nullable": true,
-        "constraints": []
-      },
-      "country": {
-        "type": "character varying",
-        "nullable": true,
-        "constraints": []
-      },
-      "created_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "deleted_at": {
-        "type": "timestamp without time zone",
-        "nullable": true,
-        "constraints": []
-      },
-      "first_name": {
-        "type": "text",
-        "nullable": true,
-        "constraints": []
-      },
-      "id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "last_name": {
-        "type": "text",
-        "nullable": true,
-        "constraints": []
-      },
-      "msisdn": {
-        "type": "text",
-        "nullable": true,
-        "constraints": []
-      },
-      "updated_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      }
-    }
-  },
-  "personal_data_ghana_nhis_beneficiaries_datas": {
-    "columns": {
-      "beneficiary_id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "created_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "end_date": {
-        "type": "date",
-        "nullable": true,
-        "constraints": []
-      },
-      "id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "start_date": {
-        "type": "date",
-        "nullable": true,
-        "constraints": []
-      },
-      "updated_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      }
-    }
-  },
-  "schema_migrations": {
-    "columns": {
-      "version": {
-        "type": "character varying",
-        "nullable": false,
-        "constraints": []
-      }
-    }
-  },
   "snomed_terms": {
     "columns": {
       "concept_id": {
@@ -1327,55 +998,16 @@
       }
     }
   },
-  "survey_responses": {
-    "columns": {
-      "answers": {
-        "type": "jsonb",
-        "nullable": true,
-        "constraints": []
-      },
-      "created_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      },
-      "form_id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": [],
-        "foreign_key": {
-          "table": "data_collection_form_answers",
-          "column": "id"
-        }
-      },
-      "id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "metadata": {
-        "type": "jsonb",
-        "nullable": true,
-        "constraints": []
-      },
-      "root_form_id": {
-        "type": "uuid",
-        "nullable": false,
-        "constraints": []
-      },
-      "updated_at": {
-        "type": "timestamp without time zone",
-        "nullable": false,
-        "constraints": []
-      }
-    }
-  },
   "treatment_categories": {
     "columns": {
       "snomed_id_1": {
         "type": "character varying",
         "nullable": true,
-        "constraints": []
+        "constraints": [],
+        "foreign_key": {
+          "table": "snomed_terms",
+          "column": "concept_id"
+        }
       },
       "treatment_category": {
         "type": "character varying",
@@ -1387,7 +1019,7 @@
         "nullable": true,
         "constraints": [],
         "foreign_key": {
-          "table": "applied_treatments",
+          "table": "treatment_definitions",
           "column": "id"
         }
       }
@@ -1433,7 +1065,11 @@
       "snomed_id_1": {
         "type": "bigint",
         "nullable": true,
-        "constraints": []
+        "constraints": [],
+        "foreign_key": {
+          "table": "snomed_terms",
+          "column": "concept_id"
+        }
       },
       "snomed_id_2": {
         "type": "bigint",

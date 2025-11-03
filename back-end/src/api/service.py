@@ -26,10 +26,10 @@ from chromadb.utils import embedding_functions
 from utils.configs import chroma_db_config
 
 #import singletons from repositories to ensure only one instance is used across the app
-from repositories import chroma_client, target_connection_pool, description_generator_factory
+from repositories import chroma_client, target_connection_pool
 
 #import description generation methods
-from description_generation.description_generator_factory import GeneratorType, DescriptionGeneratorFactory
+from api.description_generation.description_generator_factory import GeneratorType, DescriptionGeneratorFactory, description_generator_factory
 
 
 logger = logging.getLogger(__name__)
@@ -106,6 +106,7 @@ def get_description_generation_prompts(db: Session):
     query = select(DescriptionGenerationPrompt)
     rows = db.execute(query).scalars().all()
     result = {}
+    logger.info("Fetching description generation prompts")
     for row in rows:
         logger.info(f"Prompt ID: {row.id}")
         result[row.id] = row.prompt
@@ -228,17 +229,17 @@ def generate_descriptions(id: int, db: Session):
     # VERY IMPORTANT: Flush the session to send the INSERT to the DB and get the new ID.
     # This does NOT commit the transaction yet.
     db.flush()
-    logger.info(f"Created new DescriptionRun with temporary ID: {run.run_id}")
+    logger.info(f"Created new DescriptionRun with temporary ID: {run.id}")
     logger.info(f"Run number: {run.run}")
 
 
     # 3. Use the factory to create the appropriate generator.
     try:
         # Get the generation method ID from the config
-        generator_method_id = config_object.description_generation_method_id
+        #generator_method_id = config_object.description_generation_method_id
     
         generator = description_generator_factory.create_generator(
-            generator_method_id=generator_method_id,
+            generator_method_id=1, #generator_method_id,
             config=config_object
         )
         logger.info(f"Using generator: {type(generator).__name__}")
