@@ -1,4 +1,4 @@
-from base_description_generator import BaseDescriptionGenerator
+from api.description_generation.base_description_generator import BaseDescriptionGenerator
 from typing import Any, Dict, Tuple
 import logging
 import json

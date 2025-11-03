@@ -1,9 +1,9 @@
 from enum import Enum
 from typing import Any
 
-from monolithic_generator import MonolithicGenerator
+from api.description_generation.monolithic_generator import MonolithicGenerator
 
-from base_description_generator import BaseDescriptionGenerator
+from api.description_generation.base_description_generator import BaseDescriptionGenerator
 
 class GeneratorType(Enum):
     """
@@ -74,3 +74,6 @@ class DescriptionGeneratorFactory:
         # Create and return an instance of that class,
         # passing it its required configuration.
         return generator_class(config=config)
+    
+
+description_generator_factory = DescriptionGeneratorFactory()   
