@@ -87,7 +87,8 @@ async def submit_description_generation_config():
         "model_name":  app.storage.client.get('model_name'),
         "prompt_id": app.storage.client.get('selected_prompt_id'),
         "hardware_info": hardware_info,
-        "model_params": model_params
+        "model_params": model_params,
+        "description_generation_method_id": app.storage.client.get('description_generation_method_id')
     }
     logger.info(f"Submitting description generation config: {description_generation_config}")
     try:

@@ -6,6 +6,7 @@ from typing import Callable
 from .model_selection_step import ModelSelectionStep
 from .descr_prompt_selector import DescrPromptSelector
 from .description_generation_config_submission_step import DescriptionGenerationConfigSubmissionStep
+from .description_generation_method_selector import DescriptionGenerationMethodSelector
 
 # Import API calls needed for this stage
 from api_calls import get_hardware_info, get_available_models
@@ -55,8 +56,23 @@ class StageOne:
                     available_models=models,
                     next_button=next_button
                 )
-            
-            # --- Step 1.2: Prompt Selection ---
+
+            # --- Step 1.2: Generation Method Selection ---
+            with ui.step('Generation Method'):
+                ui.label('Select a method for description generation.').classes('text-lg font-semibold')
+                # This label shows the currently selected ID from storage
+                ui.label().bind_text_from(
+                    app.storage.client, 'description_generation_method_id',
+                    lambda id: f'Currently Selected ID: {id if id is not None else "None"}'
+                ).classes('mt-4 text-lg font-bold')
+                
+                # Create the new component
+                await DescriptionGenerationMethodSelector.create()
+                
+                with ui.stepper_navigation():
+                    ui.button('Next', on_click=stepper.next)
+                    ui.button('Previous', on_click=stepper.previous).props('flat')
+            # --- Step 1.3: Prompt Selection ---
             with ui.step('Description Generation Prompt'):
                 ui.label('Select a prompt for description generation.').classes('text-lg font-semibold')
                 ui.label().bind_text_from(
@@ -64,8 +80,9 @@ class StageOne:
                     lambda id: f'Currently Selected ID: {id if id is not None else "None"}'
                 ).classes('mt-4 text-lg font-bold')
                 
-                # This component is assumed to be a class with a static `create` method
-                await DescrPromptSelector.create()
+               
+                DescrPromptSelector()
+                #await DescrPromptSelector.create()
                 
                 with ui.stepper_navigation():
                     ui.button('Next', on_click=stepper.next)

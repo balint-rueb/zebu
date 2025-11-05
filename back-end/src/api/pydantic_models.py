@@ -27,6 +27,7 @@ class DescriptionGenConfig(BaseModel):
     prompt_id: int
     hardware_info: HardwareInfo
     model_params: ModelParameters
+    description_generation_method_id: int
 
 class EmbeddingConfig(BaseModel):
     model_name: str
