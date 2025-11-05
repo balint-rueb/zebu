@@ -30,8 +30,7 @@ script_dir = os.path.dirname(__file__)
 file_path = os.path.join(script_dir, '.', 'json_schema.json')
 
 fk_file_path = os.path.join(script_dir, 'elucid_foreign_keys.json')
-def dummy():
-     pass
+
 def populate_target_tables_and_columns(json_schema):
     logger.info("Populating target tables with initial data...")
     with SessionLocal() as db:

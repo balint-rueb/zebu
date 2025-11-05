@@ -24,6 +24,7 @@ class MonolithicGenerator(BaseDescriptionGenerator):
         logger.info(f"Using prompt ID {config.prompt_id}: {self.PROMPT}")
         self.model = config.llm.model_name
         self.model_params = config.model_parameters.to_dict()
+        logger.info("Created MonolithicGenerator")
     
     def generate(self, 
                  json_schema: Dict[str, Any], 
@@ -39,7 +40,8 @@ class MonolithicGenerator(BaseDescriptionGenerator):
 
         """
         run_id = run.id
-    
+
+        logger.info(f"Type of run object: '{type(run)}'")
         # Iterate over each table in the schema
         for table_name, table_data in json_schema.items():
             # Pass the session to prevent creating new transactions
@@ -53,7 +55,7 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                 "stream": False,
                 "options":self.model_params
             }
-            logger.info(f"Sending request to LLM with payload: {payload}")
+            logger.info(f"Sending request to LLM")
             try:
                 response = requests.post(
                     "http://ollama:11434/api/generate",

@@ -1,0 +1,114 @@
+{
+  "aggregated_data_villages": {
+    "columns": {
+      "area_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "areas",
+          "column": "id"
+        }
+      },
+      "b_age_group_0_5": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_13_19": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_20_29": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_30_49": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_50_59": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_60_on": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_6_12": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_female": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_male": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_treated": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "beneficiaries": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "claims_settled": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "demanded_amount_settled": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "entry_date": {
+        "type": "date",
+        "nullable": true,
+        "constraints": []
+      },
+      "households": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "payer_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "payers",
+          "column": "id"
+        }
+      },
+      "payer_name": {
+        "type": "text",
+        "nullable": true,
+        "constraints": []
+      },
+      "total_claims": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "village": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": []
+      }
+    }
+  }
+}

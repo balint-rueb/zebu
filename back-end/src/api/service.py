@@ -249,19 +249,18 @@ def generate_descriptions(id: int, db: Session):
         raise
 
     # --- 2. GENERATION PHASE --- 
-    json_schema, 
-    run = generator.generate(json_schema=json_schema, db_session=db, run=run)
+    json_schema,run = generator.generate(json_schema=json_schema, db_session=db, run=run)
 
     # --- 3. FINALIZATION PHASE ---
     logger.info(f"Final hallucinated columns detected: {run.hallucinated_columns}")
     logger.info(f"Final hallucinated tables detected: {run.hallucinated_tables}")
-    logger.info(f"Updating run {run.run_num} with final counts and committing transaction.")
+    logger.info(f"Updating run {run.run} with final counts and committing transaction.")
 
     logger.info("Description generation process completed successfully.")
-    with open(f'./src/generated_descriptions/descr_config_id_{id}_run_{run.run_num}.json', 'w') as f:
+    with open(f'./src/generated_descriptions/descr_config_id_{id}_run_{run.run}.json', 'w') as f:
         json.dump(json_schema, f, indent=2)
         logger.info("JSON schema with descriptions written to disk.")
-    r = {run.run_num: json_schema}
+    r = {run.run: json_schema}
     return r
 
 
