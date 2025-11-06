@@ -137,16 +137,16 @@ class MetricsCollector:
             db.flush()
         return target_column.id
 
-    def get_or_create_description_generation_config(self, db: Session, hw_id: int, prompt_id: int, llm_id: int, model_params_id: int) -> int:
+    def get_or_create_description_generation_config(self, db: Session, hw_id: int, prompt_id: int, llm_id: int, model_params_id: int, description_generation_method_id: int) -> int:
         """Get or create a description generation configuration."""
         description_generation_config = db.query(DescriptionGenerationConfig).filter_by(
             hw_id=hw_id, prompt_id=prompt_id, llm_id=llm_id,
-            model_params_id=model_params_id
+            model_params_id=model_params_id, description_generation_method_id=description_generation_method_id
         ).first()
         if not description_generation_config:
             description_generation_config = DescriptionGenerationConfig(
                 hw_id=hw_id, prompt_id=prompt_id, llm_id=llm_id,
-                model_params_id=model_params_id
+                model_params_id=model_params_id, description_generation_method_id=description_generation_method_id
             )
             db.add(description_generation_config)
             db.flush()

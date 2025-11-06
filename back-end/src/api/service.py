@@ -102,14 +102,58 @@ def collect_sql_metrics(metrics_collector,sql,nlq_id,sql_gen_config_id, run_id, 
     )
     logger.info("SQL metrics collected successfully.")
 
-def get_description_generation_prompts(db: Session):
+def get_description_generation_prompts(
+    db: Session, 
+    method_id: int | None  # Accepting None is crucial
+):
+    """
+    Fetches description generation prompts.
+    - If method_id is provided, it filters by that method.
+    - If method_id is None, it returns ALL prompts.
+    """
+    
+    # 1. Start with the base query to select all prompts
     query = select(DescriptionGenerationPrompt)
+
+    # 2. Conditionally add the filter if method_id is NOT None
+    if method_id is not None:
+        logger.info(f"Fetching prompts for method_id: {method_id}")
+        query = (
+            query
+            .join(DescriptionGenerationPrompt.description_generation_methods)
+            .where(DescriptionGenerationMethod.id == method_id)
+        )
+    else:
+        logger.info("No method_id provided, fetching all prompts.")
+    
+    # 3. Execute the query (which is either filtered or unfiltered)
+    # Using .unique() is good practice when using joins,
+    # even though scalars() often handles it.
+    rows = db.execute(query).scalars().unique().all()
+    
+    # 4. Build the result dictionary {id: prompt_text}
+    result = {row.id: row.prompt for row in rows}
+        
+    return result
+
+def get_description_generation_methods(db: Session):
+    query = select(DescriptionGenerationMethod)
     rows = db.execute(query).scalars().all()
-    result = {}
-    logger.info("Fetching description generation prompts")
+    
+    result = [] 
+    
+    logger.info("Fetching description generation methods")
     for row in rows:
-        logger.info(f"Prompt ID: {row.id}")
-        result[row.id] = row.prompt
+        logger.info(f"Method ID: {row.id}, Name: {row.method_name}")
+
+        # Append a dictionary with all the required fields
+        result.append({
+            "id": row.id,
+            "name": row.method_name, # Aliasing 'method_name' to 'name'
+            "description": row.description
+        })
+        
+    # Return the list of dictionaries
     return result
     
 
@@ -120,6 +164,7 @@ def process_description_gen_config(config: DescriptionGenConfig, db: Session) ->
     model_params = config.model_params
     model_name = config.model_name
     prompt_id = config.prompt_id
+    description_generation_method_id = config.description_generation_method_id
     #Check if an existing config with the same values exist which is done in several steps:
     #1. Check if the hardware configuration exists. If not, create it.
     hw_id,new_hw = metrics_collector.get_or_create_hardware_info(
@@ -143,7 +188,8 @@ def process_description_gen_config(config: DescriptionGenConfig, db: Session) ->
         hw_id=hw_id,
         prompt_id=prompt_id,
         llm_id=llm_id,
-        model_params_id=model_params_id
+        model_params_id=model_params_id,
+        description_generation_method_id=description_generation_method_id
     )
     return description_generation_config_id
 
@@ -236,10 +282,10 @@ def generate_descriptions(id: int, db: Session):
     # 3. Use the factory to create the appropriate generator.
     try:
         # Get the generation method ID from the config
-        #generator_method_id = config_object.description_generation_method_id
+        generator_method_id = config_object.description_generation_method_id
     
         generator = description_generator_factory.create_generator(
-            generator_method_id=1, #generator_method_id,
+            generator_method_id=generator_method_id,
             config=config_object
         )
         logger.info(f"Using generator: {type(generator).__name__}")

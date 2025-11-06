@@ -1,10 +1,11 @@
 
-from fastapi import APIRouter, Depends, Body, Response, status
+from fastapi import APIRouter, Depends, Body, Response, status, Query
 from sqlalchemy.orm import Session
 from db_engine import get_db
 from repositories import metrics_collector
 from chroma_db_client import chroma_client
 from api.service import get_description_generation_prompts as gdgp
+from api.service import get_description_generation_methods as gdgm
 from api.service import get_sql_gen_prompts as gsgp
 from api.service import get_predefined_questions as get_questions
 
@@ -51,8 +52,12 @@ def test_api():
     return "API is alive"
 
 @router.get("/descr-gen-prompts")
-def get_description_generation_prompts(db: Session = Depends(get_db)):
-    return gdgp(db) 
+def get_description_generation_prompts(db: Session = Depends(get_db),method_id:int |None = Query(None)):
+    return gdgp(db, method_id) 
+
+@router.get("/descr-gen-methods")
+def get_description_generation_methods(db: Session = Depends(get_db)):
+    return gdgm(db) 
 
 @router.post("/submit-description-gen-config")
 def submit_description_gen_config(config: DescriptionGenConfig, db: Session = Depends(get_db)):
