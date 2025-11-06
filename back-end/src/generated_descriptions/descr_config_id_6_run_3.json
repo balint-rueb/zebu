@@ -1,0 +1,128 @@
+{
+  "aggregated_data_villages": {
+    "columns": {
+      "area_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "areas",
+          "column": "id"
+        }
+      },
+      "b_age_group_0_5": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_13_19": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_20_29": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_30_49": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_50_59": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_60_on": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_age_group_6_12": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_female": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_male": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "b_treated": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "beneficiaries": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores information about beneficiaries (people) who have received payments from villages.",
+        "foreign_key_info": ""
+      },
+      "claims_settled": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the total amount settled claims made by households in a village.",
+        "foreign_key_info": ""
+      },
+      "demanded_amount_settled": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": []
+      },
+      "entry_date": {
+        "type": "date",
+        "nullable": true,
+        "constraints": []
+      },
+      "households": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the number of households in each village.",
+        "foreign_key_info": ""
+      },
+      "payer_id": {
+        "type": "uuid",
+        "nullable": true,
+        "constraints": [],
+        "foreign_key": {
+          "table": "payers",
+          "column": "id"
+        },
+        "description": "Identifies a payer responsible for making payments to each household.",
+        "foreign_key_info": "References the 'id' column in the 'payers' table."
+      },
+      "payer_name": {
+        "type": "text",
+        "nullable": true,
+        "constraints": []
+      },
+      "total_claims": {
+        "type": "integer",
+        "nullable": true,
+        "constraints": [],
+        "description": "Records the total claims made by households in a village.",
+        "foreign_key_info": ""
+      },
+      "village": {
+        "type": "character varying",
+        "nullable": true,
+        "constraints": [],
+        "description": "Stores the name of the village where each household resides.",
+        "foreign_key_info": ""
+      }
+    },
+    "table_name": "aggregated_data_villages",
+    "description": "The `aggregated_data_villages` table stores aggregated data for villages, including household information, demographic details, claims history, and payment records."
+  }
+}

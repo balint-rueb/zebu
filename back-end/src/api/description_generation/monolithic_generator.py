@@ -1,5 +1,5 @@
-from base_description_generator import BaseDescriptionGenerator
-from typing import Any, Dict
+from api.description_generation.base_description_generator import BaseDescriptionGenerator
+from typing import Any, Dict, Tuple
 import logging
 import json
 from string import Template
@@ -24,11 +24,13 @@ class MonolithicGenerator(BaseDescriptionGenerator):
         logger.info(f"Using prompt ID {config.prompt_id}: {self.PROMPT}")
         self.model = config.llm.model_name
         self.model_params = config.model_parameters.to_dict()
+        logger.info("Created MonolithicGenerator")
     
     def generate(self, 
                  json_schema: Dict[str, Any], 
-                 db_session: Session, 
-                 run_id: int):
+                 db_session: Session,
+                 run: DescriptionRun
+                 )-> Tuple[Dict[str, Any], DescriptionRun]:
         """
         Generates descriptions table wise.
         
@@ -37,25 +39,9 @@ class MonolithicGenerator(BaseDescriptionGenerator):
         :param run_id: The ID for this experimental run.
 
         """
-         # 1. Create the DescriptionRun record FIRST with initial counts of 0.
-        new_run = DescriptionRun(
-            description_generation_config_id=id,
-            hallucinated_tables=0,  # Placeholder
-            hallucinated_columns=0 # Placeholder
-        )
-        db_session.add(new_run)
-        
-        # VERY IMPORTANT: Flush the session to send the INSERT to the DB and get the new ID.
-        # This does NOT commit the transaction yet.
-        db_session.flush()
-        run_id = new_run.id
-        run_num = new_run.run 
-        logger.info(f"Created new DescriptionRun with temporary ID: {run_id}")
-        logger.info(f"Run number: {new_run.run}")
+        run_id = run.id
 
-        hallucinated_columns_count = 0
-        hallucinated_tables_count = 0
-
+        logger.info(f"Type of run object: '{type(run)}'")
         # Iterate over each table in the schema
         for table_name, table_data in json_schema.items():
             # Pass the session to prevent creating new transactions
@@ -69,7 +55,7 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                 "stream": False,
                 "options":self.model_params
             }
-            logger.info(f"Sending request to LLM with payload: {payload}")
+            logger.info(f"Sending request to LLM")
             try:
                 response = requests.post(
                     "http://ollama:11434/api/generate",
@@ -111,10 +97,12 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                     else:
                         #column doesnt exist in original schema, count as hallucinated column
                         logger.warning(f"LLM hallucinated column '{col_name}' for table '{table_name}'.")
-                        hallucinated_columns_count += 1
+                        run.hallucinated_columns += 1
             except requests.exceptions.RequestException as e:
                 logger.error(f"API request failed for table '{table_name}': {e}")
                 continue
             except json.JSONDecodeError:
                 logger.error(f"Failed to decode JSON from LLM response for table '{table_name}'.")
                 continue
+
+        return json_schema, run

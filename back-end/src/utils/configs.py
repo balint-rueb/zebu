@@ -23,7 +23,7 @@ TABLES_TO_EXCLUDE = [
     'personal_data_beneficiaries',
     'personal_data_claims',
     'personal_data_generic_agents',
-    'survey_responses'
+    'survey_responses',
+    'personal_data_ghana_nhis_beneficiaries_datas',
+    'schema_migrations',
 ]
-
-FK_MAPPINGS_PATH = 'utils/elucid_foreign_keys.json'  # Path to foreign key mappings file

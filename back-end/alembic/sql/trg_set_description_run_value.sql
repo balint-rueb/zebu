@@ -1,6 +1,6 @@
 
 -- Drop the trigger first to make the script re-runnable
-DROP TRIGGER IF EXISTS description_run_before_insert ON description_run;
+DROP TRIGGER IF EXISTS trg_set_description_run_value ON description_run;
 
 CREATE TRIGGER trg_set_description_run_value
 BEFORE INSERT ON description_run

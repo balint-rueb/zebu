@@ -1,8 +1,9 @@
 import abc
-from typing import Any, Dict
+from typing import Any, Dict, Tuple
 
 from sqlalchemy.orm import Session
 
+from metrics_db.models import DescriptionRun
 
 class BaseDescriptionGenerator(abc.ABC):
     """
@@ -21,8 +22,9 @@ class BaseDescriptionGenerator(abc.ABC):
     @abc.abstractmethod
     def generate(self, 
                  json_schema: Dict[str, Any], 
-                 db_session: Session, 
-                 run_id: int):
+                 db_session: Session,
+                 run: DescriptionRun
+                 ) -> Tuple[Dict[str, Any], DescriptionRun]:
         """
         The main method to generate descriptions.
         
