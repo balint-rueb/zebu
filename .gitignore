@@ -8,3 +8,5 @@ test.py
 env/*.env
 # Allow .env files containing "example" in the name
 !env/*example*.env
+
+.vscode
