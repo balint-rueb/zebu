@@ -35,6 +35,9 @@ services:
       - ../back-end:/app #mounts project root dir to /app directory inside app container
     ports:
       - 8000:8000 # expose back-end on localhost for testing
+    #command: >
+    #   sh -c "pip install debugpy -q &&
+    #  python -Xfrozen_modules=off -m debugpy --listen 0.0.0.0:5678 --wait-for-client -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload"
   db:
     image: postgres:latest
     env_file:

@@ -265,11 +265,7 @@ def generate_descriptions(id: int, db: Session):
         raise ValueError(f"No DescriptionGenConfig found with ID {id}")
     
    # 2. Create the DescriptionRun record (needed by every generation method) with initial counts of 0.
-    run = DescriptionRun(
-        description_generation_config_id=id,
-        hallucinated_tables=0,  # Placeholder
-        hallucinated_columns=0 # Placeholder
-    )
+    run = DescriptionRun(description_generation_config_id=id)
     db.add(run)
     
     # VERY IMPORTANT: Flush the session to send the INSERT to the DB and get the new ID.
