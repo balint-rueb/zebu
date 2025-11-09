@@ -391,6 +391,8 @@ class DescriptionRun(Base):
     table_descriptions = relationship("TableDescription", back_populates="description_run")
     column_descriptions = relationship("ColumnDescription", back_populates="description_run")
     sql_gen_metrics = relationship("SQLGenMetrics", back_populates="description_run")
+    table_sim_scores = relationship("TableSimScore", back_populates="description_run")
+    column_sim_scores = relationship("ColumnSimScore", back_populates="description_run")
     
     # This links to the detailed error log, which stores the *why* for each failure counted above.
     events = relationship("RunEventLog", back_populates="run", cascade="all, delete-orphan")
@@ -504,8 +506,12 @@ class TableSimScore(Base):
     __tablename__ = 'table_sim_score'
    
     id = Column(Integer, primary_key=True)
+    #refrences the description run id
+    description_run_id = Column(Integer, ForeignKey('description_run.id'), nullable=False)
     # Reference to table description
-    table_description_id = Column(Integer, ForeignKey('table_description.id'), nullable=False)
+    table_description_id = Column(Integer, ForeignKey('table_description.id'), nullable=True)
+    #embedded text
+    embedding_text = Column(Text, nullable=False)
     # similarity score
     score = Column(Float, nullable=False)
 
@@ -513,6 +519,7 @@ class TableSimScore(Base):
     nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
 
     # Relationships
+    description_run = relationship("DescriptionRun", back_populates="table_sim_scores")
     table_description = relationship("TableDescription", back_populates="table_sim_scores")
     nlq = relationship("NLQ", back_populates="table_sim_scores")
     sim_metric = relationship("SimMetric", back_populates="table_sim_scores")
@@ -525,8 +532,12 @@ class ColumnSimScore(Base):
     __tablename__ = 'column_sim_score'
     
     id = Column(Integer, primary_key=True)
+    #refrences the description run id
+    description_run_id = Column(Integer, ForeignKey('description_run.id'), nullable=False)
     # Reference to column description
-    column_description_id = Column(Integer, ForeignKey('column_description.id'), nullable=False)
+    column_description_id = Column(Integer, ForeignKey('column_description.id'), nullable=True)
+    #embedded text
+    embedding_text = Column(Text, nullable=False)
     # similarity score
     score = Column(Float, nullable=False)
     # sim metric used
@@ -534,6 +545,7 @@ class ColumnSimScore(Base):
     nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
 
     # Relationships
+    description_run = relationship("DescriptionRun", back_populates="table_sim_scores")
     column_description = relationship("ColumnDescription", back_populates="column_sim_scores")
     nlq = relationship("NLQ", back_populates="column_sim_scores")
     sim_metric = relationship("SimMetric", back_populates="column_sim_scores")
