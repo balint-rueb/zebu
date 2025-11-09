@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 
 from repositories import metrics_collector
 
-from metrics_db.models import DescriptionRun, RunErrorLog
+# Import the model we will be adding to the session
+from metrics_db.models import DescriptionRun, RunEventLog
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,7 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                 response.raise_for_status() # Catches HTTP 4xx/5xx errors
                 
                 llm_output_str = response.json().get("response", "{}")
+                logger.info(f"Received LLM response for table '{table_name}': {llm_output_str}...") # Log first 100 chars
                 description = json.loads(llm_output_str)
 
                 # --- STAGE 2: Granular Validation ---
@@ -85,14 +87,14 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                     # BUCKET 4: Malformed Response (Table-level)
                     logger.warning(f"JSON for '{table_name}' missing 'table_description' key.")
                     run.malformed_response_tables += 1
-                    error_log = RunErrorLog(
+                    event_log = RunEventLog(
                         run_id=run.id,
                         table_name=table_name,
                         column_name=None,
-                        error_type="KeyError",
+                        event_type="KeyError",
                         details=f"JSON missing 'table_description' key. Raw Output: {llm_output_str}"
                     )
-                    db_session.add(error_log)
+                    db_session.add(event_log)
                 else:
                     # Key exists, now check for Omission
                     table_desc = description["table_description"]
@@ -113,28 +115,28 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                     # BUCKET 4: Malformed Response (Table-level)
                     logger.error(f"JSON for '{table_name}' missing 'columns' key. Cannot process columns.")
                     run.malformed_response_columns += num_expected_cols
-                    error_log = RunErrorLog(
+                    event_log = RunEventLog(
                         run_id=run.id,
                         table_name=table_name,
                         column_name=None,
-                        error_type="KeyError",
+                        event_type="KeyError",
                         details=f"JSON missing 'columns' key. All columns for this table lost. Raw Output: {llm_output_str}"
                     )
-                    db_session.add(error_log)
+                    db_session.add(event_log)
                     continue # Skip to the next TABLE (no columns to process)
 
                 elif not isinstance(description["columns"], list):
                     # BUCKET 4: Malformed Response (Table-level)
                     logger.error(f"JSON for '{table_name}' 'columns' key is not a list. Cannot process columns.")
                     run.malformed_response_columns += num_expected_cols
-                    error_log = RunErrorLog(
+                    event_log = RunEventLog(
                         run_id=run.id,
                         table_name=table_name,
                         column_name=None,
-                        error_type="TypeError",
+                        event_type="TypeError",
                         details=f"JSON 'columns' key is not a list. All columns for this table lost. Raw Output: {llm_output_str}"
                     )
-                    db_session.add(error_log)
+                    db_session.add(event_log)
                     continue # Skip to the next TABLE (no columns to process)
 
                 # --- 2c. Process Columns (Individually) ---
@@ -177,6 +179,17 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                                     # OMISSION: LLM forgot to describe an existing FK.
                                     logger.warning(f"LLM forgot FK description for {table_name}.{col_name}")
                                     run.forgotten_fk_description += 1
+
+                                    # Log the *fact* of the omission
+                                    event_log = RunEventLog(
+                                        run_id=run.id,
+                                        table_name=table_name,
+                                        column_name=col_name,
+                                        event_type="Omission_FK",
+                                        details=f"LLM forgot FK description for {table_name}.{col_name}"
+                                    )
+                                    db_session.add(event_log)
+
                                 else:
                                     # HAPPY PATH (True Positive): We got the description.
                                     json_schema[table_name]["columns"][col_name]["foreign_key_info"] = llm_fk_desc
@@ -186,7 +199,16 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                                     # HALLUCINATION: LLM invented a description for a non-existent FK.
                                     logger.warning(f"LLM hallucinated FK description for {table_name}.{col_name}")
                                     run.hallucinated_fk_description += 1
-                                    # We do not save this hallucinated data
+
+                                    # Log the hallucination and its content
+                                    event_log = RunEventLog(
+                                        run_id=run.id,
+                                        table_name=table_name,
+                                        column_name=col_name, # The real column it was hallucinated on
+                                        event_type="Hallucination_FK",
+                                        details=f"LLM hallucinated FK description for {table_name}.{col_name}: '{llm_fk_desc}'"
+                                    )
+                                    db_session.add(event_log)
                                 else:
                                     # HAPPY PATH (True Negative): No FK, no description.
                                     pass
@@ -196,19 +218,30 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                             logger.warning(f"LLM hallucinated column '{col_name}' for table '{table_name}'.")
                             run.hallucinated_columns += 1
 
+                            # Log the hallucinated column and its content
+                            hallucinated_desc = col_data.get("column_description", "N/A")
+                            event_log = RunEventLog(
+                                run_id=run.id,
+                                table_name=table_name,
+                                column_name=col_name, # The hallucinated name
+                                event_type="Hallucination_Column",
+                                details=f"LLM hallucinated column '{col_name}' for table '{table_name}' with description: {hallucinated_desc}'"
+                            )
+                            db_session.add(event_log)
+
                     except (TypeError, KeyError, AttributeError) as e:
                         # BUCKET 4: Malformed Response (Column-level)
                         logger.warning(f"Skipping malformed column data in '{table_name}': {col_data}. Error: {e}")
                         run.malformed_response_columns += 1 # Increment by 1
                         
-                        error_log = RunErrorLog(
+                        event_log = RunEventLog(
                             run_id=run.id,
                             table_name=table_name,
                             column_name=col_data.get("column_name", "unknown"), # Try to get the name
-                            error_type=type(e).__name__,
+                            event_type=type(e).__name__,
                             details=f"Malformed column entry. Error: {e}. Raw data: {col_data}"
                         )
-                        db_session.add(error_log)
+                        db_session.add(event_log)
                         # We 'continue' to the next *COLUMN*
                         continue 
 
@@ -218,6 +251,19 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                     logger.warning(f"LLM forgot {len(forgotten_cols)} columns (omitted from list) for table '{table_name}': {list(forgotten_cols)}")
                     run.forgotten_columns += len(forgotten_cols)
 
+                    # --- [ADDITION 4] ---
+                    # Log all forgotten columns for a table
+            
+                    event_log = RunEventLog(
+                            run_id=run.id,
+                            table_name=table_name,
+                            column_name=col_name, # The name of the forgotten column
+                            event_type="Omission_Column",
+                            details=str(forgotten_cols)
+                        )
+                    db_session.add(event_log)
+                    # --- [END ADDITION 4] ---
+
             # --- BUCKET 2: Request Failure ---
             except requests.exceptions.RequestException as e:
                 logger.error(f"API request failed for table '{table_name}': {e}")
@@ -225,14 +271,14 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                 run.request_failure_tables += 1
                 run.request_failure_columns += num_expected_cols
                 
-                error_log = RunErrorLog(
+                event_log = RunEventLog(
                     run_id=run.id,
                     table_name=table_name,
                     column_name=None, # This was a table-level failure
-                    error_type=type(e).__name__,
-                    details=str(e)
+                    event_type=type(e).__name__,
+                    details=f"API request failed for table '{table_name}': {e}"
                 )
-                db_session.add(error_log)
+                db_session.add(event_log)
                 continue # Move to the next TABLE
             
             # --- BUCKET 3: Non-JSON Response ---
@@ -242,14 +288,14 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                 run.non_json_response_tables += 1
                 run.non_json_response_columns += num_expected_cols
                 
-                error_log = RunErrorLog(
+                event_log = RunEventLog(
                     run_id=run.id,
                     table_name=table_name,
                     column_name=None, # This was a table-level failure
-                    error_type="JSONDecodeError",
-                    details=f"LLM output was not valid JSON. Error: {e}. Output: {llm_output_str[:200]}..."
+                    event_type="JSONDecodeError",
+                    details=f"LLM output was not valid JSON. Error: {e}. Output: {llm_output_str}..."
                 )
-                db_session.add(error_log)
+                db_session.add(event_log)
                 continue # Move to the next TABLE
 
         return json_schema, run

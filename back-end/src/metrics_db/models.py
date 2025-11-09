@@ -393,21 +393,21 @@ class DescriptionRun(Base):
     sql_gen_metrics = relationship("SQLGenMetrics", back_populates="description_run")
     
     # This links to the detailed error log, which stores the *why* for each failure counted above.
-    errors = relationship("RunErrorLog", back_populates="run", cascade="all, delete-orphan")
+    events = relationship("RunEventLog", back_populates="run", cascade="all, delete-orphan")
 
     # index and unique constraint
     __table_args__ = (
         Index('idx_description_run_run_config', 'run', 'description_generation_config_id', unique=True),
         {'schema': None, 'extend_existing': True},
     )
-# Table: run_error_logs
-class RunErrorLog(Base):
+# Table: run_event_logs
+class RunEventLog(Base):
     """
-    Stores detailed, individual error messages that occur during a description run.
-    This provides a detailed log for debugging failures, complementing the
+    Stores detailed, individual event messages that occur during a description run.
+    This provides a detailed log for debugging failures and data to analyize, complementing the
     summary counts in the 'description_run' table.
     """
-    __tablename__ = 'run_error_logs'
+    __tablename__ = 'run_event_logs'
     
     id = Column(Integer, primary_key=True)
     
@@ -421,13 +421,26 @@ class RunErrorLog(Base):
     column_name = Column(String(255), nullable=True)
     
     # The type of error (e.g., 'JSONDecodeError', 'RequestException', 'Timeout')
-    error_type = Column(String(100), nullable=False)
+    event_type = Column(String(100), nullable=False)
     
     # The full error message or stack trace for debugging
     details = Column(Text, nullable=True)
 
     # Relationship back to DescriptionRun
-    run = relationship("DescriptionRun", back_populates="errors")
+    run = relationship("DescriptionRun", back_populates="events")
+    
+    __table_args__ = (
+        # 1. Composite index for drilling down into a specific run's events
+        Index('ix_run_event_logs_run_id_event_type', 'run_id', 'event_type'),
+        
+        # 2. Standalone index for global analytics by event type
+        Index('ix_run_event_logs_event_type', 'event_type'),
+        
+        # 3. Standalone index for global analytics by table name
+        Index('ix_run_event_logs_table_name', 'table_name'),
+        
+        {'schema': None, 'extend_existing': True},
+    )
 
 
 # Table: table_description
