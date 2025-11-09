@@ -257,7 +257,7 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                     event_log = RunEventLog(
                             run_id=run.id,
                             table_name=table_name,
-                            column_name=col_name, # The name of the forgotten column
+                            column_name=None, # The name of the forgotten column
                             event_type="Omission_Column",
                             details=str(forgotten_cols)
                         )
