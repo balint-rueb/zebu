@@ -1,8 +1,9 @@
-from sqlalchemy import create_engine, Table, Column, Integer, String, Text, JSON, ForeignKey, Float, Identity, UniqueConstraint, FetchedValue
+from sqlalchemy import create_engine, Table, Column, Integer, String, Text, JSON, ForeignKey, Float, Identity, UniqueConstraint, FetchedValue, DateTime
 from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import OperationalError
 from sqlalchemy import Index
+from datetime import datetime, timezone
 
 import os
 
@@ -321,6 +322,30 @@ class DescriptionGenerationConfig(Base):
     description_runs = relationship("DescriptionRun", back_populates="description_generation_config")
     model_parameters = relationship("ModelParameters", back_populates="description_generation_config")
 
+
+class ActiveDescriptionRun(Base):
+    """
+    Stores a reference to the description_run that is currently
+    "active" and being used for generating embeddings and SQL.
+    
+    This table should ideally contain only one row.
+    """
+    __tablename__ = 'active_description_run'
+    
+    id = Column(Integer, primary_key=True)
+    
+    # The ID of the currently active description run
+    description_run_id = Column(Integer, ForeignKey('description_run.id'), nullable=False, unique=True)
+    
+    # Timestamp for when this run was set as active
+    activated_at = Column(DateTime, default= lambda: datetime.now(timezone.utc))
+
+    # Relationship to the DescriptionRun
+    description_run = relationship(
+        "DescriptionRun", 
+        back_populates="active_description_run" 
+    )
+
 # Table: description_run
 class DescriptionRun(Base):
     """
@@ -393,13 +418,14 @@ class DescriptionRun(Base):
     sql_gen_metrics = relationship("SQLGenMetrics", back_populates="description_run")
     table_sim_scores = relationship("TableSimScore", back_populates="description_run")
     column_sim_scores = relationship("ColumnSimScore", back_populates="description_run")
+    active_description_run= relationship("ActiveDescriptionRun",back_populates="description_run",uselist=False)
     
     # This links to the detailed error log, which stores the *why* for each failure counted above.
     events = relationship("RunEventLog", back_populates="run", cascade="all, delete-orphan")
 
     # index and unique constraint
     __table_args__ = (
-        Index('idx_description_run_run_config', 'run', 'description_generation_config_id', unique=True),
+        Index('idx_description_run_config', 'run', 'description_generation_config_id', unique=True),
         {'schema': None, 'extend_existing': True},
     )
 # Table: run_event_logs

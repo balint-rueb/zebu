@@ -91,9 +91,9 @@ def generate_descriptions(id: Annotated[int, Body(embed=True)], response: Respon
     
 
 @router.post("/generate-embeddings")
-def generate_embeddings(embedding_config: EmbeddingConfig, response: Response):
+def generate_embeddings(embedding_config: EmbeddingConfig, response: Response, db: Session = Depends(get_db)):
     try:
-        r = gen_embeddings(embedding_config)
+        r = gen_embeddings(embedding_config,db)
         return r
     except ValueError as ve:
         logger.error(f"ValueError: {ve}")
@@ -127,11 +127,12 @@ def get_predefined_questions(db: Session = Depends(get_db)):
 def submit_user_question(body: UserQuestion, db: Session = Depends(get_db)):
     question = body.question
     sql_gen_config_id = body.sql_gen_config_id
+    question_id = body.question_id
     logger.info(f"Received user question: {question} with SQL Gen Config ID: {sql_gen_config_id}")
-    # 1. fetch best fitting embeddings from ChromaDB
-    result = fetch_embeddings(question)
+    # 1. fetch top 15 embeddings
+    result = fetch_embeddings(question, question_id, db)
     logger.info(f"Fetched embeddings result: {result}")
-    # 2. from the top n most similar embeddings, choose a subset that best fit the question
+    # 2. from top 15 embeddings choose "best"
     result = choose_best_embeddings(result, question)
     logger.info(f"Chosen best embeddings result: {result}")
     sql = generate_sql(result, sql_gen_config_id,question, db)
@@ -142,12 +143,3 @@ def submit_user_question(body: UserQuestion, db: Session = Depends(get_db)):
     # 2. use the embeddings to generate an answer with the LLM
     answer = f"This is a placeholder answer for the question: '{question}'"
     return {"answer": result[0], "sql": sql}
-
-@router.post("/fetch-embeddings")
-def fetch_embeddings_endpoint(body: UserQuestion):
-    question = body.question
-    logger.info(f"Fetching embeddings for question: {question}")
-    result = fetch_embeddings(question)
-    logger.info(f"Fetched embeddings result: {result}")
-    if result:
-        return result

@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import Optional
 
 class HardwareInfo(BaseModel):
     cpu_type: str
@@ -43,5 +44,6 @@ class SQLGenerationConfig(BaseModel):
 class UserQuestion(BaseModel):
     question: str
     sql_gen_config_id: int
+    question_id: Optional[int] = None
 
 

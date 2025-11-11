@@ -1,6 +1,6 @@
 from nicegui import ui, app
 import asyncio
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from api_calls import fetch_questions, submit_user_question
 import logging
 logger = logging.getLogger(__name__)
@@ -14,6 +14,10 @@ class ChatInterface:
         """
         self.predefined_questions: Dict[int, str] = {}
         self.is_evaluating = False
+
+        # State to track if the current input value came from a predefined question
+        self.current_predefined_id: Optional[int] = None
+        self.current_predefined_text: Optional[str] = None
 
         # The main container that will be populated after async initialization.
         self.container = ui.column().classes('w-full')
@@ -35,7 +39,15 @@ class ChatInterface:
         """
         Asynchronously fetches data and builds the final UI.
         """
-        self.predefined_questions = await self._fetch_questions()
+        try:
+            self.predefined_questions = await self._fetch_questions()
+        except Exception as e:
+            logger.error(f"Failed to fetch predefined questions: {e}")
+            self.container.clear()
+            with self.container:
+                ui.label('Error: Could not load predefined questions.').classes('text-red-500')
+            return
+
         self.container.clear()  # Clear the loading indicator
 
         # Build the final UI inside the container
@@ -47,7 +59,7 @@ class ChatInterface:
         with ui.row().classes('w-full items-center gap-2'):
             # Dropdown for predefined questions
             self.question_select = ui.select(
-                options=[q for q in self.predefined_questions.values()],
+                options=list(self.predefined_questions.values()),
                 label='Select a predefined question',
                 on_change=self._handle_selection_change
             ).classes('flex-grow')
@@ -64,19 +76,42 @@ class ChatInterface:
 
         with ui.row().classes('w-full items-center'):
             # Text input for custom questions or selected ones
-            self.text_input = ui.input(placeholder='Ask a question...').classes('flex-grow') \
-                .on('keydown.enter', self.send_message)
+            self.text_input = ui.input(placeholder='Ask a question...') \
+                .classes('flex-grow') \
+                .on('keydown.enter', self.send_message) \
+                .on('input', self._handle_text_input) # Track user edits
             
             self.send_button = ui.button('Send', on_click=self.send_message, icon='send')
 
     def _handle_selection_change(self, event):
         """
         Called when a user selects a question from the dropdown.
-        Updates the text input and clears the selection.
+        Updates the text input and stores the corresponding ID.
         """
-        if event.value:
-            self.text_input.set_value(event.value)
-            self.question_select.set_value(None) # Clear selection
+        question_text = event.value
+        if not question_text:
+            self.current_predefined_id = None
+            self.current_predefined_text = None
+            return
+
+        # Find the ID for the selected question text
+        for q_id, q_text in self.predefined_questions.items():
+            if q_text == question_text:
+                self.current_predefined_id = q_id
+                self.current_predefined_text = q_text
+                self.text_input.set_value(q_text)
+                break
+        
+        self.question_select.set_value(None)  # Clear selection
+
+    def _handle_text_input(self):
+        """
+        If the user edits the text input, it no longer matches the
+        predefined question, so we clear the stored ID.
+        """
+        if self.text_input.value != self.current_predefined_text:
+            self.current_predefined_id = None
+            self.current_predefined_text = None
 
     async def send_message(self):
         """Handles sending a single message, whether typed or selected."""
@@ -85,8 +120,17 @@ class ChatInterface:
         if not query or self.is_evaluating:
             return
 
-        ui.chat_message(query, sent=True, name='You').move(self.messages)
+        # Check if the query is a predefined one that hasn't been modified
+        question_id_to_send: Optional[int] = None
+        if query == self.current_predefined_text:
+            question_id_to_send = self.current_predefined_id
+
+        # Clear input and state
         self.text_input.set_value('')
+        self.current_predefined_id = None
+        self.current_predefined_text = None
+
+        ui.chat_message(query, sent=True, name='You').move(self.messages)
         
         with self.messages:
             with ui.chat_message(sent=False, name='Zebu') as msg:
@@ -94,11 +138,36 @@ class ChatInterface:
                     ui.spinner(size='sm')
                     ui.label('Thinking...')
         
-        result = await submit_user_question(query, app.storage.client.get('sql_gen_config_id'))
-        msg.clear()
-        with msg:
-            ui.markdown(f"Here are the results for: **{query}**\n\n{result}")
+        # Get config ID from storage
+        sql_gen_config_id = app.storage.client.get('sql_gen_config_id')
+        if not sql_gen_config_id:
+            logger.warning("sql_gen_config_id not found in app storage.")
+            # Handle error appropriately, e.g., show a message
+            msg.clear()
+            with msg:
+                ui.markdown("**Error:** Configuration ID not found. Cannot send message.")
+            return
 
+        try:
+            # Pass the question_id (which is None if not predefined)
+            result = await submit_user_question(
+                question=query,
+                sql_gen_config_id=sql_gen_config_id,
+                question_id=question_id_to_send
+            )
+            
+            msg.clear()
+            with msg:
+                # Format the result nicely. Assuming 'result' is the dict.
+                # You might want to parse 'result' and display it more cleanly.
+                formatted_result = f"Here are the results for: **{query}**\n\n```\n{result}\n```"
+                ui.markdown(formatted_result)
+
+        except Exception as e:
+            logger.error(f"Error submitting question: {e}")
+            msg.clear()
+            with msg:
+                ui.markdown(f"**Error:** Could not get a response. {e}")
 
     async def run_all_evaluations(self):
         """Sequentially runs all predefined questions for system evaluation."""
@@ -108,23 +177,51 @@ class ChatInterface:
         self.is_evaluating = True
         self._toggle_ui_state(enabled=False)
         
+        sql_gen_config_id = app.storage.client.get('sql_gen_config_id')
+        if not sql_gen_config_id:
+            logger.error("Cannot run evaluations: sql_gen_config_id not found.")
+            with self.messages:
+                ui.badge('Evaluation Error: Missing Config ID', color='negative').classes('w-full justify-center')
+            self.is_evaluating = False
+            self._toggle_ui_state(enabled=True)
+            return
+
         with self.messages:
             ui.badge('Starting Evaluation Run', color='accent').classes('w-full justify-center')
 
-        for question in self.predefined_questions.values:
+        # Iterate over items to get both ID and text
+        for question_id, question_text in self.predefined_questions.items():
             # Display the question being asked
-            ui.chat_message(question, sent=True, name='You (Evaluation)').move(self.messages)
+            ui.chat_message(question_text, sent=True, name='You (Evaluation)').move(self.messages)
             
-            # Simulate thinking/response
+            # Show thinking spinner
             with self.messages:
                  with ui.chat_message(sent=False, name='Zebu') as msg:
-                    ui.spinner(size='sm')
-            await asyncio.sleep(1.5)
-            msg.clear()
-            with msg:
-                ui.markdown(f"Evaluation results for: **{question}**")
+                    with ui.row().classes('items-center'):
+                        ui.spinner(size='sm')
+                        ui.label('Evaluating...')
+            
+            try:
+                # Make the actual API call
+                result = await submit_user_question(
+                    question=question_text,
+                    sql_gen_config_id=sql_gen_config_id,
+                    question_id=question_id
+                )
+                
+                msg.clear()
+                with msg:
+                    # Format the result nicely
+                    formatted_result = f"Evaluation results for: **{question_text}** (ID: {question_id})\n\n```\n{result}\n```"
+                    ui.markdown(formatted_result)
 
-            await asyncio.sleep(0.5) # Pause between questions
+            except Exception as e:
+                logger.error(f"Error during evaluation for QID {question_id}: {e}")
+                msg.clear()
+                with msg:
+                    ui.markdown(f"**Error** for: **{question_text}**\n\n{e}")
+
+            await asyncio.sleep(0.5)  # Pause between questions
         
         with self.messages:
             ui.badge('Evaluation Run Complete', color='positive').classes('w-full justify-center')
@@ -138,4 +235,9 @@ class ChatInterface:
         self.send_button.set_enabled(enabled)
         self.question_select.set_enabled(enabled)
         self.eval_button.set_enabled(enabled)
-        self.eval_button.props(f'loading={not enabled}')
+        
+        # Update loading prop for the button
+        if not enabled:
+            self.eval_button.props('loading')
+        else:
+            self.eval_button.props(remove='loading')

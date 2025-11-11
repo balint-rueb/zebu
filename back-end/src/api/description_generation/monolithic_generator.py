@@ -298,5 +298,5 @@ class MonolithicGenerator(BaseDescriptionGenerator):
                 db_session.add(event_log)
                 continue # Move to the next TABLE
         
-        json_schema["description_run_id"] = run.id
+        
         return json_schema, run

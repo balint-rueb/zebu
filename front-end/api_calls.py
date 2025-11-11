@@ -3,6 +3,7 @@
 import httpx
 from nicegui import ui,app
 import logging
+from typing import Dict, Any, Optional
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -252,7 +253,7 @@ async def submit_sql_gen_config():
         return -1
     ui.notify("Configuration submitted!", color='positive')
 
-async def fetch_questions():
+async def fetch_questions()->Dict[int,str]:
     url = "http://back-end:8000/api/predefined-quetions"
     logger.info(f"Fetching predefined questions")
     try:
@@ -266,21 +267,44 @@ async def fetch_questions():
         return {}
     ui.notify("Configuration submitted!", color='positive')
 
-async def submit_user_question(question: str, sql_gen_config_id: int) -> dict:
+async def submit_user_question(
+    question: str, 
+    sql_gen_config_id: int, 
+    question_id: Optional[int] = None
+) -> Dict[str, Any]:
+    """
+    Submits a user's question to the backend API.
+    
+    Includes the question_id as an integer or null.
+    """
     url = "http://back-end:8000/api/submit-user-question"
-    payload = {"question": question,
-               "sql_gen_config_id": sql_gen_config_id}
-    logger.info(f"Submitting user question: {question}")
+    
+    # We now always include question_id.
+    # When question_id is None, httpx will serialize it to `null` in JSON.
+    payload = {
+        "question": question,
+        "sql_gen_config_id": sql_gen_config_id,
+        "question_id": question_id
+    }
+
+    logger.info(f"Submitting user question payload: {payload}")
+    
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.post(url,json=payload)
-            response.raise_for_status()
+            # Set a reasonable timeout (e.g., 30 seconds)
+            response = await client.post(url, json=payload, timeout=30.0)
+            response.raise_for_status()  # Raises HTTPError for 4xx/5xx
+            
             r = response.json()
             logger.info(f"Received answer: {r}")
             return r
+            
+    except httpx.HTTPStatusError as e:
+        logger.error(f"API request failed with status {e.response.status_code}: {e.response.text}")
+        return {"error": f"API Error: {e.response.status_code}", "details": e.response.text}
     except httpx.RequestError as e:
-        logger.info(e)
-        return {"error": f"API request failed: {e}"}
+        logger.error(f"API request failed: {e}")
+        return {"error": f"API Request Failed: {e}"}
     except Exception as e:
-        logger.info(e)
+        logger.error(f"An unexpected error occurred: {e}", exc_info=True)
         return {"error": f"An unexpected error occurred: {e}"}

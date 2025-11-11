@@ -292,6 +292,7 @@ def generate_descriptions(id: int, db: Session):
 
     # --- 2. GENERATION PHASE --- 
     json_schema,run = generator.generate(json_schema=json_schema, db_session=db, run=run)
+    json_schema["description_run_id"] = run.id
 
     # --- 3. FINALIZATION PHASE ---
     logger.info(f"Final hallucinated columns detected: {run.hallucinated_columns}")
@@ -306,13 +307,17 @@ def generate_descriptions(id: int, db: Session):
     return r
 
 
-def generate_embeddings(embedding_config: EmbeddingConfig) -> dict:
+def generate_embeddings(embedding_config: EmbeddingConfig, db: Session) -> dict:
     # 1. Define the embedding function
     # This will download and use the 'all-MiniLM-L6-v2' model
     model_name = embedding_config.model_name
     config_id = embedding_config.config_id
     run = embedding_config.run
     json_schema_name = f"descr_config_id_{config_id}_run_{run}.json"
+    path_to_json_schema = f"./src/generated_descriptions/{json_schema_name}"
+    logger.info(f"Processing JSON schema from: {path_to_json_schema}")
+    with open(path_to_json_schema) as f:
+        json_schema = json.load(f)
     sentence_transformer_ef = embedding_functions.SentenceTransformerEmbeddingFunction(
         model_name=model_name,
         normalize_embeddings=True
@@ -336,7 +341,7 @@ def generate_embeddings(embedding_config: EmbeddingConfig) -> dict:
          embedding_function=sentence_transformer_ef,
          configuration=chroma_db_config)
     #currently use default embedding function
-    documents, metadatas, ids = process_json_schema(json_schema_name)
+    documents, metadatas, ids = embed_descriptions(json_schema,db)
     # not specifying embedding function means default embedding function is used
     collection.add(
         documents=documents,
@@ -393,16 +398,83 @@ def get_predefined_questions(db: Session) -> Dict[int,str]:
         result[row.id] = row.query
     return result
 
-def fetch_embeddings(question: str) ->  Dict:
+def fetch_embeddings(question: str, question_id: int, db: Session) -> Dict:
+    """
+    Queries Chroma for the top 15 embeddings and saves just those
+    similarity scores to the database.
+    """
     collection_name = "description_emebddings"
+    n_results_to_log = 15  # assume most interesting data will be in top 15 most similar embeddings
+    
     try:
+        # --- 1. Get the Active Run ID ---
+        active_run_record = db.query(ActiveDescriptionRun).first()
+        if not active_run_record:
+            logger.error("No active_schema_run set in the database.")
+            raise Exception("Application is not configured with an active schema run.")
+        
+        active_run_id = active_run_record.description_run_id
+        
+        # --- 2. Query Chroma ---
         collection = chroma_client.get_collection(name=collection_name)
-        query_result = collection.query(query_texts=[question], n_results=15) #TODO: configure n_results
+        
+        # --- MODIFICATION: Only fetch the top N results ---
+        query_result = collection.query(
+            query_texts=[question], 
+            n_results=n_results_to_log
+        )
 
-        logger.info(f"Successfully fetched collection: '{collection_name}'.")
+        logger.info(f"Successfully fetched top {n_results_to_log} embeddings.")
+
+        # --- 3. Process and Save Scores (This is now fast) ---
+        new_table_scores = []
+        new_column_scores = []
+        sim_metric_id = 1 
+
+        ids_list = query_result.get('ids', [[]])[0]
+        docs_list = query_result.get('documents', [[]])[0]
+        meta_list = query_result.get('metadatas', [[]])[0]
+        dist_list = query_result.get('distances', [[]])[0]
+
+        for doc, meta, dist in zip(docs_list, meta_list, dist_list):
+            
+            score = 1.0 - dist # Assuming cosine distance
+
+            common_data = {
+                "description_run_id": active_run_id,
+                "embedding_text": doc,
+                "score": score,
+                "sim_metric_id": sim_metric_id,
+                "nlq_id": question_id 
+            }
+
+            if meta.get("type") == "table":
+                new_table_scores.append(TableSimScore(
+                    **common_data,
+                    table_description_id=meta.get("description_id")
+                ))
+            elif meta.get("type") == "column":
+                new_column_scores.append(ColumnSimScore(
+                    **common_data,
+                    column_description_id=meta.get("description_id")
+                ))
+
+        # --- 4. Commit to DB (This is now fast) ---
+        if new_table_scores:
+            db.add_all(new_table_scores)
+        if new_column_scores:
+            db.add_all(new_column_scores)
+            
+        db.commit()
+        
+        logger.info(f"Saved {len(new_table_scores)} table scores and {len(new_column_scores)} column scores for NLQ ID {question_id}.")
+
+        # --- 5. Return the original Chroma result (which contains 15 items) ---
         return query_result
+        
     except Exception as e:
-        logger.error(f"Error fetching collection '{collection_name}': {e}")
+        logger.error(f"Error in fetch_embeddings for NLQ ID {question_id}: {e}")
+        db.rollback() 
         raise e
     
 def choose_best_embeddings(results: Dict, question: str) -> Dict:
@@ -422,7 +494,14 @@ def generate_sql(results: Dict, sql_gen_config_id: int,question: str, db: Sessio
     SQL_GEN_PROMPT = config_object.prompt.prompt
     logger.info(f"Using SQL Gen prompt ID {config_object.prompt_id}: {SQL_GEN_PROMPT}")
 
-    prompt = Template(SQL_GEN_PROMPT).substitute(QUERY=question,TOP_MATCH="Test")
+    top_match_string = format_embeddings_for_prompt(results)
+    
+    # 3. Substitute all variables into the prompt
+    prompt_template = Template(SQL_GEN_PROMPT)
+    prompt = prompt_template.substitute(
+        QUERY=question,
+        TOP_MATCH=top_match_string
+    )
     logger.info(f"Final SQL generation prompt: {prompt}")
     payload={
         "model": model_name,
@@ -473,42 +552,128 @@ def query_db(sql: str):
 
 #----------------------------------Helpers-----------------------------------------------------------------
 #These are helper functions that are not directly called by the API endpoints but are used by the main functions above.
-def process_json_schema(json_schema_name: str):
-    """Processes the JSON schema to extract documents, metadatas, and ids for embedding."""
-    path_to_json_schema = f"./src/generated_descriptions/{json_schema_name}"
-    logger.info(f"Processing JSON schema from: {path_to_json_schema}")
-    with open(path_to_json_schema) as f:
-        schema = json.load(f)
+def embed_descriptions(json_schema: json, db: Session):
+    """
+    Processes the JSON schema to extract rich documents for embedding
+    and metadata that includes the necessary description_ids.
+    """
 
     documents = []
     metadatas = []
     ids = []
-    for table_name, table_data in schema.items():
-        doc = f"table:{table_name};description:{table_data.get('description', '')}"
+
+    # Pop the run_id out of the dictionary.
+    # It's now stored in the variable, and json_schema only contains tables.
+    description_run_id = json_schema.pop("description_run_id", None)
+    if not description_run_id:
+        logger.error("No 'description_run_id' found in the JSON schema. Cannot set active run.")
+        # This is critical. You should probably stop.
+        raise ValueError("Missing 'description_run_id' in JSON payload.")
+    
+    try:
+        # Find the current active run (there should only be one)
+        active_run = db.query(ActiveDescriptionRun).first()
+        
+        if active_run:
+            # If one exists, update it
+            logger.info(f"Updating active schema run from {active_run.description_run_id} to {description_run_id}.")
+            active_run.description_run_id = description_run_id
+            active_run.activated_at = datetime.now(timezone.utc)
+        else:
+            # If none exists, create it
+            logger.info(f"Setting initial active schema run to {description_run_id}.")
+            active_run = ActiveDescriptionRun(description_run_id=description_run_id)
+            db.add(active_run)
+            
+        db.commit()
+        logger.info(f"Successfully set active description_run_id to {description_run_id}.")
+        
+    except Exception as e:
+        logger.error(f"Failed to set active schema run: {e}")
+        db.rollback()  # Roll back the transaction on failure
+        raise e  # Re-raise the exception to stop the process
+    
+    
+    for table_name, table_data in json_schema.items():
+        # --- Richer Table Document ---
+        table_desc = table_data.get('description', 'No description available.')
+        # More natural phrasing for the embedding
+        doc = f"Table name: {table_name}. Description: {table_desc}"
+        
         documents.append(doc)
         ids.append(f"{table_name}")
         metadatas.append({
              "type": "table",
-             "table_name": table_name
+             "table_name": table_name,
+             # The essential fix from Approach 1
+             "description_id": table_data.get("description_id") 
         })
+        
         for col_name, col_data in table_data["columns"].items():
-            doc = f"column:{col_name};description:{col_data.get('description', '')};foreign_key_info: {col_data.get('foreign_key_info', '') or ''}"
+            # --- Richer Column Document ---
+            col_desc = col_data.get('description', 'No description available.')
+            col_type = col_data.get('type', 'unknown type')
+            
+            # Properly handle the foreign_key dictionary
+            fk_data = col_data.get('foreign_key')
+            fk_str = ""
+            if fk_data:
+                fk_table = fk_data.get('table')
+                fk_col = fk_data.get('column')
+                fk_str = f" This column is a foreign key referencing the '{fk_col}' column in the '{fk_table}' table."
+
+            # Create a more natural, info-rich document for embedding
+            doc = (
+                f"Table: {table_name}. Column name: {col_name}. "
+                f"Data type: {col_type}. Description: {col_desc}.{fk_str}"
+            )
+            
             documents.append(doc)
             ids.append(f"{table_name}_{col_name}")
             metadatas.append({
                  "type": "column",
                  "table_name": table_name,
-                 "column_name": col_name
+                 "column_name": col_name,
+                 # The essential fix from Approach 1
+                 "description_id": col_data.get("description_id")
             })
+
     # Save to file for inspection
     logger.info("Storing processed json schema...")
     output_data = {"documents": documents, "metadatas": metadatas, "ids": ids}
+    
     with open("./src/generated_descriptions/processed_json_schema.json", "w") as f:
         json.dump(output_data, f, indent=2)
     logger.info("Processed JSON schema stored successfully.")
     
     return documents, metadatas, ids
 
+
+def format_embeddings_for_prompt(results: Dict) -> str:
+    """
+    Takes the 'results' dictionary from Chroma and formats the
+    documents into a single string for the LLM prompt.
+    """
+    try:
+        # Chroma returns a list of lists, one for each query. We only sent one.
+        docs_list = results.get('documents', [[]])[0]
+        
+        if not docs_list:
+            logger.warning("No documents found in embedding results. Prompt will be empty.")
+            return "No schema information found."
+            
+        # The documents are already in a human-readable format, e.g.:
+        # "Table name: my_table. Description: ..."
+        # "Table: my_table. Column name: my_col. Data type: ..."
+        #
+        # We just need to join them together.
+        
+        schema_string = "\n".join(docs_list)
+        return schema_string
+        
+    except Exception as e:
+        logger.error(f"Error formatting embeddings for prompt: {e}")
+        return "Error processing schema."
 
 
    
