@@ -542,7 +542,7 @@ class TableSimScore(Base):
     score = Column(Float, nullable=False)
 
     sim_metric_id = Column(Integer, ForeignKey('sim_metric.id'), nullable=False)
-    nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
+    nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=True)
 
     # Relationships
     description_run = relationship("DescriptionRun", back_populates="table_sim_scores")
@@ -568,10 +568,10 @@ class ColumnSimScore(Base):
     score = Column(Float, nullable=False)
     # sim metric used
     sim_metric_id = Column(Integer, ForeignKey('sim_metric.id'), nullable=False)
-    nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=False)
+    nlq_id = Column(Integer, ForeignKey('nlq.id'), nullable=True)
 
     # Relationships
-    description_run = relationship("DescriptionRun", back_populates="table_sim_scores")
+    description_run = relationship("DescriptionRun", back_populates="column_sim_scores")
     column_description = relationship("ColumnDescription", back_populates="column_sim_scores")
     nlq = relationship("NLQ", back_populates="column_sim_scores")
     sim_metric = relationship("SimMetric", back_populates="column_sim_scores")

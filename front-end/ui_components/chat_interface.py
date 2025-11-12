@@ -41,6 +41,7 @@ class ChatInterface:
         """
         try:
             self.predefined_questions = await self._fetch_questions()
+            logger.info(f"Fetched predefined questions: {self.predefined_questions}")
         except Exception as e:
             logger.error(f"Failed to fetch predefined questions: {e}")
             self.container.clear()
@@ -87,31 +88,61 @@ class ChatInterface:
         """
         Called when a user selects a question from the dropdown.
         Updates the text input and stores the corresponding ID.
+        This function is protected against a feedback loop caused
+        by programmatically clearing the selection.
         """
-        question_text = event.value
-        if not question_text:
-            self.current_predefined_id = None
-            self.current_predefined_text = None
-            return
+        # --- logs for debugging ---
+        logger.info(f"Fetched predefined questions: {self.predefined_questions}")
+        logger.info(f"Current predefined ID before selection change: {self.current_predefined_id}")
+        logger.info(f"Current predefined text before selection change: {self.current_predefined_text}")
+        logger.info(f"Event: {event}")
+        logger.info(f"Selection changed: {event.value}")
 
-        # Find the ID for the selected question text
-        for q_id, q_text in self.predefined_questions.items():
-            if q_text == question_text:
-                self.current_predefined_id = q_id
-                self.current_predefined_text = q_text
-                self.text_input.set_value(q_text)
-                break
+        question_text = event.value
+
+
+        # Only run the logic if the user selected a real value,
+        # not when we programmatically reset the dropdown to None.
+        if question_text:
+            # Find the ID for the selected question text
+            for q_id, q_text in self.predefined_questions.items():
+                if q_text == question_text:
+                    self.current_predefined_id = q_id
+                    self.current_predefined_text = q_text
+                    self.text_input.set_value(q_text)
+                    logger.info(f"State updated: ID={q_id}, Text={q_text}")
+                    break
+            
+            # Clearing the selection is safe. It will fire this
+            # function again, but the 'if question_text:' check
+            # at the top will be false, and state will be preserved.
+            self.question_select.set_value(None)
         
-        self.question_select.set_value(None)  # Clear selection
+        # If question_text was None (from the feedback loop), 
+        # the function does nothing and the correct state is kept.
 
     def _handle_text_input(self):
         """
-        If the user edits the text input, it no longer matches the
-        predefined question, so we clear the stored ID.
+        Called on user input. Checks if the current text
+        matches any predefined question and updates the state.
+        
+        This robustly handles cases where a user edits the text
+        and then edits it *back* to a predefined question.
         """
-        if self.text_input.value != self.current_predefined_text:
-            self.current_predefined_id = None
-            self.current_predefined_text = None
+        current_text = self.text_input.value
+        
+        # Look for a match in the predefined questions
+        matched_id = None
+        matched_text = None
+        for q_id, q_text in self.predefined_questions.items():
+            if q_text == current_text:
+                matched_id = q_id
+                matched_text = q_text
+                break
+        
+        # Update the state based on the match
+        self.current_predefined_id = matched_id
+        self.current_predefined_text = matched_text
 
     async def send_message(self):
         """Handles sending a single message, whether typed or selected."""

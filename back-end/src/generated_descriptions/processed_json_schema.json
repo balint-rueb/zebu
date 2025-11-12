@@ -1,210 +1,211 @@
 {
   "documents": [
-    "table:aggregated_data_villages;description:The `aggregated_data_villages` table stores aggregated data for villages, including household information, demographic details, claims history, and payment records.",
-    "column:area_id;description:;foreign_key_info: ",
-    "column:b_age_group_0_5;description:;foreign_key_info: ",
-    "column:b_age_group_13_19;description:;foreign_key_info: ",
-    "column:b_age_group_20_29;description:;foreign_key_info: ",
-    "column:b_age_group_30_49;description:;foreign_key_info: ",
-    "column:b_age_group_50_59;description:;foreign_key_info: ",
-    "column:b_age_group_60_on;description:;foreign_key_info: ",
-    "column:b_age_group_6_12;description:;foreign_key_info: ",
-    "column:b_female;description:;foreign_key_info: ",
-    "column:b_male;description:;foreign_key_info: ",
-    "column:b_treated;description:;foreign_key_info: ",
-    "column:beneficiaries;description:;foreign_key_info: ",
-    "column:claims_settled;description:;foreign_key_info: ",
-    "column:demanded_amount_settled;description:;foreign_key_info: ",
-    "column:entry_date;description:;foreign_key_info: ",
-    "column:households;description:Stores the number of households in a village.;foreign_key_info: ",
-    "column:payer_id;description:Identifies the payer responsible for each payment record.;foreign_key_info: ",
-    "column:payer_name;description:Stores the name of the payer.;foreign_key_info: ",
-    "column:total_claims;description:Records the total number of claims filed for a village.;foreign_key_info: ",
-    "column:village;description:Stores the name of the village.;foreign_key_info: ",
-    "table:applied_treatments;description:The Applied Treatments table stores information about applied treatments for each user or treatment definition.",
-    "column:accepted_amount_cents;description:;foreign_key_info: ",
-    "column:accepted_amount_currency;description:;foreign_key_info: ",
-    "column:authorization_state;description:Status of authorization (e.g., granted, pending, declined);foreign_key_info: ",
-    "column:claim_id;description:Unique identifier for each claim (e.g., order, inventory transaction);foreign_key_info: References the 'id' column in the Claims table",
-    "column:coverage_scheme_config_id;description:;foreign_key_info: ",
-    "column:coverage_scheme_id;description:;foreign_key_info: ",
-    "column:created_at;description:;foreign_key_info: ",
-    "column:health_care_provider_id;description:Unique identifier for each health care provider (e.g., doctor, nurse);foreign_key_info: References the 'id' column in the Health_Care_Providers table",
-    "column:id;description:;foreign_key_info: ",
-    "column:paid;description:;foreign_key_info: ",
-    "column:payer_id;description:Unique identifier for each payer (e.g., insurance company, hospital);foreign_key_info: ",
-    "column:quantity;description:;foreign_key_info: ",
-    "column:total_amount_cents;description:;foreign_key_info: ",
-    "column:total_amount_currency;description:;foreign_key_info: ",
-    "column:treatment_id;description:;foreign_key_info: ",
-    "column:updated_at;description:;foreign_key_info: ",
-    "table:areas;description:The areas table stores geographical information about regions.",
-    "column:country_code;description:Stores a unique country code for each area.;foreign_key_info: ",
-    "column:created_at;description:Stores the timestamp of when the area was created.;foreign_key_info: ",
-    "column:id;description:Stores a unique identifier for each area.;foreign_key_info: ",
-    "column:latitude;description:Stores the latitude of an area in decimal degrees.;foreign_key_info: ",
-    "column:level1;description:Stores a character varying string describing the area's level.;foreign_key_info: ",
-    "column:level2;description:Stores a character varying string describing the area's sub-level.;foreign_key_info: ",
-    "column:level3;description:Stores a character varying string describing the area's lower-level details.;foreign_key_info: ",
-    "column:level4;description:Stores a character varying string describing the area's top-level name.;foreign_key_info: ",
-    "column:level5;description:Stores a character varying string describing the area's administrative division.;foreign_key_info: ",
-    "column:longitude;description:Stores the longitude of an area in decimal degrees.;foreign_key_info: ",
-    "column:updated_at;description:Stores the timestamp of when the area was last updated.;foreign_key_info: ",
-    "table:beneficiaries;description:The 'beneficiaries' table stores information about individuals who have received treatment or services through a benefit program.",
-    "column:age_group;description:Stores the age group of each beneficiary.;foreign_key_info: ",
-    "column:area_id;description:Identifies a specific geographic area associated with each beneficiary.;foreign_key_info: ",
-    "column:card_distributed_at;description:Records the timestamp when a beneficiary was distributed a card.;foreign_key_info: ",
-    "column:card_status;description:Stores the current status of each beneficiary's treatment.;foreign_key_info: ",
-    "column:coverage_scheme_id;description:Identifies a specific coverage scheme associated with each beneficiary.;foreign_key_info: ",
-    "column:created_at;description:Stores the timestamp when each beneficiary record was created.;foreign_key_info: ",
-    "column:has_received_treatment;description:Indicates whether a beneficiary has received treatment in the past or not.;foreign_key_info: ",
-    "column:id;description:Stores the unique identifier for each beneficiary.;foreign_key_info: ",
-    "column:is_active;description:Indicates whether a beneficiary is currently active or not.;foreign_key_info: ",
-    "column:policy_role;description:Stores the role of each beneficiary within the benefit program (e.g., 'user', 'provider');foreign_key_info: ",
-    "column:policy_status;description:Stores the current status of a beneficiary's policy.;foreign_key_info: ",
-    "column:sex;description:Stores whether an individual is male or female (based on their gender).;foreign_key_info: ",
-    "column:updated_at;description:Records the timestamp when each beneficiary record was last updated.;foreign_key_info: ",
-    "column:verified_at;description:Stores whether a beneficiary's verification has been successfully completed.;foreign_key_info: ",
-    "table:beneficiaries_amounts_per_years;description:The 'beneficiaries_amounts_per_years' table stores information about beneficiary amounts for each year, providing a historical record of expenditures.",
-    "column:accepted_amount_cents;description:;foreign_key_info: ",
-    "column:accepted_amount_cents_eur;description:;foreign_key_info: ",
-    "column:accepted_amount_currency;description:;foreign_key_info: ",
-    "column:beneficiary_area_id;description:Stores the area ID of the beneficiary (e.g., a user or organization) for whom the amount is being recorded.;foreign_key_info: \"References the 'id' column in the 'areas' table\"",
-    "column:beneficiary_hashed_id;description:Records a unique identifier for each beneficiary (e.g., an individual or organization) making a contribution to support beneficiary spending.;foreign_key_info: ",
-    "column:coverage_scheme_id;description:Stores the ID of the coverage scheme (e.g., insurance plan or policy) used by the payer to support beneficiary spending.;foreign_key_info: \"References the 'id' column in the 'coverage_schemes' table\"",
-    "column:created_at;description:;foreign_key_info: ",
-    "column:id;description:A unique identifier for each row in the table.;foreign_key_info: ",
-    "column:payer_contribution_cents;description:Records the contribution made by the payer (e.g., an individual or organization) to support beneficiary spending.;foreign_key_info: ",
-    "column:payer_contribution_cents_eur;description:Records the contribution made by the payer (e.g., an individual or organization) to support beneficiary spending, denominated in Euros.;foreign_key_info: ",
-    "column:payer_contribution_currency;description:Stores the currency used for contributions (e.g., USD, EUR, etc.) made by the payer to support beneficiary spending.;foreign_key_info: ",
-    "column:payer_id;description:;foreign_key_info: ",
-    "column:updated_at;description:Records the timestamp when the data was last updated.;foreign_key_info: ",
-    "column:year;description:Stores the year for which the amount is being recorded (e.g., 2020, 2021, etc.).;foreign_key_info: ",
-    "table:claims;description:The claims table stores information about user accounts, orders, and inventory management for a business.",
-    "column:accepted_amount_cents;description:;foreign_key_info: ",
-    "column:accepted_amount_cents_eur;description:;foreign_key_info: ",
-    "column:accepted_amount_currency;description:;foreign_key_info: ",
-    "column:authorization_state;description:;foreign_key_info: ",
-    "column:beneficiary_age_group;description:Records the age group of beneficiaries in the claims table. This column may be populated with default values if not provided by a user.;foreign_key_info: ",
-    "column:beneficiary_area_id;description:;foreign_key_info: ",
-    "column:beneficiary_id;description:;foreign_key_info: ",
-    "column:beneficiary_sex;description:;foreign_key_info: ",
-    "column:care_type;description:;foreign_key_info: ",
-    "column:coverage_scheme_config_id;description:;foreign_key_info: ",
-    "column:coverage_scheme_config_name;description:;foreign_key_info: ",
-    "column:coverage_scheme_id;description:;foreign_key_info: ",
-    "column:created_at;description:;foreign_key_info: ",
-    "column:currencies_exchange_rate_id;description:Stores the unique identifier for each currency exchange rate. This column may be populated with default values if not provided by a user.;foreign_key_info: ",
-    "column:health_care_provider_id;description:;foreign_key_info: ",
-    "column:id;description:Stores the unique identifier for each user or claimant, used to reference related records.;foreign_key_info: ",
-    "column:paid;description:;foreign_key_info: ",
-    "column:paid_at;description:;foreign_key_info: ",
-    "column:payer_contribution_cents;description:;foreign_key_info: ",
-    "column:payer_contribution_cents_eur;description:Records the contribution amount in euros for payments made through this channel. This column may be populated with default values if not provided by a user.;foreign_key_info: ",
-    "column:payer_contribution_currency;description:Stores the currency being used for contributions, such as USD or EUR. This column may be populated with default values if not provided by a user.;foreign_key_info: ",
-    "column:payer_id;description:References the 'id' column in the 'payers' table, used to identify who made the contribution. This column is foreign key and requires a valid payer_id to reference related records.;foreign_key_info: References the 'id' column in the 'users' table.",
-    "column:payer_name;description:;foreign_key_info: ",
-    "column:policy_id;description:Stores the unique identifier for each policy, used to reference related records. This column may be populated with default values if not provided by a user.;foreign_key_info: ",
-    "column:settled_at;description:;foreign_key_info: ",
-    "column:submitted_at;description:;foreign_key_info: ",
-    "column:transcribed_at;description:;foreign_key_info: ",
-    "column:updated_at;description:;foreign_key_info: ",
-    "table:claims_medical_conditions;description:The 'claims_medical_conditions' table is used to store information about medical conditions associated with users.",
-    "column:claim_id;description:Stores the unique identifier for each claim in the claims table.;foreign_key_info: References the 'id' column in the 'claims' table",
-    "column:created_at;description:Records the timestamp of when the medical condition was created.;foreign_key_info: ",
-    "column:id;description:Stores a unique identifier for each medical condition.;foreign_key_info: ",
-    "column:medical_condition_id;description:References the 'id' column in the 'medical_conditions' table and is used to link medical conditions with their associated claims.;foreign_key_info: References the 'id' column in the 'claims_medical_conditions' table",
-    "column:updated_at;description:Records the timestamp of when the medical condition was last updated.;foreign_key_info: ",
-    "table:coverage_schemes;description:The \"coverage_schemes\" table stores information about different coverage schemes used by various payer organizations. It is designed to track the unique identifiers of users, orders, or other relevant entities.",
-    "column:country_code;description:;foreign_key_info: ",
-    "column:created_at;description:;foreign_key_info: ",
-    "column:external_payer_id;description:Stores the unique identifier for each external payer.;foreign_key_info: References the 'id' column in the 'payers' table.",
-    "column:id;description:Stores a unique identifier for each record in the table.;foreign_key_info: ",
-    "column:name;description:Stores a name or alias for one of the payer's coverage schemes.;foreign_key_info: ",
-    "column:payer_id;description:Stores the unique identifier for each payer who has been associated with this coverage scheme.;foreign_key_info: References the 'id' column in the 'payers' table.",
-    "column:short_code;description:A short, unique code that can be used to identify a specific coverage scheme.;foreign_key_info: ",
-    "column:short_id;description:An integer value assigned to each unique identifier in the table.;foreign_key_info: ",
-    "column:updated_at;description:Stores a timestamp representing when the record was last updated.;foreign_key_info: ",
-    "table:currencies_exchange_rates;description:The `currencies_exchange_rates` table stores information about currency exchange rates.",
-    "column:created_at;description:Stores the timestamp of when an entry was added to the table.;foreign_key_info: ",
-    "column:date;description:Stores the date of when an entry was added to the table.;foreign_key_info: ",
-    "column:destination_currency;description:Identifies the currency to which the exchange rate is for.;foreign_key_info: ",
-    "column:id;description:Stores a unique identifier for each entry in the table.;foreign_key_info: ",
-    "column:rate;description:Records the exchange rate between two currencies.;foreign_key_info: ",
-    "column:source_currency;description:Identifies the currency from which the exchange rate is derived.;foreign_key_info: ",
-    "column:updated_at;description:Stores the timestamp of when an entry was last updated in the table.;foreign_key_info: ",
-    "table:data_collection_form_answers;description:The 'data_collection_form_answers' table stores data collection form answers for user submissions.",
-    "column:answer;description:Stores the actual answer provided by users in the data collection form.;foreign_key_info: ",
-    "column:answer_id;description:;foreign_key_info: ",
-    "column:beneficiary_id;description:Identifies the ID of the beneficiary for whom the response is being recorded.;foreign_key_info: References the 'id' column in the 'beneficiaries' table",
-    "column:coverage_scheme_id;description:Identifies the scheme used to cover the data collection form answer.;foreign_key_info: References the 'id' column in the 'coverage_schemes' table",
-    "column:data_collection_form_id;description:Stores the unique identifier for the data collection form this answer is a part of.;foreign_key_info: ",
-    "column:human_readable_identifier;description:A human-readable identifier assigned to each response.;foreign_key_info: ",
-    "column:question;description:The question being asked in the data collection form.;foreign_key_info: ",
-    "column:type;description:The type of response being requested (e.g., 'text', 'boolean', etc.).;foreign_key_info: ",
-    "column:updated_at;description:The timestamp when this answer was updated or inserted.;foreign_key_info: ",
-    "table:health_care_providers;description:The health_care_providers table stores information about healthcare providers.",
-    "column:category;description:Stores the unique identifier for each healthcare provider (optional);foreign_key_info: ",
-    "column:category_name;description:Records the name of the healthcare provider (non-nullable);foreign_key_info: ",
-    "column:created_at;description:Stores the timestamp of when each entry was created (nullable, not nullable in some databases);foreign_key_info: ",
-    "column:deleted_at;description:Stores the timestamp of when an entry was deleted (nullable, not nullable in some databases);foreign_key_info: ",
-    "column:id;description:Stores a unique identifier for each healthcare provider (uuid);foreign_key_info: ",
-    "column:latitude;description:Stores the latitude of where a healthcare provider is located (numeric, nullable);foreign_key_info: ",
-    "column:longitude;description:Stores the longitude of where a healthcare provider is located (numeric, nullable);foreign_key_info: ",
-    "column:name;description:Records the name of the healthcare provider (character varying, non-nullable);foreign_key_info: ",
-    "column:reference_hospital_id;description:Stores the ID of the hospital where a healthcare provider is employed (character varying, nullable);foreign_key_info: ",
-    "column:updated_at;description:Stores the timestamp of when an entry was last updated (timestamp without time zone);foreign_key_info: ",
-    "table:health_care_providers_payers;description:The `health_care_providers_payers` table stores information about health care providers who have paid for services.",
-    "column:created_at;description:Timestamp of creation and last update.;foreign_key_info: ",
-    "column:health_care_provider_id;description:Unique identifier for each health care provider.;foreign_key_info: References the 'id' column in the 'health_care_providers' table.",
-    "column:id;description:Unique identifier for each health care provider or payer.;foreign_key_info: ",
-    "column:payer_id;description:Unique identifier for each payer who has paid for services.;foreign_key_info: ",
-    "column:updated_at;description:Timestamp of update and last update.;foreign_key_info: ",
-    "table:medical_conditions;description:The medical_conditions table stores information about various conditions and their characteristics.",
-    "column:created_at;description:;foreign_key_info: ",
-    "column:icd_code;description:Stores the International Classification of Diseases code for a medical condition.;foreign_key_info: ",
-    "column:icd_id;description:Stores an arbitrary identifier for a medical condition (currently not used in the table);foreign_key_info: ",
-    "column:id;description:Stores the unique identifier for each record in the table.;foreign_key_info: ",
-    "column:is_deprecated_by_icd;description:Indicates whether a condition is deprecated by the ICD (International Classification of Diseases) system.;foreign_key_info: ",
-    "column:name_en;description:Records the name of a medical condition in English.;foreign_key_info: ",
-    "column:updated_at;description:Stores the timestamp when the record was last updated.;foreign_key_info: ",
-    "table:payers;description:",
-    "column:country;description:;foreign_key_info: ",
-    "column:created_at;description:;foreign_key_info: ",
-    "column:id;description:;foreign_key_info: ",
-    "column:name;description:;foreign_key_info: ",
-    "column:updated_at;description:;foreign_key_info: ",
-    "table:snomed_terms;description:The Snomed Terms table stores information about medical concepts.",
-    "column:concept_id;description:A unique identifier for each concept in the table.;foreign_key_info: ",
-    "column:concept_name;description:The name of a medical concept.;foreign_key_info: ",
-    "column:id;description:A unique identifier for each entry in the table.;foreign_key_info: ",
-    "column:sub_id_1;description:A unique identifier for a related concept.;foreign_key_info: ",
-    "column:sub_id_2;description:A unique identifier for another related concept.;foreign_key_info: ",
-    "column:sub_id_3;description:A unique identifier for yet another related concept.;foreign_key_info: ",
-    "column:sub_id_4;description:A unique identifier for the last related concept.;foreign_key_info: ",
-    "table:treatment_categories;description:The treatment_categories table stores information about different categories of treatments.",
-    "column:snomed_id_1;description:;foreign_key_info: ",
-    "column:treatment_category;description:A string representing a treatment category, such as 'cancer' or 'stroke'.;foreign_key_info: ",
-    "column:treatment_id;description:A unique identifier for each treatment record.;foreign_key_info: {\"table\": \"treatment_definitions\", \"column\": \"id\"}",
-    "table:treatment_definitions;description:A treatment definitions table stores information about different types of treatments for various diseases or conditions. The table contains unique identifiers for each user or order, as well as timestamps of creation.",
-    "column:created_at;description:;foreign_key_info: ",
-    "column:dist_q_en;description:;foreign_key_info: ",
-    "column:dose_specific_info;description:Stores information about the specific dose used for a treatment.;foreign_key_info: ",
-    "column:form_en;description:Records the English version of a treatment's form.;foreign_key_info: ",
-    "column:id;description:Stores the unique identifier for each user or order.;foreign_key_info: ",
-    "column:name_en;description:Records the name of a treatment.;foreign_key_info: ",
-    "column:sd_en;description:Stores the English version of the treatment's Snomed ID.;foreign_key_info: ",
-    "column:snomed_id_1;description:Records the first Snomed ID of a treatment.;foreign_key_info: ",
-    "column:snomed_id_2;description:Stores the second Snomed ID of a treatment.;foreign_key_info: ",
-    "column:snomed_id_3;description:;foreign_key_info: ",
-    "column:sub_type;description:Records the sub-type of a treatment.;foreign_key_info: ",
-    "column:type;description:Records the type of treatment (e.g., medication, surgery).;foreign_key_info: ",
-    "column:updated_at;description:Stores the timestamp of when a treatment was updated.;foreign_key_info: "
+    "Table name: aggregated_data_villages. Description: The `aggregated_data_villages` table stores aggregated data for villages, including household information, demographic details, claims history, and payment records.",
+    "Table: aggregated_data_villages. Column name: area_id. Data type: uuid. Description: No description available.. This column is a foreign key referencing the 'id' column in the 'areas' table.",
+    "Table: aggregated_data_villages. Column name: b_age_group_0_5. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: b_age_group_13_19. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: b_age_group_20_29. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: b_age_group_30_49. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: b_age_group_50_59. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: b_age_group_60_on. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: b_age_group_6_12. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: b_female. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: b_male. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: b_treated. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: beneficiaries. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: claims_settled. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: demanded_amount_settled. Data type: integer. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: entry_date. Data type: date. Description: No description available..",
+    "Table: aggregated_data_villages. Column name: households. Data type: integer. Description: Stores the number of households in a village..",
+    "Table: aggregated_data_villages. Column name: payer_id. Data type: uuid. Description: Identifies the payer responsible for each payment record.. This column is a foreign key referencing the 'id' column in the 'payers' table.",
+    "Table: aggregated_data_villages. Column name: payer_name. Data type: text. Description: Stores the name of the payer..",
+    "Table: aggregated_data_villages. Column name: total_claims. Data type: integer. Description: Records the total number of claims filed for a village..",
+    "Table: aggregated_data_villages. Column name: village. Data type: character varying. Description: Stores the name of the village..",
+    "Table name: applied_treatments. Description: The Applied Treatments table stores information about applied treatments for each user or treatment definition.",
+    "Table: applied_treatments. Column name: accepted_amount_cents. Data type: integer. Description: No description available..",
+    "Table: applied_treatments. Column name: accepted_amount_currency. Data type: character varying. Description: No description available..",
+    "Table: applied_treatments. Column name: authorization_state. Data type: character varying. Description: Status of authorization (e.g., granted, pending, declined).",
+    "Table: applied_treatments. Column name: claim_id. Data type: uuid. Description: Unique identifier for each claim (e.g., order, inventory transaction). This column is a foreign key referencing the 'id' column in the 'claims' table.",
+    "Table: applied_treatments. Column name: coverage_scheme_config_id. Data type: uuid. Description: No description available..",
+    "Table: applied_treatments. Column name: coverage_scheme_id. Data type: uuid. Description: No description available.. This column is a foreign key referencing the 'id' column in the 'coverage_schemes' table.",
+    "Table: applied_treatments. Column name: created_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: applied_treatments. Column name: health_care_provider_id. Data type: uuid. Description: Unique identifier for each health care provider (e.g., doctor, nurse). This column is a foreign key referencing the 'id' column in the 'health_care_providers' table.",
+    "Table: applied_treatments. Column name: id. Data type: uuid. Description: No description available..",
+    "Table: applied_treatments. Column name: paid. Data type: boolean. Description: No description available..",
+    "Table: applied_treatments. Column name: payer_id. Data type: uuid. Description: Unique identifier for each payer (e.g., insurance company, hospital). This column is a foreign key referencing the 'id' column in the 'payers' table.",
+    "Table: applied_treatments. Column name: quantity. Data type: integer. Description: No description available..",
+    "Table: applied_treatments. Column name: total_amount_cents. Data type: integer. Description: No description available..",
+    "Table: applied_treatments. Column name: total_amount_currency. Data type: character varying. Description: No description available..",
+    "Table: applied_treatments. Column name: treatment_id. Data type: uuid. Description: No description available.. This column is a foreign key referencing the 'id' column in the 'treatment_definitions' table.",
+    "Table: applied_treatments. Column name: updated_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table name: areas. Description: The areas table stores geographical information about regions.",
+    "Table: areas. Column name: country_code. Data type: character varying. Description: Stores a unique country code for each area..",
+    "Table: areas. Column name: created_at. Data type: timestamp without time zone. Description: Stores the timestamp of when the area was created..",
+    "Table: areas. Column name: id. Data type: uuid. Description: Stores a unique identifier for each area..",
+    "Table: areas. Column name: latitude. Data type: numeric. Description: Stores the latitude of an area in decimal degrees..",
+    "Table: areas. Column name: level1. Data type: character varying. Description: Stores a character varying string describing the area's level..",
+    "Table: areas. Column name: level2. Data type: character varying. Description: Stores a character varying string describing the area's sub-level..",
+    "Table: areas. Column name: level3. Data type: character varying. Description: Stores a character varying string describing the area's lower-level details..",
+    "Table: areas. Column name: level4. Data type: character varying. Description: Stores a character varying string describing the area's top-level name..",
+    "Table: areas. Column name: level5. Data type: character varying. Description: Stores a character varying string describing the area's administrative division..",
+    "Table: areas. Column name: longitude. Data type: numeric. Description: Stores the longitude of an area in decimal degrees..",
+    "Table: areas. Column name: updated_at. Data type: timestamp without time zone. Description: Stores the timestamp of when the area was last updated..",
+    "Table name: beneficiaries. Description: The 'beneficiaries' table stores information about individuals who have received treatment or services through a benefit program.",
+    "Table: beneficiaries. Column name: age_group. Data type: character varying. Description: Stores the age group of each beneficiary..",
+    "Table: beneficiaries. Column name: area_id. Data type: uuid. Description: Identifies a specific geographic area associated with each beneficiary.. This column is a foreign key referencing the 'id' column in the 'areas' table.",
+    "Table: beneficiaries. Column name: card_distributed_at. Data type: timestamp without time zone. Description: Records the timestamp when a beneficiary was distributed a card..",
+    "Table: beneficiaries. Column name: card_status. Data type: character varying. Description: Stores the current status of each beneficiary's treatment..",
+    "Table: beneficiaries. Column name: coverage_scheme_id. Data type: uuid. Description: Identifies a specific coverage scheme associated with each beneficiary.. This column is a foreign key referencing the 'id' column in the 'coverage_schemes' table.",
+    "Table: beneficiaries. Column name: created_at. Data type: timestamp without time zone. Description: Stores the timestamp when each beneficiary record was created..",
+    "Table: beneficiaries. Column name: has_received_treatment. Data type: boolean. Description: Indicates whether a beneficiary has received treatment in the past or not..",
+    "Table: beneficiaries. Column name: id. Data type: uuid. Description: Stores the unique identifier for each beneficiary..",
+    "Table: beneficiaries. Column name: is_active. Data type: boolean. Description: Indicates whether a beneficiary is currently active or not..",
+    "Table: beneficiaries. Column name: policy_role. Data type: character varying. Description: Stores the role of each beneficiary within the benefit program (e.g., 'user', 'provider').",
+    "Table: beneficiaries. Column name: policy_status. Data type: character varying. Description: Stores the current status of a beneficiary's policy..",
+    "Table: beneficiaries. Column name: sex. Data type: character varying. Description: Stores whether an individual is male or female (based on their gender)..",
+    "Table: beneficiaries. Column name: updated_at. Data type: timestamp without time zone. Description: Records the timestamp when each beneficiary record was last updated..",
+    "Table: beneficiaries. Column name: verified_at. Data type: timestamp without time zone. Description: Stores whether a beneficiary's verification has been successfully completed..",
+    "Table name: beneficiaries_amounts_per_years. Description: The 'beneficiaries_amounts_per_years' table stores information about beneficiary amounts for each year, providing a historical record of expenditures.",
+    "Table: beneficiaries_amounts_per_years. Column name: accepted_amount_cents. Data type: integer. Description: No description available..",
+    "Table: beneficiaries_amounts_per_years. Column name: accepted_amount_cents_eur. Data type: integer. Description: No description available..",
+    "Table: beneficiaries_amounts_per_years. Column name: accepted_amount_currency. Data type: character varying. Description: No description available..",
+    "Table: beneficiaries_amounts_per_years. Column name: beneficiary_area_id. Data type: uuid. Description: Stores the area ID of the beneficiary (e.g., a user or organization) for whom the amount is being recorded.. This column is a foreign key referencing the 'id' column in the 'areas' table.",
+    "Table: beneficiaries_amounts_per_years. Column name: beneficiary_hashed_id. Data type: character varying. Description: Records a unique identifier for each beneficiary (e.g., an individual or organization) making a contribution to support beneficiary spending..",
+    "Table: beneficiaries_amounts_per_years. Column name: coverage_scheme_id. Data type: uuid. Description: Stores the ID of the coverage scheme (e.g., insurance plan or policy) used by the payer to support beneficiary spending.. This column is a foreign key referencing the 'id' column in the 'coverage_schemes' table.",
+    "Table: beneficiaries_amounts_per_years. Column name: created_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: beneficiaries_amounts_per_years. Column name: id. Data type: uuid. Description: A unique identifier for each row in the table..",
+    "Table: beneficiaries_amounts_per_years. Column name: payer_contribution_cents. Data type: integer. Description: Records the contribution made by the payer (e.g., an individual or organization) to support beneficiary spending..",
+    "Table: beneficiaries_amounts_per_years. Column name: payer_contribution_cents_eur. Data type: integer. Description: Records the contribution made by the payer (e.g., an individual or organization) to support beneficiary spending, denominated in Euros..",
+    "Table: beneficiaries_amounts_per_years. Column name: payer_contribution_currency. Data type: character varying. Description: Stores the currency used for contributions (e.g., USD, EUR, etc.) made by the payer to support beneficiary spending..",
+    "Table: beneficiaries_amounts_per_years. Column name: payer_id. Data type: uuid. Description: No description available.. This column is a foreign key referencing the 'id' column in the 'payers' table.",
+    "Table: beneficiaries_amounts_per_years. Column name: updated_at. Data type: timestamp without time zone. Description: Records the timestamp when the data was last updated..",
+    "Table: beneficiaries_amounts_per_years. Column name: year. Data type: character varying. Description: Stores the year for which the amount is being recorded (e.g., 2020, 2021, etc.)..",
+    "Table name: claims. Description: The claims table stores information about user accounts, orders, and inventory management for a business.",
+    "Table: claims. Column name: accepted_amount_cents. Data type: integer. Description: No description available..",
+    "Table: claims. Column name: accepted_amount_cents_eur. Data type: integer. Description: No description available..",
+    "Table: claims. Column name: accepted_amount_currency. Data type: character varying. Description: No description available..",
+    "Table: claims. Column name: authorization_state. Data type: character varying. Description: No description available..",
+    "Table: claims. Column name: beneficiary_age_group. Data type: character varying. Description: Records the age group of beneficiaries in the claims table. This column may be populated with default values if not provided by a user..",
+    "Table: claims. Column name: beneficiary_area_id. Data type: uuid. Description: No description available.. This column is a foreign key referencing the 'id' column in the 'areas' table.",
+    "Table: claims. Column name: beneficiary_id. Data type: uuid. Description: No description available.. This column is a foreign key referencing the 'id' column in the 'beneficiaries' table.",
+    "Table: claims. Column name: beneficiary_sex. Data type: character varying. Description: No description available..",
+    "Table: claims. Column name: care_type. Data type: character varying. Description: No description available..",
+    "Table: claims. Column name: coverage_scheme_config_id. Data type: uuid. Description: No description available..",
+    "Table: claims. Column name: coverage_scheme_config_name. Data type: character varying. Description: No description available..",
+    "Table: claims. Column name: coverage_scheme_id. Data type: uuid. Description: No description available.. This column is a foreign key referencing the 'id' column in the 'coverage_schemes' table.",
+    "Table: claims. Column name: created_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: claims. Column name: currencies_exchange_rate_id. Data type: uuid. Description: Stores the unique identifier for each currency exchange rate. This column may be populated with default values if not provided by a user.. This column is a foreign key referencing the 'id' column in the 'currencies_exchange_rates' table.",
+    "Table: claims. Column name: health_care_provider_id. Data type: uuid. Description: No description available.. This column is a foreign key referencing the 'id' column in the 'health_care_providers' table.",
+    "Table: claims. Column name: id. Data type: uuid. Description: Stores the unique identifier for each user or claimant, used to reference related records..",
+    "Table: claims. Column name: paid. Data type: boolean. Description: No description available..",
+    "Table: claims. Column name: paid_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: claims. Column name: payer_contribution_cents. Data type: integer. Description: No description available..",
+    "Table: claims. Column name: payer_contribution_cents_eur. Data type: integer. Description: Records the contribution amount in euros for payments made through this channel. This column may be populated with default values if not provided by a user..",
+    "Table: claims. Column name: payer_contribution_currency. Data type: character varying. Description: Stores the currency being used for contributions, such as USD or EUR. This column may be populated with default values if not provided by a user..",
+    "Table: claims. Column name: payer_id. Data type: uuid. Description: References the 'id' column in the 'payers' table, used to identify who made the contribution. This column is foreign key and requires a valid payer_id to reference related records.. This column is a foreign key referencing the 'id' column in the 'payers' table.",
+    "Table: claims. Column name: payer_name. Data type: character varying. Description: No description available..",
+    "Table: claims. Column name: policy_id. Data type: uuid. Description: Stores the unique identifier for each policy, used to reference related records. This column may be populated with default values if not provided by a user..",
+    "Table: claims. Column name: settled_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: claims. Column name: submitted_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: claims. Column name: transcribed_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: claims. Column name: updated_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table name: claims_medical_conditions. Description: The 'claims_medical_conditions' table is used to store information about medical conditions associated with users.",
+    "Table: claims_medical_conditions. Column name: claim_id. Data type: uuid. Description: Stores the unique identifier for each claim in the claims table.. This column is a foreign key referencing the 'id' column in the 'claims' table.",
+    "Table: claims_medical_conditions. Column name: created_at. Data type: timestamp without time zone. Description: Records the timestamp of when the medical condition was created..",
+    "Table: claims_medical_conditions. Column name: id. Data type: uuid. Description: Stores a unique identifier for each medical condition..",
+    "Table: claims_medical_conditions. Column name: medical_condition_id. Data type: uuid. Description: References the 'id' column in the 'medical_conditions' table and is used to link medical conditions with their associated claims.. This column is a foreign key referencing the 'id' column in the 'medical_conditions' table.",
+    "Table: claims_medical_conditions. Column name: updated_at. Data type: timestamp without time zone. Description: Records the timestamp of when the medical condition was last updated..",
+    "Table name: coverage_schemes. Description: The \"coverage_schemes\" table stores information about different coverage schemes used by various payer organizations. It is designed to track the unique identifiers of users, orders, or other relevant entities.",
+    "Table: coverage_schemes. Column name: country_code. Data type: character varying. Description: No description available..",
+    "Table: coverage_schemes. Column name: created_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: coverage_schemes. Column name: external_payer_id. Data type: uuid. Description: Stores the unique identifier for each external payer.. This column is a foreign key referencing the 'id' column in the 'payers' table.",
+    "Table: coverage_schemes. Column name: id. Data type: uuid. Description: Stores a unique identifier for each record in the table..",
+    "Table: coverage_schemes. Column name: name. Data type: character varying. Description: Stores a name or alias for one of the payer's coverage schemes..",
+    "Table: coverage_schemes. Column name: payer_id. Data type: uuid. Description: Stores the unique identifier for each payer who has been associated with this coverage scheme.. This column is a foreign key referencing the 'id' column in the 'payers' table.",
+    "Table: coverage_schemes. Column name: short_code. Data type: character varying. Description: A short, unique code that can be used to identify a specific coverage scheme..",
+    "Table: coverage_schemes. Column name: short_id. Data type: integer. Description: An integer value assigned to each unique identifier in the table..",
+    "Table: coverage_schemes. Column name: updated_at. Data type: timestamp without time zone. Description: Stores a timestamp representing when the record was last updated..",
+    "Table name: currencies_exchange_rates. Description: The `currencies_exchange_rates` table stores information about currency exchange rates.",
+    "Table: currencies_exchange_rates. Column name: created_at. Data type: timestamp without time zone. Description: Stores the timestamp of when an entry was added to the table..",
+    "Table: currencies_exchange_rates. Column name: date. Data type: date. Description: Stores the date of when an entry was added to the table..",
+    "Table: currencies_exchange_rates. Column name: destination_currency. Data type: character varying. Description: Identifies the currency to which the exchange rate is for..",
+    "Table: currencies_exchange_rates. Column name: id. Data type: uuid. Description: Stores a unique identifier for each entry in the table..",
+    "Table: currencies_exchange_rates. Column name: rate. Data type: numeric. Description: Records the exchange rate between two currencies..",
+    "Table: currencies_exchange_rates. Column name: source_currency. Data type: character varying. Description: Identifies the currency from which the exchange rate is derived..",
+    "Table: currencies_exchange_rates. Column name: updated_at. Data type: timestamp without time zone. Description: Stores the timestamp of when an entry was last updated in the table..",
+    "Table name: data_collection_form_answers. Description: The 'data_collection_form_answers' table stores data collection form answers for user submissions.",
+    "Table: data_collection_form_answers. Column name: answer. Data type: character varying. Description: Stores the actual answer provided by users in the data collection form..",
+    "Table: data_collection_form_answers. Column name: answer_id. Data type: uuid. Description: No description available..",
+    "Table: data_collection_form_answers. Column name: beneficiary_id. Data type: uuid. Description: Identifies the ID of the beneficiary for whom the response is being recorded.. This column is a foreign key referencing the 'id' column in the 'beneficiaries' table.",
+    "Table: data_collection_form_answers. Column name: coverage_scheme_id. Data type: uuid. Description: Identifies the scheme used to cover the data collection form answer.. This column is a foreign key referencing the 'id' column in the 'coverage_schemes' table.",
+    "Table: data_collection_form_answers. Column name: data_collection_form_id. Data type: uuid. Description: Stores the unique identifier for the data collection form this answer is a part of..",
+    "Table: data_collection_form_answers. Column name: human_readable_identifier. Data type: character varying. Description: A human-readable identifier assigned to each response..",
+    "Table: data_collection_form_answers. Column name: question. Data type: character varying. Description: The question being asked in the data collection form..",
+    "Table: data_collection_form_answers. Column name: type. Data type: character varying. Description: The type of response being requested (e.g., 'text', 'boolean', etc.)..",
+    "Table: data_collection_form_answers. Column name: updated_at. Data type: timestamp without time zone. Description: The timestamp when this answer was updated or inserted..",
+    "Table name: health_care_providers. Description: The health_care_providers table stores information about healthcare providers.",
+    "Table: health_care_providers. Column name: category. Data type: integer. Description: Stores the unique identifier for each healthcare provider (optional).",
+    "Table: health_care_providers. Column name: category_name. Data type: character varying. Description: Records the name of the healthcare provider (non-nullable).",
+    "Table: health_care_providers. Column name: created_at. Data type: timestamp without time zone. Description: Stores the timestamp of when each entry was created (nullable, not nullable in some databases).",
+    "Table: health_care_providers. Column name: deleted_at. Data type: timestamp without time zone. Description: Stores the timestamp of when an entry was deleted (nullable, not nullable in some databases).",
+    "Table: health_care_providers. Column name: id. Data type: uuid. Description: Stores a unique identifier for each healthcare provider (uuid).",
+    "Table: health_care_providers. Column name: latitude. Data type: numeric. Description: Stores the latitude of where a healthcare provider is located (numeric, nullable).",
+    "Table: health_care_providers. Column name: longitude. Data type: numeric. Description: Stores the longitude of where a healthcare provider is located (numeric, nullable).",
+    "Table: health_care_providers. Column name: name. Data type: character varying. Description: Records the name of the healthcare provider (character varying, non-nullable).",
+    "Table: health_care_providers. Column name: reference_hospital_id. Data type: character varying. Description: Stores the ID of the hospital where a healthcare provider is employed (character varying, nullable).",
+    "Table: health_care_providers. Column name: updated_at. Data type: timestamp without time zone. Description: Stores the timestamp of when an entry was last updated (timestamp without time zone).",
+    "Table name: health_care_providers_payers. Description: The `health_care_providers_payers` table stores information about health care providers who have paid for services.",
+    "Table: health_care_providers_payers. Column name: created_at. Data type: timestamp without time zone. Description: Timestamp of creation and last update..",
+    "Table: health_care_providers_payers. Column name: health_care_provider_id. Data type: uuid. Description: Unique identifier for each health care provider.. This column is a foreign key referencing the 'id' column in the 'health_care_providers' table.",
+    "Table: health_care_providers_payers. Column name: id. Data type: uuid. Description: Unique identifier for each health care provider or payer..",
+    "Table: health_care_providers_payers. Column name: payer_id. Data type: uuid. Description: Unique identifier for each payer who has paid for services.. This column is a foreign key referencing the 'id' column in the 'payers' table.",
+    "Table: health_care_providers_payers. Column name: updated_at. Data type: timestamp without time zone. Description: Timestamp of update and last update..",
+    "Table name: medical_conditions. Description: The medical_conditions table stores information about various conditions and their characteristics.",
+    "Table: medical_conditions. Column name: created_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: medical_conditions. Column name: icd_code. Data type: text. Description: Stores the International Classification of Diseases code for a medical condition..",
+    "Table: medical_conditions. Column name: icd_id. Data type: character varying. Description: Stores an arbitrary identifier for a medical condition (currently not used in the table).",
+    "Table: medical_conditions. Column name: id. Data type: uuid. Description: Stores the unique identifier for each record in the table..",
+    "Table: medical_conditions. Column name: is_deprecated_by_icd. Data type: boolean. Description: Indicates whether a condition is deprecated by the ICD (International Classification of Diseases) system..",
+    "Table: medical_conditions. Column name: name_en. Data type: text. Description: Records the name of a medical condition in English..",
+    "Table: medical_conditions. Column name: updated_at. Data type: timestamp without time zone. Description: Stores the timestamp when the record was last updated..",
+    "Table name: payers. Description: No description available.",
+    "Table: payers. Column name: country. Data type: character varying. Description: No description available..",
+    "Table: payers. Column name: created_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: payers. Column name: id. Data type: uuid. Description: No description available..",
+    "Table: payers. Column name: name. Data type: character varying. Description: No description available..",
+    "Table: payers. Column name: updated_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table name: snomed_terms. Description: The Snomed Terms table stores information about medical concepts.",
+    "Table: snomed_terms. Column name: concept_id. Data type: bigint. Description: A unique identifier for each concept in the table..",
+    "Table: snomed_terms. Column name: concept_name. Data type: character varying. Description: The name of a medical concept..",
+    "Table: snomed_terms. Column name: id. Data type: bigint. Description: A unique identifier for each entry in the table..",
+    "Table: snomed_terms. Column name: sub_id_1. Data type: bigint. Description: A unique identifier for a related concept..",
+    "Table: snomed_terms. Column name: sub_id_2. Data type: bigint. Description: A unique identifier for another related concept..",
+    "Table: snomed_terms. Column name: sub_id_3. Data type: bigint. Description: A unique identifier for yet another related concept..",
+    "Table: snomed_terms. Column name: sub_id_4. Data type: bigint. Description: A unique identifier for the last related concept..",
+    "Table name: treatment_categories. Description: The treatment_categories table stores information about different categories of treatments.",
+    "Table: treatment_categories. Column name: snomed_id_1. Data type: character varying. Description: No description available.. This column is a foreign key referencing the 'concept_id' column in the 'snomed_terms' table.",
+    "Table: treatment_categories. Column name: treatment_category. Data type: character varying. Description: A string representing a treatment category, such as 'cancer' or 'stroke'..",
+    "Table: treatment_categories. Column name: treatment_id. Data type: uuid. Description: A unique identifier for each treatment record.. This column is a foreign key referencing the 'id' column in the 'treatment_definitions' table.",
+    "Table name: treatment_definitions. Description: A treatment definitions table stores information about different types of treatments for various diseases or conditions. The table contains unique identifiers for each user or order, as well as timestamps of creation.",
+    "Table: treatment_definitions. Column name: created_at. Data type: timestamp without time zone. Description: No description available..",
+    "Table: treatment_definitions. Column name: dist_q_en. Data type: character varying. Description: No description available..",
+    "Table: treatment_definitions. Column name: dose_specific_info. Data type: character varying. Description: Stores information about the specific dose used for a treatment..",
+    "Table: treatment_definitions. Column name: form_en. Data type: character varying. Description: Records the English version of a treatment's form..",
+    "Table: treatment_definitions. Column name: id. Data type: uuid. Description: Stores the unique identifier for each user or order..",
+    "Table: treatment_definitions. Column name: name_en. Data type: character varying. Description: Records the name of a treatment..",
+    "Table: treatment_definitions. Column name: sd_en. Data type: character varying. Description: Stores the English version of the treatment's Snomed ID..",
+    "Table: treatment_definitions. Column name: snomed_id_1. Data type: bigint. Description: Records the first Snomed ID of a treatment.. This column is a foreign key referencing the 'concept_id' column in the 'snomed_terms' table.",
+    "Table: treatment_definitions. Column name: snomed_id_2. Data type: bigint. Description: Stores the second Snomed ID of a treatment..",
+    "Table: treatment_definitions. Column name: snomed_id_3. Data type: bigint. Description: No description available..",
+    "Table: treatment_definitions. Column name: sub_type. Data type: character varying. Description: Records the sub-type of a treatment..",
+    "Table: treatment_definitions. Column name: type. Data type: character varying. Description: Records the type of treatment (e.g., medication, surgery)..",
+    "Table: treatment_definitions. Column name: updated_at. Data type: timestamp without time zone. Description: Stores the timestamp of when a treatment was updated.."
   ],
   "metadatas": [
     {
       "type": "table",
-      "table_name": "aggregated_data_villages"
+      "table_name": "aggregated_data_villages",
+      "description_id": 310
     },
     {
       "type": "column",
@@ -284,31 +285,37 @@
     {
       "type": "column",
       "table_name": "aggregated_data_villages",
-      "column_name": "households"
+      "column_name": "households",
+      "description_id": 2178
     },
     {
       "type": "column",
       "table_name": "aggregated_data_villages",
-      "column_name": "payer_id"
+      "column_name": "payer_id",
+      "description_id": 2179
     },
     {
       "type": "column",
       "table_name": "aggregated_data_villages",
-      "column_name": "payer_name"
+      "column_name": "payer_name",
+      "description_id": 2180
     },
     {
       "type": "column",
       "table_name": "aggregated_data_villages",
-      "column_name": "total_claims"
+      "column_name": "total_claims",
+      "description_id": 2181
     },
     {
       "type": "column",
       "table_name": "aggregated_data_villages",
-      "column_name": "village"
+      "column_name": "village",
+      "description_id": 2182
     },
     {
       "type": "table",
-      "table_name": "applied_treatments"
+      "table_name": "applied_treatments",
+      "description_id": 311
     },
     {
       "type": "column",
@@ -323,12 +330,14 @@
     {
       "type": "column",
       "table_name": "applied_treatments",
-      "column_name": "authorization_state"
+      "column_name": "authorization_state",
+      "description_id": 2184
     },
     {
       "type": "column",
       "table_name": "applied_treatments",
-      "column_name": "claim_id"
+      "column_name": "claim_id",
+      "description_id": 2183
     },
     {
       "type": "column",
@@ -348,7 +357,8 @@
     {
       "type": "column",
       "table_name": "applied_treatments",
-      "column_name": "health_care_provider_id"
+      "column_name": "health_care_provider_id",
+      "description_id": 2185
     },
     {
       "type": "column",
@@ -363,7 +373,8 @@
     {
       "type": "column",
       "table_name": "applied_treatments",
-      "column_name": "payer_id"
+      "column_name": "payer_id",
+      "description_id": 2186
     },
     {
       "type": "column",
@@ -392,140 +403,168 @@
     },
     {
       "type": "table",
-      "table_name": "areas"
+      "table_name": "areas",
+      "description_id": 312
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "country_code"
+      "column_name": "country_code",
+      "description_id": 2187
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "created_at"
+      "column_name": "created_at",
+      "description_id": 2188
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "id"
+      "column_name": "id",
+      "description_id": 2189
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "latitude"
+      "column_name": "latitude",
+      "description_id": 2190
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "level1"
+      "column_name": "level1",
+      "description_id": 2191
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "level2"
+      "column_name": "level2",
+      "description_id": 2192
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "level3"
+      "column_name": "level3",
+      "description_id": 2193
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "level4"
+      "column_name": "level4",
+      "description_id": 2194
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "level5"
+      "column_name": "level5",
+      "description_id": 2195
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "longitude"
+      "column_name": "longitude",
+      "description_id": 2196
     },
     {
       "type": "column",
       "table_name": "areas",
-      "column_name": "updated_at"
+      "column_name": "updated_at",
+      "description_id": 2197
     },
     {
       "type": "table",
-      "table_name": "beneficiaries"
+      "table_name": "beneficiaries",
+      "description_id": 313
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "age_group"
+      "column_name": "age_group",
+      "description_id": 2198
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "area_id"
+      "column_name": "area_id",
+      "description_id": 2199
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "card_distributed_at"
+      "column_name": "card_distributed_at",
+      "description_id": 2200
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "card_status"
+      "column_name": "card_status",
+      "description_id": 2201
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "coverage_scheme_id"
+      "column_name": "coverage_scheme_id",
+      "description_id": 2202
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "created_at"
+      "column_name": "created_at",
+      "description_id": 2203
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "has_received_treatment"
+      "column_name": "has_received_treatment",
+      "description_id": 2204
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "id"
+      "column_name": "id",
+      "description_id": 2205
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "is_active"
+      "column_name": "is_active",
+      "description_id": 2206
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "policy_role"
+      "column_name": "policy_role",
+      "description_id": 2207
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "policy_status"
+      "column_name": "policy_status",
+      "description_id": 2208
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "sex"
+      "column_name": "sex",
+      "description_id": 2209
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "updated_at"
+      "column_name": "updated_at",
+      "description_id": 2210
     },
     {
       "type": "column",
       "table_name": "beneficiaries",
-      "column_name": "verified_at"
+      "column_name": "verified_at",
+      "description_id": 2211
     },
     {
       "type": "table",
-      "table_name": "beneficiaries_amounts_per_years"
+      "table_name": "beneficiaries_amounts_per_years",
+      "description_id": 314
     },
     {
       "type": "column",
@@ -545,17 +584,20 @@
     {
       "type": "column",
       "table_name": "beneficiaries_amounts_per_years",
-      "column_name": "beneficiary_area_id"
+      "column_name": "beneficiary_area_id",
+      "description_id": 2213
     },
     {
       "type": "column",
       "table_name": "beneficiaries_amounts_per_years",
-      "column_name": "beneficiary_hashed_id"
+      "column_name": "beneficiary_hashed_id",
+      "description_id": 2217
     },
     {
       "type": "column",
       "table_name": "beneficiaries_amounts_per_years",
-      "column_name": "coverage_scheme_id"
+      "column_name": "coverage_scheme_id",
+      "description_id": 2218
     },
     {
       "type": "column",
@@ -565,22 +607,26 @@
     {
       "type": "column",
       "table_name": "beneficiaries_amounts_per_years",
-      "column_name": "id"
+      "column_name": "id",
+      "description_id": 2212
     },
     {
       "type": "column",
       "table_name": "beneficiaries_amounts_per_years",
-      "column_name": "payer_contribution_cents"
+      "column_name": "payer_contribution_cents",
+      "description_id": 2214
     },
     {
       "type": "column",
       "table_name": "beneficiaries_amounts_per_years",
-      "column_name": "payer_contribution_cents_eur"
+      "column_name": "payer_contribution_cents_eur",
+      "description_id": 2215
     },
     {
       "type": "column",
       "table_name": "beneficiaries_amounts_per_years",
-      "column_name": "payer_contribution_currency"
+      "column_name": "payer_contribution_currency",
+      "description_id": 2216
     },
     {
       "type": "column",
@@ -590,16 +636,19 @@
     {
       "type": "column",
       "table_name": "beneficiaries_amounts_per_years",
-      "column_name": "updated_at"
+      "column_name": "updated_at",
+      "description_id": 2219
     },
     {
       "type": "column",
       "table_name": "beneficiaries_amounts_per_years",
-      "column_name": "year"
+      "column_name": "year",
+      "description_id": 2220
     },
     {
       "type": "table",
-      "table_name": "claims"
+      "table_name": "claims",
+      "description_id": 315
     },
     {
       "type": "column",
@@ -624,7 +673,8 @@
     {
       "type": "column",
       "table_name": "claims",
-      "column_name": "beneficiary_age_group"
+      "column_name": "beneficiary_age_group",
+      "description_id": 2222
     },
     {
       "type": "column",
@@ -669,7 +719,8 @@
     {
       "type": "column",
       "table_name": "claims",
-      "column_name": "currencies_exchange_rate_id"
+      "column_name": "currencies_exchange_rate_id",
+      "description_id": 2223
     },
     {
       "type": "column",
@@ -679,7 +730,8 @@
     {
       "type": "column",
       "table_name": "claims",
-      "column_name": "id"
+      "column_name": "id",
+      "description_id": 2221
     },
     {
       "type": "column",
@@ -699,17 +751,20 @@
     {
       "type": "column",
       "table_name": "claims",
-      "column_name": "payer_contribution_cents_eur"
+      "column_name": "payer_contribution_cents_eur",
+      "description_id": 2224
     },
     {
       "type": "column",
       "table_name": "claims",
-      "column_name": "payer_contribution_currency"
+      "column_name": "payer_contribution_currency",
+      "description_id": 2225
     },
     {
       "type": "column",
       "table_name": "claims",
-      "column_name": "payer_id"
+      "column_name": "payer_id",
+      "description_id": 2226
     },
     {
       "type": "column",
@@ -719,7 +774,8 @@
     {
       "type": "column",
       "table_name": "claims",
-      "column_name": "policy_id"
+      "column_name": "policy_id",
+      "description_id": 2227
     },
     {
       "type": "column",
@@ -743,36 +799,43 @@
     },
     {
       "type": "table",
-      "table_name": "claims_medical_conditions"
+      "table_name": "claims_medical_conditions",
+      "description_id": 316
     },
     {
       "type": "column",
       "table_name": "claims_medical_conditions",
-      "column_name": "claim_id"
+      "column_name": "claim_id",
+      "description_id": 2228
     },
     {
       "type": "column",
       "table_name": "claims_medical_conditions",
-      "column_name": "created_at"
+      "column_name": "created_at",
+      "description_id": 2229
     },
     {
       "type": "column",
       "table_name": "claims_medical_conditions",
-      "column_name": "id"
+      "column_name": "id",
+      "description_id": 2230
     },
     {
       "type": "column",
       "table_name": "claims_medical_conditions",
-      "column_name": "medical_condition_id"
+      "column_name": "medical_condition_id",
+      "description_id": 2231
     },
     {
       "type": "column",
       "table_name": "claims_medical_conditions",
-      "column_name": "updated_at"
+      "column_name": "updated_at",
+      "description_id": 2232
     },
     {
       "type": "table",
-      "table_name": "coverage_schemes"
+      "table_name": "coverage_schemes",
+      "description_id": 317
     },
     {
       "type": "column",
@@ -787,85 +850,102 @@
     {
       "type": "column",
       "table_name": "coverage_schemes",
-      "column_name": "external_payer_id"
+      "column_name": "external_payer_id",
+      "description_id": 2233
     },
     {
       "type": "column",
       "table_name": "coverage_schemes",
-      "column_name": "id"
+      "column_name": "id",
+      "description_id": 2234
     },
     {
       "type": "column",
       "table_name": "coverage_schemes",
-      "column_name": "name"
+      "column_name": "name",
+      "description_id": 2235
     },
     {
       "type": "column",
       "table_name": "coverage_schemes",
-      "column_name": "payer_id"
+      "column_name": "payer_id",
+      "description_id": 2236
     },
     {
       "type": "column",
       "table_name": "coverage_schemes",
-      "column_name": "short_code"
+      "column_name": "short_code",
+      "description_id": 2237
     },
     {
       "type": "column",
       "table_name": "coverage_schemes",
-      "column_name": "short_id"
+      "column_name": "short_id",
+      "description_id": 2238
     },
     {
       "type": "column",
       "table_name": "coverage_schemes",
-      "column_name": "updated_at"
+      "column_name": "updated_at",
+      "description_id": 2239
     },
     {
       "type": "table",
-      "table_name": "currencies_exchange_rates"
+      "table_name": "currencies_exchange_rates",
+      "description_id": 318
     },
     {
       "type": "column",
       "table_name": "currencies_exchange_rates",
-      "column_name": "created_at"
+      "column_name": "created_at",
+      "description_id": 2240
     },
     {
       "type": "column",
       "table_name": "currencies_exchange_rates",
-      "column_name": "date"
+      "column_name": "date",
+      "description_id": 2241
     },
     {
       "type": "column",
       "table_name": "currencies_exchange_rates",
-      "column_name": "destination_currency"
+      "column_name": "destination_currency",
+      "description_id": 2242
     },
     {
       "type": "column",
       "table_name": "currencies_exchange_rates",
-      "column_name": "id"
+      "column_name": "id",
+      "description_id": 2243
     },
     {
       "type": "column",
       "table_name": "currencies_exchange_rates",
-      "column_name": "rate"
+      "column_name": "rate",
+      "description_id": 2244
     },
     {
       "type": "column",
       "table_name": "currencies_exchange_rates",
-      "column_name": "source_currency"
+      "column_name": "source_currency",
+      "description_id": 2245
     },
     {
       "type": "column",
       "table_name": "currencies_exchange_rates",
-      "column_name": "updated_at"
+      "column_name": "updated_at",
+      "description_id": 2246
     },
     {
       "type": "table",
-      "table_name": "data_collection_form_answers"
+      "table_name": "data_collection_form_answers",
+      "description_id": 319
     },
     {
       "type": "column",
       "table_name": "data_collection_form_answers",
-      "column_name": "answer"
+      "column_name": "answer",
+      "description_id": 2247
     },
     {
       "type": "column",
@@ -875,159 +955,190 @@
     {
       "type": "column",
       "table_name": "data_collection_form_answers",
-      "column_name": "beneficiary_id"
+      "column_name": "beneficiary_id",
+      "description_id": 2248
     },
     {
       "type": "column",
       "table_name": "data_collection_form_answers",
-      "column_name": "coverage_scheme_id"
+      "column_name": "coverage_scheme_id",
+      "description_id": 2249
     },
     {
       "type": "column",
       "table_name": "data_collection_form_answers",
-      "column_name": "data_collection_form_id"
+      "column_name": "data_collection_form_id",
+      "description_id": 2250
     },
     {
       "type": "column",
       "table_name": "data_collection_form_answers",
-      "column_name": "human_readable_identifier"
+      "column_name": "human_readable_identifier",
+      "description_id": 2251
     },
     {
       "type": "column",
       "table_name": "data_collection_form_answers",
-      "column_name": "question"
+      "column_name": "question",
+      "description_id": 2252
     },
     {
       "type": "column",
       "table_name": "data_collection_form_answers",
-      "column_name": "type"
+      "column_name": "type",
+      "description_id": 2253
     },
     {
       "type": "column",
       "table_name": "data_collection_form_answers",
-      "column_name": "updated_at"
+      "column_name": "updated_at",
+      "description_id": 2254
     },
     {
       "type": "table",
-      "table_name": "health_care_providers"
+      "table_name": "health_care_providers",
+      "description_id": 320
     },
     {
       "type": "column",
       "table_name": "health_care_providers",
-      "column_name": "category"
+      "column_name": "category",
+      "description_id": 2255
     },
     {
       "type": "column",
       "table_name": "health_care_providers",
-      "column_name": "category_name"
+      "column_name": "category_name",
+      "description_id": 2256
     },
     {
       "type": "column",
       "table_name": "health_care_providers",
+      "column_name": "created_at",
+      "description_id": 2257
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "deleted_at",
+      "description_id": 2258
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "id",
+      "description_id": 2259
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "latitude",
+      "description_id": 2260
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "longitude",
+      "description_id": 2261
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "name",
+      "description_id": 2262
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "reference_hospital_id",
+      "description_id": 2263
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers",
+      "column_name": "updated_at",
+      "description_id": 2264
+    },
+    {
+      "type": "table",
+      "table_name": "health_care_providers_payers",
+      "description_id": 321
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "created_at",
+      "description_id": 2265
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "health_care_provider_id",
+      "description_id": 2266
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "id",
+      "description_id": 2268
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "payer_id",
+      "description_id": 2267
+    },
+    {
+      "type": "column",
+      "table_name": "health_care_providers_payers",
+      "column_name": "updated_at",
+      "description_id": 2269
+    },
+    {
+      "type": "table",
+      "table_name": "medical_conditions",
+      "description_id": 322
+    },
+    {
+      "type": "column",
+      "table_name": "medical_conditions",
       "column_name": "created_at"
     },
     {
       "type": "column",
-      "table_name": "health_care_providers",
-      "column_name": "deleted_at"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers",
-      "column_name": "id"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers",
-      "column_name": "latitude"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers",
-      "column_name": "longitude"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers",
-      "column_name": "name"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers",
-      "column_name": "reference_hospital_id"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers",
-      "column_name": "updated_at"
-    },
-    {
-      "type": "table",
-      "table_name": "health_care_providers_payers"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers_payers",
-      "column_name": "created_at"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers_payers",
-      "column_name": "health_care_provider_id"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers_payers",
-      "column_name": "id"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers_payers",
-      "column_name": "payer_id"
-    },
-    {
-      "type": "column",
-      "table_name": "health_care_providers_payers",
-      "column_name": "updated_at"
-    },
-    {
-      "type": "table",
-      "table_name": "medical_conditions"
+      "table_name": "medical_conditions",
+      "column_name": "icd_code",
+      "description_id": 2274
     },
     {
       "type": "column",
       "table_name": "medical_conditions",
-      "column_name": "created_at"
+      "column_name": "icd_id",
+      "description_id": 2275
     },
     {
       "type": "column",
       "table_name": "medical_conditions",
-      "column_name": "icd_code"
+      "column_name": "id",
+      "description_id": 2270
     },
     {
       "type": "column",
       "table_name": "medical_conditions",
-      "column_name": "icd_id"
+      "column_name": "is_deprecated_by_icd",
+      "description_id": 2273
     },
     {
       "type": "column",
       "table_name": "medical_conditions",
-      "column_name": "id"
+      "column_name": "name_en",
+      "description_id": 2271
     },
     {
       "type": "column",
       "table_name": "medical_conditions",
-      "column_name": "is_deprecated_by_icd"
-    },
-    {
-      "type": "column",
-      "table_name": "medical_conditions",
-      "column_name": "name_en"
-    },
-    {
-      "type": "column",
-      "table_name": "medical_conditions",
-      "column_name": "updated_at"
+      "column_name": "updated_at",
+      "description_id": 2272
     },
     {
       "type": "table",
@@ -1060,46 +1171,55 @@
     },
     {
       "type": "table",
-      "table_name": "snomed_terms"
+      "table_name": "snomed_terms",
+      "description_id": 323
     },
     {
       "type": "column",
       "table_name": "snomed_terms",
-      "column_name": "concept_id"
+      "column_name": "concept_id",
+      "description_id": 2276
     },
     {
       "type": "column",
       "table_name": "snomed_terms",
-      "column_name": "concept_name"
+      "column_name": "concept_name",
+      "description_id": 2277
     },
     {
       "type": "column",
       "table_name": "snomed_terms",
-      "column_name": "id"
+      "column_name": "id",
+      "description_id": 2278
     },
     {
       "type": "column",
       "table_name": "snomed_terms",
-      "column_name": "sub_id_1"
+      "column_name": "sub_id_1",
+      "description_id": 2279
     },
     {
       "type": "column",
       "table_name": "snomed_terms",
-      "column_name": "sub_id_2"
+      "column_name": "sub_id_2",
+      "description_id": 2280
     },
     {
       "type": "column",
       "table_name": "snomed_terms",
-      "column_name": "sub_id_3"
+      "column_name": "sub_id_3",
+      "description_id": 2281
     },
     {
       "type": "column",
       "table_name": "snomed_terms",
-      "column_name": "sub_id_4"
+      "column_name": "sub_id_4",
+      "description_id": 2282
     },
     {
       "type": "table",
-      "table_name": "treatment_categories"
+      "table_name": "treatment_categories",
+      "description_id": 324
     },
     {
       "type": "column",
@@ -1109,16 +1229,19 @@
     {
       "type": "column",
       "table_name": "treatment_categories",
-      "column_name": "treatment_category"
+      "column_name": "treatment_category",
+      "description_id": 2283
     },
     {
       "type": "column",
       "table_name": "treatment_categories",
-      "column_name": "treatment_id"
+      "column_name": "treatment_id",
+      "description_id": 2284
     },
     {
       "type": "table",
-      "table_name": "treatment_definitions"
+      "table_name": "treatment_definitions",
+      "description_id": 325
     },
     {
       "type": "column",
@@ -1133,37 +1256,44 @@
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "dose_specific_info"
+      "column_name": "dose_specific_info",
+      "description_id": 2289
     },
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "form_en"
+      "column_name": "form_en",
+      "description_id": 2290
     },
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "id"
+      "column_name": "id",
+      "description_id": 2285
     },
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "name_en"
+      "column_name": "name_en",
+      "description_id": 2286
     },
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "sd_en"
+      "column_name": "sd_en",
+      "description_id": 2287
     },
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "snomed_id_1"
+      "column_name": "snomed_id_1",
+      "description_id": 2288
     },
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "snomed_id_2"
+      "column_name": "snomed_id_2",
+      "description_id": 2291
     },
     {
       "type": "column",
@@ -1173,17 +1303,20 @@
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "sub_type"
+      "column_name": "sub_type",
+      "description_id": 2292
     },
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "type"
+      "column_name": "type",
+      "description_id": 2293
     },
     {
       "type": "column",
       "table_name": "treatment_definitions",
-      "column_name": "updated_at"
+      "column_name": "updated_at",
+      "description_id": 2294
     }
   ],
   "ids": [

@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, Body, Response, status, Query
+from fastapi import APIRouter, Depends, Body, Response, status, Query, BackgroundTasks
 from sqlalchemy.orm import Session
 from db_engine import get_db
 from repositories import metrics_collector
@@ -9,7 +9,7 @@ from api.service import get_description_generation_methods as gdgm
 from api.service import get_sql_gen_prompts as gsgp
 from api.service import get_predefined_questions as get_questions
 
-from api.service import process_description_gen_config,check_runs, process_sql_gen_config, fetch_embeddings, choose_best_embeddings, generate_sql, query_db
+from api.service import process_description_gen_config,check_runs, process_sql_gen_config, fetch_embeddings, choose_best_embeddings, generate_sql, query_db, log_all_similarity_scores
 from api.service import generate_descriptions as gen_descr
 from api.service import generate_embeddings as gen_embeddings
 
@@ -123,23 +123,40 @@ def get_predefined_questions(db: Session = Depends(get_db)):
     logger.info(f"Fetching predefined questions")
     return get_questions(db)
 
-@router.post("/submit-user-question")
-def submit_user_question(body: UserQuestion, db: Session = Depends(get_db)):
+def submit_user_question(
+    body: UserQuestion, 
+    background_tasks: BackgroundTasks, # <-- Inject BackgroundTasks
+    db: Session = Depends(get_db)
+):
     question = body.question
     sql_gen_config_id = body.sql_gen_config_id
     question_id = body.question_id
+    
     logger.info(f"Received user question: {question} with SQL Gen Config ID: {sql_gen_config_id}")
-    # 1. fetch top 15 embeddings
-    result = fetch_embeddings(question, question_id, db)
-    logger.info(f"Fetched embeddings result: {result}")
-    # 2. from top 15 embeddings choose "best"
+    
+    # --- STEP 1: (FAST) Fetch context for the LLM ---
+    # This now runs the two-query (table + column) strategy
+    result = fetch_embeddings(question, question_id)
+    logger.info(f"Fetched hybrid embeddings result: {result.get('documents')}")
+    
+    # --- STEP 2: (FAST) Choose best (or just pass-through) ---
     result = choose_best_embeddings(result, question)
-    logger.info(f"Chosen best embeddings result: {result}")
-    sql = generate_sql(result, sql_gen_config_id,question, db)
+    
+    # --- STEP 3: (FAST) Generate SQL ---
+    sql = generate_sql(result, sql_gen_config_id, question, db)
     logger.info(f"Generated SQL: {sql}")
-    # 3. execute the SQL against the DB and return the results
-    result = query_db(sql)
-    logger.info(f"Query DB result: {result}")
-    # 2. use the embeddings to generate an answer with the LLM
-    answer = f"This is a placeholder answer for the question: '{question}'"
-    return {"answer": result[0], "sql": sql}
+    
+    # --- STEP 4: (FAST) Execute SQL ---
+    db_query_result = query_db(sql)
+    
+    # --- STEP 5: (SLOW) Schedule background task ---
+    # This runs *after* the response is sent.
+    background_tasks.add_task(
+        log_all_similarity_scores, 
+        question=question, 
+        question_id=question_id
+    )
+    
+    # --- STEP 6: (FAST) Return response to user ---
+    logger.info(f"Returning response for NLQ {question_id}. Logging all scores in background.")
+    return {"answer": db_query_result[0], "sql": sql}

@@ -24,6 +24,7 @@ from api.pydantic_models import DescriptionGenConfig, EmbeddingConfig, SQLGenera
 #import chromadb related modules
 from chromadb.utils import embedding_functions
 from utils.configs import chroma_db_config
+from db_engine import get_db
 
 #import singletons from repositories to ensure only one instance is used across the app
 from repositories import chroma_client, target_connection_pool
@@ -397,89 +398,91 @@ def get_predefined_questions(db: Session) -> Dict[int,str]:
         logger.info(f"Question Query: {row.query}")
         result[row.id] = row.query
     return result
-
+    
 def fetch_embeddings(question: str, question_id: int, db: Session) -> Dict:
     """
-    Queries Chroma for the top 15 embeddings and saves just those
-    similarity scores to the database.
+    Queries Chroma using a two-query strategy to get the best
+    TABLE and COLUMN embeddings for the LLM context.
+    
+    NOTE: This version does NOT save scores. All logging is
+    handled by the background task.
     """
     collection_name = "description_emebddings"
-    n_results_to_log = 15  # assume most interesting data will be in top 15 most similar embeddings
     
     try:
-        # --- 1. Get the Active Run ID ---
-        active_run_record = db.query(ActiveDescriptionRun).first()
-        if not active_run_record:
-            logger.error("No active_schema_run set in the database.")
-            raise Exception("Application is not configured with an active schema run.")
-        
-        active_run_id = active_run_record.description_run_id
-        
-        # --- 2. Query Chroma ---
         collection = chroma_client.get_collection(name=collection_name)
+
+        # --- 1. Query for TOP COLUMNS ---
+        column_results = collection.query(
+            query_texts=[question],
+            n_results=10,  # Get top 10 columns
+            where={"type": "column"} # Filter *only* for columns
+        )
         
-        # --- MODIFICATION: Only fetch the top N results ---
-        query_result = collection.query(
-            query_texts=[question], 
-            n_results=n_results_to_log
+        # --- 2. Query for TOP TABLES ---
+        table_results = collection.query(
+            query_texts=[question],
+            n_results=5,  # Get top 5 tables
+            where={"type": "table"} # Filter *only* for tables
         )
 
-        logger.info(f"Successfully fetched top {n_results_to_log} embeddings.")
+        logger.info(f"Fetched {len(table_results.get('ids', [[]])[0])} tables and {len(column_results.get('ids', [[]])[0])} columns.")
 
-        # --- 3. Process and Save Scores (This is now fast) ---
-        new_table_scores = []
-        new_column_scores = []
-        sim_metric_id = 1 
-
-        ids_list = query_result.get('ids', [[]])[0]
-        docs_list = query_result.get('documents', [[]])[0]
-        meta_list = query_result.get('metadatas', [[]])[0]
-        dist_list = query_result.get('distances', [[]])[0]
-
-        for doc, meta, dist in zip(docs_list, meta_list, dist_list):
-            
-            score = 1.0 - dist # Assuming cosine distance
-
-            common_data = {
-                "description_run_id": active_run_id,
-                "embedding_text": doc,
-                "score": score,
-                "sim_metric_id": sim_metric_id,
-                "nlq_id": question_id 
-            }
-
-            if meta.get("type") == "table":
-                new_table_scores.append(TableSimScore(
-                    **common_data,
-                    table_description_id=meta.get("description_id")
-                ))
-            elif meta.get("type") == "column":
-                new_column_scores.append(ColumnSimScore(
-                    **common_data,
-                    column_description_id=meta.get("description_id")
-                ))
-
-        # --- 4. Commit to DB (This is now fast) ---
-        if new_table_scores:
-            db.add_all(new_table_scores)
-        if new_column_scores:
-            db.add_all(new_column_scores)
-            
-        db.commit()
+        # --- 3. Combine results (Tables FIRST) ---
+        # Putting tables first gives the LLM high-level context
+        final_results = {
+            'ids': [table_results.get('ids', [[]])[0] + column_results.get('ids', [[]])[0]],
+            'documents': [table_results.get('documents', [[]])[0] + column_results.get('documents', [[]])[0]],
+            'metadatas': [table_results.get('metadatas', [[]])[0] + column_results.get('metadatas', [[]])[0]],
+            'distances': [table_results.get('distances', [[]])[0] + column_results.get('distances', [[]])[0]],
+            'embeddings': None, 'uris': None, 'data': None
+        }
         
-        logger.info(f"Saved {len(new_table_scores)} table scores and {len(new_column_scores)} column scores for NLQ ID {question_id}.")
-
-        # --- 5. Return the original Chroma result (which contains 15 items) ---
-        return query_result
+        return final_results
         
     except Exception as e:
-        logger.error(f"Error in fetch_embeddings for NLQ ID {question_id}: {e}")
-        db.rollback() 
+        logger.error(f"Error in two-query fetch for NLQ ID {question_id}: {e}")
         raise e
     
 def choose_best_embeddings(results: Dict, question: str) -> Dict:
-    # currently does nothing but will be expanded in the future
-    return results
+    """
+    Filters the full Chroma query result (e.g., top 15) down to a
+    smaller number (e.g., top 5) to be used in the LLM prompt.
+    """
+    # Number of embeddings to pass to the LLM.
+    # 15 is too many for a small model. 3-5 is ideal.
+    TOP_N_FOR_LLM = 5
+    
+    original_count = len(results.get('ids', [[]])[0])
+    logger.info(f"Filtering {original_count} embeddings down to top {TOP_N_FOR_LLM} for LLM context.")
+    
+    # Create a new dictionary to hold the filtered results
+    best_results = {}
+    
+    try:
+        # These are the keys that hold lists of lists
+        list_keys = ['ids', 'documents', 'metadatas', 'distances', 'uris', 'data', 'embeddings']
+        
+        for key in list_keys:
+            if key in results and results[key] is not None:
+                # results[key] is a list-of-lists, e.g., [['id1', 'id2', ...]]
+                # Get the inner list [0], slice it [:N], and re-wrap it [[...]]
+                best_results[key] = [ results[key][0][:TOP_N_FOR_LLM] ]
+            else:
+                # Copy the key if it's None or missing
+                best_results[key] = results.get(key)
+
+        # Copy any other keys directly (like 'included')
+        for key in results:
+            if key not in best_results:
+                best_results[key] = results[key]
+
+        return best_results
+        
+    except Exception as e:
+        logger.error(f"Error slicing results in choose_best_embeddings: {e}")
+        # Return the original (15) results to prevent a crash
+        return results
 
 def generate_sql(results: Dict, sql_gen_config_id: int,question: str, db: Session) -> str:
     # 1. Retrieve the SQLGenConfig from the database using the provided ID.
@@ -602,12 +605,16 @@ def embed_descriptions(json_schema: json, db: Session):
         
         documents.append(doc)
         ids.append(f"{table_name}")
-        metadatas.append({
-             "type": "table",
-             "table_name": table_name,
-             # The essential fix from Approach 1
-             "description_id": table_data.get("description_id") 
-        })
+        table_meta = {
+            "type": "table",
+            "table_name": table_name
+        }
+        
+        # Only add the ID if it exists
+        table_desc_id = table_data.get("description_id")
+        if table_desc_id is not None:
+            table_meta["description_id"] = table_desc_id
+        metadatas.append(table_meta)
         
         for col_name, col_data in table_data["columns"].items():
             # --- Richer Column Document ---
@@ -630,13 +637,19 @@ def embed_descriptions(json_schema: json, db: Session):
             
             documents.append(doc)
             ids.append(f"{table_name}_{col_name}")
-            metadatas.append({
-                 "type": "column",
-                 "table_name": table_name,
-                 "column_name": col_name,
-                 # The essential fix from Approach 1
-                 "description_id": col_data.get("description_id")
-            })
+            # Build the metadata dictionary first
+            col_meta = {
+                "type": "column",
+                "table_name": table_name,
+                "column_name": col_name
+            }
+            
+            # Only add the ID if it exists
+            col_desc_id = col_data.get("description_id")
+            if col_desc_id is not None:
+                col_meta["description_id"] = col_desc_id
+                
+            metadatas.append(col_meta)
 
     # Save to file for inspection
     logger.info("Storing processed json schema...")
@@ -674,6 +687,70 @@ def format_embeddings_for_prompt(results: Dict) -> str:
     except Exception as e:
         logger.error(f"Error formatting embeddings for prompt: {e}")
         return "Error processing schema."
+    
+
+def log_all_similarity_scores(question: str, question_id: int):
+    """
+    BACKGROUND TASK: Fetches ALL embeddings and saves ALL scores
+    for analytics. This is run after the user gets their response.
+    """
+    # A background task needs its own DB session
+    db = get_db()
+    
+    try:
+        logger.info(f"BACKGROUND TASK: Starting to log all scores for NLQ ID {question_id}...")
+        collection_name = "description_emebddings"
+        
+        # --- 1. Get Active Run ID ---
+        active_run_record = db.query(ActiveDescriptionRun).first()
+        if not active_run_record:
+            raise Exception("No active_schema_run set.")
+        active_run_id = active_run_record.description_run_id
+        
+        # --- 2. Query Chroma for ALL embeddings ---
+        collection = chroma_client.get_collection(name=collection_name)
+        total_count = collection.count()
+        if total_count == 0:
+            logger.warning("No embeddings in collection, nothing to score.")
+            return
+
+        query_result = collection.query(query_texts=[question], n_results=total_count)
+        
+        # --- 3. Process and Save All Scores ---
+        new_table_scores = []
+        new_column_scores = []
+        sim_metric_id = 1 
+
+        ids_list = query_result.get('ids', [[]])[0]
+        docs_list = query_result.get('documents', [[]])[0]
+        meta_list = query_result.get('metadatas', [[]])[0]
+        dist_list = query_result.get('distances', [[]])[0]
+
+        for doc, meta, dist in zip(docs_list, meta_list, dist_list):
+            score = 1.0 - dist
+            common_data = {
+                "description_run_id": active_run_id, "embedding_text": doc,
+                "score": score, "sim_metric_id": sim_metric_id, "nlq_id": question_id 
+            }
+            if meta.get("type") == "table":
+                new_table_scores.append(TableSimScore(**common_data, table_description_id=meta.get("description_id")))
+            elif meta.get("type") == "column":
+                new_column_scores.append(ColumnSimScore(**common_data, column_description_id=meta.get("description_id")))
+
+        # --- 4. Commit to DB ---
+        if new_table_scores:
+            db.add_all(new_table_scores)
+        if new_column_scores:
+            db.add_all(new_column_scores)
+        db.commit()
+        
+        logger.info(f"BACKGROUND TASK: Successfully saved {len(new_table_scores)} table and {len(new_column_scores)} column scores for NLQ ID {question_id}.")
+        
+    except Exception as e:
+        logger.error(f"BACKGROUND TASK: Failed to log scores for NLQ {question_id}: {e}")
+        db.rollback()
+    finally:
+        db.close() # Always close the worker's session
 
 
    
