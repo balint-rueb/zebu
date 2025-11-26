@@ -9,3 +9,4 @@ alembic
 sqlalchemy
 fastapi[standard]
 pydantic
+alembic

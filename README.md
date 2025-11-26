@@ -16,13 +16,34 @@ This figure illustrates the process flow within the code as well as what variabl
 This figure roughly illustrates the execution flow within this project. There are some similarities with the above figure.
 ![Overview](images/Thesis-Overview.png)
 
+
+## Components:
+This project is made up of 6 docker containers:
+1. back-end: The core application logic listening on port 8000.
+
+2. front-end: The user interface, served on port 8080.
+
+3. db: A PostgreSQL database container. Used to store data collected during runs.
+
+4. ollama: A local LLM server, accessible on port 11434, used by the back-end for description and sql generation.
+
+5. pgadmin: A web-based tool running on port 5050 managing and inspecting the db container.
+
+6. devcontainer: A development container.
+
 ## How to use:
 
-- clone project locally
-- build dev container
-- in devcontainer, run ollama serve, then ollama pull MODEL
-- in devcontainer, run streamlit run app.py 
+# Set enviroment variables
+Each container gets a set of enviroment variables. There are example .env files that should be used as a baseline.
+1. Remove "example" from the .env file names
+2. In the back_end.env file set the TARGET_DB to point to the the zebu data warehouse uri (protocol://username:password@hostname:port/database_name)
+3. All other envorment variables should remain the same
 
+# For developmnt
+pull project, in VSCode select "Open in Container"
+
+# For running
+Pull project, navigate into .devcontainer folder, run docker compose up
 
 # Glossary
 
